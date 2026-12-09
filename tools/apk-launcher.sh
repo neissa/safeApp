@@ -8,7 +8,10 @@
 #   1. extrait l'APK et la clé de signature de l'archive PWABuilder dans un dossier temporaire ;
 #   2. ouvre l'APK avec apktool (téléchargé une fois dans ~/.cache/apktool) ;
 #   3. ajoute une activité « écran d'accueil » (tools/apk-launcher/HomeActivity.java, compilée avec
-#      javac et d8) qui reste ouverte et relance l'appli à chaque appui sur Accueil ;
+#      javac et d8) qui reste ouverte et ramène l'appli au premier plan à chaque appui sur Accueil,
+#      sans la relancer, et une activité ChoixAccueilActivity
+#      (tools/apk-launcher/ChoixAccueilActivity.java) ouverte depuis le menu parent
+#      par le lien moncoin://accueil : elle demande à Android de faire de l'appli l'écran d'accueil ;
 #   4. augmente le numéro de version (versionCode) ;
 #   5. reconstruit, aligne et signe avec la MÊME clé (l'appli se met à jour sans être désinstallée) ;
 #   6. vérifie le certificat et le manifeste, puis écrit une COPIE : apk/Mon coin launcher.apk
@@ -56,7 +59,8 @@ fi
 # ---------- Dossier de travail (effacé à la fin) ----------
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-unzip -q -o "$ZIP" -d "$WORK/pkg"
+# jar (fourni par le JDK) plutôt qu'unzip, absent de certains shells Windows
+mkdir -p "$WORK/pkg" && ( cd "$WORK/pkg" && jar xf "$ZIP" )
 SRC_APK="$(ls "$WORK"/pkg/*.apk | head -1)"
 KEYSTORE="$WORK/pkg/signing.keystore"
 INFO="$WORK/pkg/signing-key-info.txt"
@@ -89,6 +93,16 @@ if grep -q 'HomeActivity' "$MANIFEST"; then
 else
   awk '
     /<\/application>/ && !done {
+      print "        <activity android:name=\"io.github.neissa.twa.ChoixAccueilActivity\" android:exported=\"true\""
+      print "            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\""
+      print "            android:excludeFromRecents=\"true\">"
+      print "            <intent-filter>"
+      print "                <action android:name=\"android.intent.action.VIEW\"/>"
+      print "                <category android:name=\"android.intent.category.DEFAULT\"/>"
+      print "                <category android:name=\"android.intent.category.BROWSABLE\"/>"
+      print "                <data android:scheme=\"moncoin\" android:host=\"accueil\"/>"
+      print "            </intent-filter>"
+      print "        </activity>"
       print "        <activity android:name=\"io.github.neissa.twa.HomeActivity\" android:exported=\"true\""
       print "            android:launchMode=\"singleTask\" android:excludeFromRecents=\"true\""
       print "            android:taskAffinity=\"io.github.neissa.twa.home\""
@@ -105,21 +119,23 @@ else
     END { if (!done) exit 3 }
   ' "$MANIFEST" > "$MANIFEST.new" || fail "fin de <application> introuvable dans le manifeste"
   mv "$MANIFEST.new" "$MANIFEST"
-  echo "HomeActivity déclarée."
+  echo "HomeActivity et ChoixAccueilActivity déclarées."
 fi
 
-# Compilation de HomeActivity en dex (javac + d8), ajouté à l'APK après la reconstruction
+# Compilation de HomeActivity et ChoixAccueilActivity en dex (javac + d8), ajoutées à l'APK après la reconstruction
 ANDROID_JAR="$(ls -d "$ANDROID_SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 [ -f "$ANDROID_JAR" ] || fail "android.jar introuvable dans $ANDROID_SDK/platforms"
 D8="$BT/d8"; [ -f "$D8.bat" ] && D8="$D8.bat"
 mkdir -p "$WORK/home/classes" "$WORK/home/dex"
-javac -nowarn -encoding UTF-8 --release 11 -cp "$ANDROID_JAR" -d "$WORK/home/classes" "$REPO/tools/apk-launcher/HomeActivity.java" 2>/dev/null \
-  || javac -nowarn -encoding UTF-8 -source 11 -target 11 -cp "$ANDROID_JAR" -d "$WORK/home/classes" "$REPO/tools/apk-launcher/HomeActivity.java"
-"$D8" --release --min-api 21 --lib "$ANDROID_JAR" --output "$WORK/home/dex" "$WORK/home/classes/io/github/neissa/twa/HomeActivity.class"
+javac -nowarn -encoding UTF-8 --release 11 -cp "$ANDROID_JAR" -d "$WORK/home/classes" \
+    "$REPO/tools/apk-launcher/HomeActivity.java" "$REPO/tools/apk-launcher/ChoixAccueilActivity.java" 2>/dev/null \
+  || javac -nowarn -encoding UTF-8 -source 11 -target 11 -cp "$ANDROID_JAR" -d "$WORK/home/classes" \
+    "$REPO/tools/apk-launcher/HomeActivity.java" "$REPO/tools/apk-launcher/ChoixAccueilActivity.java"
+"$D8" --release --min-api 21 --lib "$ANDROID_JAR" --output "$WORK/home/dex" "$WORK"/home/classes/io/github/neissa/twa/*.class
 # Numéro du nouveau fichier dex : après ceux de l'APK (smali, smali_classes2, …)
 DEX_N=$(( $(ls -d "$WORK/dec"/smali* | wc -l) + 1 ))
 mv "$WORK/home/dex/classes.dex" "$WORK/home/dex/classes$DEX_N.dex"
-echo "HomeActivity compilée (classes$DEX_N.dex)."
+echo "HomeActivity et ChoixAccueilActivity compilées (classes$DEX_N.dex)."
 
 # ---------- 3. Numéro de version ----------
 code_of() { "$AAPT2" dump badging "$1" 2>/dev/null | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1; }
@@ -154,7 +170,9 @@ echo "Nouveau certificat   : $NEW_CERT"
 [ -n "$NEW_CERT" ] && [ "$OLD_CERT" = "$NEW_CERT" ] || fail "certificats différents : l'APK ne pourrait pas remplacer l'appli installée"
 "$AAPT2" dump xmltree --file AndroidManifest.xml "$WORK/signed.apk" | grep -q 'android.intent.category.HOME' \
   || fail "HOME absent du manifeste final"
-unzip -l "$WORK/signed.apk" | grep -q "classes$DEX_N.dex" || fail "HomeActivity absente de l'APK final"
+"$AAPT2" dump xmltree --file AndroidManifest.xml "$WORK/signed.apk" | grep -q 'ChoixAccueilActivity' \
+  || fail "ChoixAccueilActivity absente du manifeste final"
+jar tf "$WORK/signed.apk" | grep -q "classes$DEX_N.dex" || fail "HomeActivity absente de l'APK final"
 [ "$(code_of "$WORK/signed.apk")" = "$NEW_CODE" ] || fail "versionCode final inattendu"
 
 # ---------- 6. Copie launcher (l'APK actuel n'est pas touché) ----------
