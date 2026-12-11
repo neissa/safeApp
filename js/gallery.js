@@ -1,52 +1,123 @@
-/* Panneau galerie : photos du téléphone, prise de photo avec la caméra si l'appareil le permet */
+/* Panneau galerie : photos du téléphone, prise de photo avec la caméra si l'appareil le permet.
+   Les photos les plus récentes sont affichées en premier. Vue en grand : flèches, glisser du doigt,
+   diaporama, et bouton ✏️ pour décorer la photo dans le dessin. */
 (function () {
   "use strict";
 
   const KA = window.KA;
+  const SLIDE_MS = 4000; // durée d'une photo dans le diaporama
+  const SWIPE_PX = 50; // distance minimale du doigt pour changer de photo
   let root, grid, empty, fileInput, cameraInput, camBox, video, shotBtn;
-  let viewer, viewerImg, viewerDel;
+  let viewer, viewerImg, viewerPrev, viewerNext, viewerDel, slideBtn;
   let stream = null;
-  let urls = []; // URLs d'objets à libérer au prochain affichage
-  let viewing = null; // photo ouverte en grand
+  let urls = []; // URLs des vignettes, à libérer au prochain affichage
+  let photos = []; // photos de la galerie, la plus récente en premier
+  let index = -1; // position de la photo ouverte en grand (-1 : aucune)
+  let viewerUrl = null; // URL de la photo ouverte en grand
+  let slideTimer = null;
+  let swipe = null; // geste du doigt en cours : { id, x }
 
   async function render() {
-    const photos = await KA.db.list("photo");
+    photos = (await KA.db.list("photo")).slice().reverse(); // les plus récentes d'abord
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
     grid.innerHTML = "";
     empty.hidden = photos.length > 0;
-    photos.forEach((p) => {
+    slideBtn.hidden = photos.length < 2;
+    photos.forEach((p, i) => {
       const url = URL.createObjectURL(p.blob);
       urls.push(url);
       const img = document.createElement("img");
       img.src = url;
       img.alt = "";
       img.loading = "lazy";
-      img.addEventListener("click", () => openViewer(p, url));
+      img.addEventListener("click", () => openViewer(i));
       grid.appendChild(img);
     });
   }
 
-  function openViewer(item, url) {
-    viewing = item;
-    viewerImg.src = url;
+  function current() {
+    return index >= 0 ? photos[index] : null;
+  }
+
+  // ---------- Vue en grand ----------
+  // Affiche la photo n° i de la galerie, avec un fondu, et montre ou masque les flèches
+  function showAt(i) {
+    if (i < 0 || i >= photos.length) return;
+    index = i;
+    if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+    viewerUrl = URL.createObjectURL(photos[i].blob);
+    viewerImg.classList.remove("fade");
+    void viewerImg.offsetWidth; // relance le fondu
+    viewerImg.classList.add("fade");
+    viewerImg.src = viewerUrl;
+    viewerPrev.hidden = i <= 0;
+    viewerNext.hidden = i >= photos.length - 1;
+  }
+
+  function openViewer(i) {
     viewer.hidden = false;
+    showAt(i);
   }
 
   function closeViewer() {
+    stopSlideshow();
     viewer.hidden = true;
     viewerImg.removeAttribute("src");
-    viewing = null;
+    if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+    viewerUrl = null;
+    index = -1;
+  }
+
+  // Photo précédente (-1) ou suivante (+1), sans boucler ; un geste manuel arrête le diaporama
+  function go(delta) {
+    stopSlideshow();
+    if (index < 0) return;
+    showAt(index + delta);
+  }
+
+  // ---------- Diaporama ----------
+  function startSlideshow() {
+    if (photos.length < 2) return;
+    KA.speak("Diaporama");
+    openViewer(0);
+    stopSlideshow();
+    slideTimer = setInterval(() => showAt((index + 1) % photos.length), SLIDE_MS);
+  }
+
+  function stopSlideshow() {
+    clearInterval(slideTimer);
+    slideTimer = null;
+  }
+
+  // ---------- Glisser du doigt dans la vue en grand ----------
+  function onSwipeEnd(e) {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x;
+    swipe = null;
+    if (Math.abs(dx) < SWIPE_PX) return;
+    go(dx < 0 ? 1 : -1); // glisser vers la gauche : photo suivante
   }
 
   async function deleteViewing() {
-    if (!viewing) return;
-    await KA.db.del(viewing.id);
+    const p = current();
+    if (!p) return;
+    await KA.db.del(p.id);
     closeViewer();
     KA.speak("Photo effacée");
     render();
   }
 
+  // Ouvre un nouveau dessin avec la photo affichée (la photo d'origine ne change pas)
+  function decorate() {
+    const p = current();
+    if (!p) return;
+    stopSlideshow();
+    KA.speak("Décorer");
+    KA.draw.openImage(p.blob);
+  }
+
+  // ---------- Prise de photo ----------
   async function importFiles(files) {
     for (const f of Array.from(files)) {
       await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: f.name, blob: f });
@@ -107,7 +178,10 @@
       shotBtn = root.querySelector("#cam-shot");
       viewer = root.querySelector("#viewer");
       viewerImg = root.querySelector("#viewer-img");
+      viewerPrev = root.querySelector("#viewer-prev");
+      viewerNext = root.querySelector("#viewer-next");
       viewerDel = root.querySelector("#viewer-del");
+      slideBtn = root.querySelector("#gallery-slideshow");
 
       root.querySelector("#cam-open").addEventListener("click", openCamera);
       root.querySelector("#photo-pick").addEventListener("click", () => fileInput.click());
@@ -115,14 +189,28 @@
       cameraInput.addEventListener("change", () => importFiles(cameraInput.files));
       shotBtn.addEventListener("click", takeShot);
       root.querySelector("#cam-close").addEventListener("click", stopCamera);
+      slideBtn.addEventListener("click", startSlideshow);
       root.querySelector("#viewer-close").addEventListener("click", closeViewer);
+      root.querySelector("#viewer-decorate").addEventListener("click", decorate);
       viewerDel.addEventListener("click", () => KA.armed(viewerDel, deleteViewing));
+      viewerPrev.addEventListener("click", () => go(-1));
+      viewerNext.addEventListener("click", () => go(1));
+      // Un appui sur la photo arrête le diaporama
+      viewerImg.addEventListener("click", stopSlideshow);
+      viewer.addEventListener("pointerdown", (e) => {
+        swipe = { id: e.pointerId, x: e.clientX };
+      });
+      viewer.addEventListener("pointerup", onSwipeEnd);
+      viewer.addEventListener("pointercancel", () => {
+        swipe = null;
+      });
     },
     enter() {
       render();
     },
     leave() {
       stopCamera();
+      stopSlideshow();
       closeViewer();
     },
   };

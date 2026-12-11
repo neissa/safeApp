@@ -7,7 +7,13 @@ L'application est une page web statique en français. Elle s'installe comme une 
 ## Accueil
 
 - Grandes tuiles avec une icône et un nom. Chaque tuile est annoncée à voix haute quand on la touche.
+- Les tuiles sont rangées en familles : 🎨 Créer, 🎲 Jouer, 📚 Apprendre, 🎵 Musique et 🔭 Découvrir (réglable dans le menu parent).
 - Les tuiles s'adaptent à l'écran : au moins 2 colonnes sur téléphone, davantage sur tablette ou ordinateur.
+- Favoris : un appui long sur une tuile la met en favori. Elle apparaît alors en double en tête de l'accueil, dans « Mes favoris ». Un appui long sur la copie l'enlève.
+- Le prénom et l'avatar de l'enfant s'affichent en haut de l'accueil ; un appui dit bonjour.
+- Compteur ⭐ des étoiles gagnées dans les jeux (Nombre, Formes, L'intrus, Memory, Couleurs, Ombres, Tracer). Un autocollant trophée est débloqué tous les 10 ⭐.
+- Neige qui tombe du 1er décembre au 6 janvier.
+- 🎄 Surprise de Noël : à la date choisie par le parent (25 décembre par défaut), un cadeau géant à toucher s'ouvre au lancement, avec « Joyeux Noël <prénom> ! » puis le message vocal enregistré par le parent.
 - Chaque activité utilise toute la place de l'écran (téléphone vertical ou horizontal, tablette, ordinateur).
 - Un appui sur l'icône du titre la change (les icônes défilent).
 - Surprise : quinze appuis rapides sur cette icône font traverser l'écran à un dinosaure qui rugit.
@@ -18,11 +24,11 @@ L'application est une page web statique en français. Elle s'installe comme une 
 
 | Tuile | Ce qu'on peut faire |
 | --- | --- |
-| 🎨 **Dessin** | Plusieurs dessins enregistrés automatiquement, avec vignettes. Crayon, gomme, pot de peinture, tampons (⭐ ❤️ ☀️ 🌸 🐶 🚗 🌈 🎈), choix de la couleur, de la forme et de la taille du pinceau, bouton pour annuler. |
+| 🎨 **Dessin** | Plusieurs dessins enregistrés automatiquement, avec vignettes. Crayon, gomme, pot de peinture, tampons (⭐ ❤️ ☀️ 🌸 🐶 🚗 🌈 🎈), choix de la couleur, de la forme et de la taille du pinceau, bouton pour annuler. Planche d'autocollants à onglets : Noël, princesses, dinosaures et espace, musique, rigolos, classiques, et 🏆 trophées gagnés avec les étoiles. Bouton 🖼️ pour mettre une photo de la galerie en fond. |
 | 🖍️ **Coloriage** | 120 dessins à colorier : contes (princesse, château, sirène, fée, licorne), animaux de la ferme et sauvages, mer, véhicules, espace, dinosaures, chevaliers et pirates, fêtes et saisons, gourmandises, jouets, métiers, jardin et petites bêtes : on choisit une couleur et on touche une zone pour la remplir 🪣, ou on peint librement au pinceau 🖌️ (trois tailles) sans jamais recouvrir les traits noirs. On pince à deux doigts pour zoomer sur le dessin (ou molette de la souris) et colorier les petits coins. Bouton pour annuler, coloriages gardés automatiquement. Avec l'appareil photo (ou une photo de la Galerie), la photo devient un coloriage en noir et blanc. |
 | 📝 **Bloc notes** | Écriture libre sauvegardée automatiquement, lecture à voix haute, bouton **AA** pour passer de l'écriture cursive aux capitales. |
 | 🧮 **Nombre** | Calculatrice avec lecture du résultat à voix haute, et un mode jeu : **compter** des objets ou **calculer** avec des objets, avec des étoiles à gagner. |
-| 🖼️ **Galerie** | Prendre des photos avec la caméra ou en ajouter depuis le téléphone, les voir en grand, les supprimer. |
+| 🖼️ **Galerie** | Prendre des photos avec la caméra ou en ajouter depuis le téléphone. Les plus récentes sont en premier ; on glisse le doigt ou on utilise les flèches pour passer d'une photo à l'autre. ▶️ lance un diaporama. ✏️ Décorer ouvre la photo dans Dessin pour y coller des autocollants (l'original est gardé). Supprimer une photo. |
 | 🎵 **Musique** | Écouter les chansons du téléphone (liste, chanson précédente et suivante, mini-lecteur en bas de l'écran). Onglet **Spotify** : playlist choisie par le parent, avec lecture complète si un compte Premium est connecté. |
 | 🎙️ **Enregistrement** | Enregistrer sa voix en voyant le niveau du son en direct, puis réécouter avec la forme d'onde qui suit la lecture. |
 | 🎹 **Piano** | Un piano libre d'une octave, et un piano de couleurs pour jouer à **Simon** : répéter la suite de notes, qui s'allonge à chaque réussite. Meilleur score gardé. |
@@ -37,6 +43,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | ❌ **Morpion** | Aligner trois symboles, à deux sur le même écran. |
 | 🔴 **Puissance 4** | Aligner quatre jetons, à deux sur le même écran. |
 | 🔤 **Alphabet** | Chaque case montre la majuscule en écriture bâton et la minuscule en cursive. Toucher une lettre : on entend la lettre, puis un mot qui commence par elle (« A comme avion »), et on voit son image. |
+| ✍️ **Tracer** | Suivre les lettres et les chiffres avec le doigt, capitales ou cursive. La lettre est lue à voix haute, et l'appli dit si le tracé est bon. Quand la lettre est réussie, l'enfant passe lui-même à la lettre suivante. |
 | 🧩 **Puzzle** | Remettre l'image en place : on touche deux morceaux pour les échanger. 2 × 2 ou 3 × 3. |
 | 🗺️ **Labyrinthe** | Guider le poussin 🐣 jusqu'au drapeau 🏁. 5 × 5, 7 × 7 ou 9 × 9, avec les flèches à l'écran, au clavier ou en glissant le doigt. |
 | 🌘 **Ombres** | Retrouver l'ombre noire qui correspond à l'image en couleur. |
@@ -45,13 +52,20 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | 🐴 **Cheval** | Jeu de plateforme qui défile : le cheval mange carottes et foin, et saute les obstacles de CSO. Garder le doigt sur le bouton fait sauter plus loin. |
 | 🔴 **Couleurs** | La voix demande une couleur : on touche la bonne case parmi quatre. |
 | 🌧️ **Bruits doux** | Bruit blanc, pluie, orage, vagues, vent ou feu de bois, fabriqués par l'appareil. Un seul son à la fois, avec un minuteur de sommeil de 15 min, 30 min ou 1 h. |
+| 🎄 **Décore** | Une scène de Noël, de princesse, de l'espace, de la jungle ou de spectacle : on pose des autocollants, on les déplace, on les agrandit ou on les jette à la poubelle. 📷 Garder en dessin enregistre la scène dans Dessin. |
+| 🥁 **Rythmes** | Une boîte à rythmes avec huit gros boutons (grosse caisse, caisse claire, clochettes, clap, notes et cloche magique). Bouton 🪩 Danse pour faire danser l'écran au rythme de la musique, 🐢 pour ralentir. |
+| 🌌 **Étoiles** | Une carte du ciel à faire tourner du doigt, avec les 88 constellations, la casserole de la Grande Ourse en doré et l'Étoile polaire (les pointillés montrent comment la trouver) : on touche une constellation pour l'entendre et la voir s'allumer, 🎲 pour en visiter une au hasard, 🎯 pour la chasse aux constellations (« Où est … ? », deux erreurs permises). On pince à deux doigts ou on utilise ➕ ➖ pour zoomer. |
+| 🌍 **Globe** | La Terre vue de l'espace : on la fait tourner du doigt (et on pince pour zoomer). Les 177 pays sont nommés à l'appui : son nom est dit, son drapeau et son continent s'affichent. Bouton 🎯 « trouve le pays » : la voix demande un pays (France, Chine, Brésil, Égypte…), on le touche ; bonne réponse = une étoile. Bouton 📍 pour revenir sur la France. |
+| 🚀 **Le jardin des fusées** | Les 21 fusées célèbres (SpaceX, Ariane, navette, Saturn V, Starship…) debout côte à côte, à l'échelle, sur une pelouse, avec un enfant de 1,10 m, une voiture et une maison pour comparer. Toucher une fusée pour la voir de plus près, puis « Décollage ! ». Filtres par pays. |
+| 🦁 **Bestiaire** | 82 animaux en 7 familles (ferme, dinosaures, maison avec un chat bengal, mer, savane, étranges, fantastiques), avec des photos. Toucher une photo pour l'entendre (et son cri, quand il existe) ; 🎯 Devine : retrouver l'animal demandé. |
 
 ## Menu parent
 
 Ouvert avec le bouton 🔧, protégé par un **code à 4 chiffres** (créé au premier usage, jamais gardé en clair). En cas d'oubli, une question de calcul permet de le recréer.
 
-- **Accueil** : changer le titre de l'accueil.
-- **Tuiles** : cacher ou afficher chaque tuile.
+- **Accueil** : changer le titre de l'accueil, le prénom et l'avatar de l'enfant, la neige de décembre.
+- **Tuiles** : cacher ou afficher chaque tuile, et ranger les tuiles par familles (🗂️ Ranger par familles).
+- **Surprise de Noël** : la date de la surprise (25 décembre par défaut), le message vocal choisi parmi les enregistrements, le bouton voir maintenant pour la tester, et remettre la surprise.
 - **Statistiques** : nombre de lancements de chaque activité (depuis toujours et par jour sur 60 jours), camembert de la journée, remise à zéro.
 - **Sons** : couper ou remettre les bruitages et la voix, choisir la voix des annonces.
 - **Thème** : clair, sombre ou comme l'appareil.
@@ -80,7 +94,11 @@ puis d'ouvrir `index.html` dans le navigateur. Pour les règles de développemen
 - **Raptorize** (licence MIT) : le cri du dinosaure. Voir `sounds/RAPTORIZE-LICENSE.txt`.
 - **Marelle** (licence OFL 1.1) : la police d'écriture cursive, créée par le ministère de l'Éducation nationale (DNE) et publiée sur la [forge des communs numériques éducatifs](https://marelle.forge.apps.education.fr/) (présentation sur [Eduscol](https://eduscol.education.gouv.fr/6690/marelle-une-police-cursive-libre)). Voir `css/fonts/Marelle-LICENCE.txt`.
 - **Cris d'animaux** (Wikimedia Commons, licences CC BY-SA, CC BY, GFDL ou domaine public) : le chat, le chien, la vache, le canard, le cochon, le mouton, le cheval et le coq. Voir `sounds/animaux/LICENCES.txt`.
+- **Constellations** (d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD-3-Clause) : les tracés des 88 constellations, dans `data/constellations.json` (généré par `tools/build-constellations.js`). Licence dans `data/constellations-LICENCE.txt`.
+- **Frontières des pays** (Natural Earth, domaine public) : `data/pays.json`, généré par `tools/build-pays.js`.
+- **Photos d'animaux** (Wikimedia Commons, licences libres) : le bestiaire. Auteurs et licences dans `images/bestiaire/LICENCES.txt`.
 - **Coloriages** : les 120 dessins de `coloriages/` ont été créés avec ChatGPT (OpenAI) et Gemini (Google), puis nettoyés (noir et blanc, contours fermés pour le remplissage).
+- **Fusées** : les 21 illustrations du jardin des fusées ont été créées avec Gemini (Google). Originaux dans `tools/fusees-brut/`, détourés et convertis en WebP (`images/fusees/`) par `tools/fusees-webp.py` (Python + Pillow).
 - **photo-to-coloring-page** (licence MIT, Jack Ships) : trace les contours d'une photo pour en faire un coloriage. Copie dans `js/vendor/photo-to-coloring-page.js`, licence en tête du fichier.
 - **Bruit blanc** : aucun fichier, les bruits d'ambiance (pluie, orage, vagues, vent, feu) sont fabriqués par le navigateur.
 - **Bun** : outil de développement pour le script de mise à jour du cache (`tools/update-cache.js`). Il n'est pas nécessaire pour utiliser l'application.

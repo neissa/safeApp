@@ -48,6 +48,7 @@
     if (matched === cards.length) {
       msgEl.textContent = "🎉 Bravo, tu as tout trouvé en " + moves + " coups !";
       KA.speak("Bravo, tu as gagné !");
+      KA.stars && KA.stars.add(1);
     }
   }
 

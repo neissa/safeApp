@@ -86,6 +86,7 @@
       btn.classList.add("right");
       KA.tone(880, 0.2, "triangle", 0.3);
       KA.speak("Bravo !");
+      KA.stars && KA.stars.add(1);
       shapesRoot.querySelector("#shapes-stars").textContent = starText(shapes.stars);
       shapes.timer.later(() => {
         if (shapes.active) newShapeRound();
@@ -159,6 +160,7 @@
       btn.classList.add("right");
       KA.tone(880, 0.2, "triangle", 0.3);
       KA.speak("Bravo !");
+      KA.stars && KA.stars.add(1);
       intrusRoot.querySelector("#intrus-stars").textContent = starText(intrus.stars);
       intrus.timer.later(() => {
         if (intrus.active) newIntrusRound();

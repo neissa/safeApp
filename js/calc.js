@@ -252,6 +252,7 @@
       game.stars += 1;
       btn.classList.add("right");
       KA.speak("Bravo !");
+      KA.stars && KA.stars.add(1);
       updateStars();
       setTimeout(() => {
         if (game.playing) newQuestion();

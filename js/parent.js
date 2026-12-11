@@ -257,10 +257,23 @@
   // ---------- Tuiles de l'accueil ----------
   // Classement par âge (noms des tuiles = data-open). Une tuile absente de la liste va dans « Autres ».
   const AGE_GROUPS = [
-    { label: "👶 2 à 4 ans", names: ["draw", "music", "piano", "farts", "megaphone", "gallery", "recorder", "animaux", "couleurs", "bruits"] },
-    { label: "🧒 4 à 6 ans", names: ["shapes", "intrus", "memory", "calc", "notes", "morpion", "puissance4", "alphabet", "puzzle", "labyrinthe", "ombres", "pacman", "cheval"] },
-    { label: "👧 6 ans et plus", names: ["timer", "clock", "snake"] },
+    { label: "👶 2 à 4 ans", names: ["draw", "scene", "music", "rythmes", "piano", "farts", "megaphone", "gallery", "recorder", "animaux", "couleurs", "bruits", "bestiaire"] },
+    { label: "🧒 4 à 6 ans", names: ["shapes", "intrus", "memory", "calc", "notes", "morpion", "puissance4", "alphabet", "tracer", "puzzle", "labyrinthe", "ombres", "pacman", "cheval", "ciel", "fusees"] },
+    { label: "👧 6 ans et plus", names: ["timer", "clock", "snake", "globe"] },
   ];
+
+  // Bouton « Ranger par familles » : l'accueil est redessiné tout de suite
+  function refreshFamilies() {
+    const btn = document.getElementById("parent-families");
+    if (!btn || !KA.homeFamilies) return;
+    btn.textContent = "🗂️ Ranger par familles : " + (KA.homeFamilies() ? "oui" : "non");
+  }
+
+  function toggleFamilies() {
+    KA.settings.set("homeFamilies", !KA.homeFamilies());
+    KA.applyHomeLayout();
+    refreshFamilies();
+  }
 
   // Une case par tuile : décochée = la tuile disparaît de l'accueil
   function refreshTiles() {
@@ -313,10 +326,14 @@
     refreshToggles();
     refreshVoices();
     refreshTheme();
+    refreshFamilies();
     refreshTiles();
     refreshStats();
     refreshSpotify();
     refreshStorage();
+    refreshChild();
+    refreshSnow();
+    if (KA.noel) KA.noel.refreshList();
     showUpdateState();
     box.hidden = false;
   }
@@ -335,6 +352,44 @@
     const el = document.getElementById("home-title");
     if (el) el.textContent = text;
     msg.textContent = "Titre enregistré";
+  }
+
+  // ---------- Prénom, avatar et neige (section Accueil) ----------
+  function refreshChild() {
+    const input = document.getElementById("parent-child-name");
+    if (input) input.value = KA.child.name();
+    const avatar = KA.child.avatar();
+    document.querySelectorAll("#parent-avatars .avatar-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.avatar === avatar);
+    });
+  }
+
+  function saveChild() {
+    const input = document.getElementById("parent-child-name");
+    if (!input) return;
+    const name = input.value.trim().slice(0, 20);
+    KA.ls.set("mcm.childName", name);
+    input.value = name;
+    KA.applyChild();
+    msg.textContent = name ? "Prénom enregistré" : "Prénom effacé";
+  }
+
+  function pickAvatar(avatar) {
+    KA.ls.set("mcm.childAvatar", avatar);
+    refreshChild();
+    KA.applyChild();
+  }
+
+  function refreshSnow() {
+    const btn = document.getElementById("parent-snow");
+    if (!btn) return;
+    btn.textContent = "❄️ Neige en décembre : " + (KA.settings.get("snow", true) ? "oui" : "non");
+  }
+
+  function toggleSnow() {
+    KA.settings.set("snow", !KA.settings.get("snow", true));
+    KA.applySnow();
+    refreshSnow();
   }
 
   // ---------- Sauvegarde ----------
@@ -431,6 +486,15 @@
     titleInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") saveTitle();
     });
+    document.getElementById("parent-child-save").addEventListener("click", saveChild);
+    document.getElementById("parent-child-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveChild();
+    });
+    document.querySelectorAll("#parent-avatars .avatar-btn").forEach((b) =>
+      b.addEventListener("click", () => pickAvatar(b.dataset.avatar))
+    );
+    document.getElementById("parent-snow").addEventListener("click", toggleSnow);
+    document.getElementById("parent-families").addEventListener("click", toggleFamilies);
     soundBtn.addEventListener("click", () => {
       KA.settings.set("sounds", !KA.settings.get("sounds", true));
       refreshToggles();

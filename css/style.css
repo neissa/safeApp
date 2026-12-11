@@ -9,9 +9,17 @@
   src: url("fonts/Marelle-Regular.woff2") format("woff2");
 }
 
+/* Drapeaux emoji (Twemoji Country Flags, CC-BY 4.0) : Windows affiche sinon deux lettres au lieu du drapeau */
+@font-face {
+  font-family: "Twemoji Country Flags";
+  font-display: swap;
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F;
+  src: url("fonts/TwemojiCountryFlags.woff2") format("woff2");
+}
+
 :root {
-  --font-script: "Marelle", "Comic Sans MS", cursive;
-  --font-digits: "Trebuchet MS", system-ui, sans-serif;
+  --font-script: "Twemoji Country Flags", "Marelle", "Comic Sans MS", cursive;
+  --font-digits: "Twemoji Country Flags", "Trebuchet MS", system-ui, sans-serif;
   --ink: #2b2b2b;
   --paper: #ffffff;
   --shadow: rgba(0, 0, 0, 0.15);
@@ -240,6 +248,33 @@ button:active {
   /* Tailles de l'icône et du nom calculées sur la largeur de la tuile (cqw) */
   container-type: inline-size;
   transition: transform 0.1s;
+  /* Appui long (favoris) : pas de menu Android, pas de sélection de texte ni de loupe */
+  position: relative;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Petite étoile en coin : cette tuile est dans les favoris (ne reçoit pas les appuis) */
+.fav-badge {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Un favori qui vient d'être ajouté ou retiré « saute » */
+@keyframes fav-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12) translateY(-6px); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+.tile.fav-pop {
+  animation: fav-pop 0.5s ease-out;
 }
 
 /* L'icône est le repère principal : elle occupe environ un tiers de la largeur de la tuile */
@@ -278,6 +313,77 @@ button:active {
   grid-column: span 2;
   aspect-ratio: auto;
   height: 78px;
+}
+
+/* Accueil rangé par familles (voir js/home.js) : une colonne de blocs, chacun avec son bandeau */
+.tiles.fams {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.family {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Le bandeau : grosse icône et mot court, pleine largeur ; un appui fait dire le nom */
+.family-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 28px;
+  background: #ffcc80;
+  color: #3b2a1a;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  font-family: var(--font-script);
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.family-head:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+.family-ico {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.family-creer .family-head { background: #ffcc80; }
+.family-jouer .family-head { background: #a5d6a7; }
+.family-apprendre .family-head { background: #90caf9; }
+.family-decouvrir .family-head { background: #b39ddb; }
+.family-musique .family-head { background: #ce93d8; }
+.family-favoris .family-head { background: #fff59d; }
+
+/* En une seule grille (réglage « homeFamilies » désactivé), le bloc favoris occupe toute la largeur */
+.tiles > .fav-block {
+  grid-column: 1 / -1;
+}
+
+/* La grille de chaque famille garde l'apparence des tuiles */
+.family .tiles-fam {
+  flex: none;
+  padding: 0;
+  align-content: start;
+}
+
+/* Tablette (paysage ou grand écran) : tuiles un peu plus grandes, écart plus large. Le téléphone ne change pas. */
+@media (min-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+  }
 }
 
 /* Accès au menu parent, tout en bas de l'accueil */
@@ -1967,12 +2073,6 @@ audio {
   white-space: nowrap;
 }
 
-.memory-bar .btn {
-  white-space: nowrap;
-  min-height: 40px;
-  font-size: 14px;
-}
-
 .memory-levels {
   margin: 0;
 }
@@ -3286,3 +3386,1147 @@ html[data-voice="off"] .speak-btn {
   from { transform: scale(0.9); }
   to { transform: scale(1.1); }
 }
+
+/* Galerie : vue en grand avec flèches, fondu du diaporama et glisser du doigt */
+.viewer {
+  touch-action: pan-y; /* le doigt peut glisser à gauche et à droite sans bloquer la page */
+}
+
+.viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+}
+
+.viewer-stage img {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.viewer-nav {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  font-size: 30px;
+}
+
+.viewer img.fade {
+  animation: photo-fade 0.4s;
+}
+
+@keyframes photo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Dessin : planche d'autocollants à onglets */
+.stamp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.stamp-tab {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+.stamp-tab.selected {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Onglet « Mes trophées » vide : un message qui couvre toute la grille */
+.stamp-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Dessin : vignettes des photos dans le menu « Mettre une photo » */
+.photo-grid {
+  grid-template-columns: repeat(3, 64px);
+}
+
+.photo-thumb {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--paper);
+  border-radius: 12px;
+  background: var(--soft);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+.photo-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#photo-menu .hint {
+  margin: 0;
+  text-align: center;
+}
+
+/* Badge des étoiles dans l'en-tête de l'accueil (caché à 0 étoile, voir js/stars.js) */
+.home-stars {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #ffd54f;
+  color: #3b2a1a;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.home-stars:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Prénom et avatar de l'enfant (accueil et menu parent) ---------- */
+.home-avatar {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 32px;
+  line-height: 1;
+  box-shadow: 0 4px 0 var(--shadow);
+  cursor: pointer;
+}
+
+/* Petit saut au toucher (classe ajoutée par js/home.js) */
+.home-avatar.hop {
+  animation: avatar-hop 0.6s ease-in-out;
+}
+
+@keyframes avatar-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-14px) scale(1.08);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-5px);
+  }
+}
+
+.avatar-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.avatar-btn {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.avatar-btn.active {
+  border-color: #f5a623;
+  transform: scale(1.08);
+}
+
+/* ---------- Neige de décembre (accueil seulement, voir js/home.js) ---------- */
+#screen-home {
+  position: relative;
+}
+
+/* Le fond de neige passe sous les titres et les tuiles */
+.home-head,
+.tiles {
+  position: relative;
+  z-index: 1;
+}
+
+.home-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  line-height: 1;
+  will-change: transform;
+  animation: snow-fall linear infinite;
+}
+
+.flake .sway {
+  display: inline-block;
+  will-change: transform;
+  animation: snow-sway ease-in-out infinite alternate;
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -8vh, 0);
+  }
+  to {
+    transform: translate3d(0, 108vh, 0);
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    transform: translate3d(12px, 0, 0);
+  }
+}
+
+/* ---------- Surprise de Noël (js/noel.js) ---------- */
+.noel {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vmin;
+  padding: 16px;
+  overflow: hidden;
+  background-color: #161d46;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+    radial-gradient(2px 2px at 140px 90px, #fff6c4, transparent),
+    radial-gradient(1.5px 1.5px at 260px 160px, #fff, transparent),
+    radial-gradient(2.5px 2.5px at 90px 200px, #cfe8ff, transparent),
+    radial-gradient(ellipse at 50% 30%, #3a4a9a 0%, #161d46 55%, #0b0f26 100%);
+  background-size: 300px 260px, 300px 260px, 300px 260px, 300px 260px, auto;
+}
+
+/* Le cadeau : grand, il se balance doucement */
+.noel-gift {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 40vmin;
+  line-height: 1;
+  cursor: pointer;
+  animation: noel-bob 1.6s ease-in-out infinite;
+}
+
+.noel-gift.open {
+  animation: noel-open 0.7s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes noel-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6vmin) rotate(4deg);
+  }
+}
+
+@keyframes noel-open {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.25) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Avatar, texte puis bouton : empilés dans le flux (pas de position absolue) */
+.noel-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vmin;
+  animation: noel-pop 0.6s ease-out both;
+}
+
+/* line-height 1 + padding bas : l'emoji déborde de sa ligne, on lui réserve la place */
+.noel-avatar {
+  font-size: 22vmin;
+  line-height: 1;
+  padding-bottom: 0.1em;
+}
+
+.noel-text {
+  margin: 0;
+  padding: 0 12px;
+  font-family: var(--font-script);
+  font-size: clamp(26px, 8vmin, 60px);
+  font-weight: bold;
+  line-height: 1.15;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.noel-close {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ffd54a;
+  font-size: 52px;
+  line-height: 1;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  animation: noel-pop 0.5s ease-out both;
+}
+
+@keyframes noel-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Confettis : tombent du haut de l'écran */
+.noel-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.noel-confetti span {
+  position: absolute;
+  top: 0;
+  font-size: var(--s, 24px);
+  line-height: 1;
+  animation: noel-fall var(--d, 3.5s) linear var(--delay, 0s) forwards;
+  will-change: transform;
+}
+
+@keyframes noel-fall {
+  from {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--dx, 0px), 110vh, 0) rotate(360deg);
+  }
+}
+
+/* Petite fête quand on gagne un autocollant (voir js/stars.js) : un bloc plein écran, sans bloquer les doigts */
+.star-party {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.star-party-ico {
+  font-size: min(60vw, 60vh);
+  line-height: 1;
+  animation: star-party-grow 2.5s ease-out forwards;
+}
+
+@keyframes star-party-grow {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  85% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* Pas d'animation pour ceux qui les demandent moins (réglage de l'appareil) */
+@media (prefers-reduced-motion: reduce) {
+  .home-snow,
+  .flake,
+  .flake .sway,
+  .home-avatar.hop,
+  .star-party-ico,
+  .noel-gift,
+  .noel-gift.open,
+  .noel-reveal,
+  .noel-close,
+  .noel-confetti span {
+    animation: none !important;
+  }
+  .home-snow {
+    display: none !important;
+  }
+}
+
+/* Tracer : couleur de la tuile d'accueil */
+.t-tracer { background: #00897b; }
+
+/* Tracer : écran et barre d'outils */
+#screen-tracer { position: relative; }
+
+#screen-tracer .tracer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+#screen-tracer .tracer-btn {
+  min-width: 64px;
+  height: 64px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--shadow);
+  font-family: var(--font-digits);
+  font-size: 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#screen-tracer .tracer-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--shadow); }
+
+#screen-tracer .tracer-btn.on { background: #00897b; color: #ffffff; }
+
+#screen-tracer .tracer-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Plateau carré, dans la zone « fit » (même principe que .puzzle-board) */
+#screen-tracer .tracer-canvas {
+  display: block;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  align-self: center;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--shadow);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Confettis de réussite (créés par tracer.js, retirés après 1,8 s) */
+#screen-tracer .tracer-confetti {
+  position: absolute;
+  top: 30%;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 5;
+  animation: tracer-fall 1.5s ease-in forwards;
+}
+
+@keyframes tracer-fall {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(320px) rotate(540deg); opacity: 0; }
+}
+
+/* Décore (js/scene.js) */
+.t-scene { background: #66bb6a; }
+
+#screen-scene .scene-backs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; }
+#screen-scene .scene-back { width: 66px; height: 66px; font-size: 34px; border-radius: 50%; border: 4px solid transparent; }
+#screen-scene .scene-back.on { border-color: #ffb300; box-shadow: 0 0 0 3px #fff8e1; }
+
+/* Scène 4:3, la plus grande possible dans la zone libre (.fit) */
+.scene-stage {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100cqw, calc(100cqh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 6px solid #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.scene-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-layer { position: absolute; inset: 0; }
+
+/* Autocollant posé : taille en % de la largeur de la scène, multipliée par son échelle (--s) */
+.scene-piece {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: calc(var(--s, 1) * 10cqw);
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: font-size 0.15s;
+}
+.scene-piece.held { z-index: 5; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4)); transition: none; }
+
+/* Poubelle : invisible sauf pendant un glisser */
+.scene-bin {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #ef5350;
+  color: #ffffff;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 10;
+}
+.scene-stage.dragging .scene-bin { opacity: 0.95; }
+.scene-bin.hot { transform: scale(1.25); background: #c62828; }
+
+/* Autocollant qui suit le doigt pendant un glisser depuis le bac */
+.scene-ghost {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-size: 64px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Onglets et bac d'autocollants */
+.scene-tabs { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+.scene-tab { width: 56px; height: 44px; border: 0; border-radius: 14px; background: #ffffff; font-size: 26px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); }
+.scene-tab.on { background: #ffe082; }
+.scene-tray { display: flex; gap: 8px; overflow-x: auto; padding: 8px 6px; touch-action: pan-x; }
+.scene-sticker {
+  flex: 0 0 auto;
+  width: 70px;
+  height: 70px;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  font-size: 40px;
+  line-height: 1;
+  /* Le bac défile au doigt (pan-x) ; le glisser vers la scène est géré dans scene.js */
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+}
+.scene-sticker:active { transform: scale(0.94); }
+
+/* ---------- Rythmes (boîte à rythmes) ---------- */
+.t-rythmes { background: #ff4081; }
+
+#screen-rythmes {
+  position: relative;
+  transition: background-color 0.3s ease;
+}
+/* Pendant la danse : fond de couleur (--ry-bg change à chaque temps), texte blanc */
+#screen-rythmes.ry-on {
+  background: var(--ry-bg, #4a148c);
+  color: #fff;
+}
+#screen-rythmes.ry-on .bar h2 {
+  color: #fff;
+}
+
+/* Lumières disco : deux tours par minute, seulement quand la danse est lancée */
+#screen-rythmes .ry-spots {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 0;
+}
+#screen-rythmes.ry-on .ry-spots {
+  opacity: 1;
+  animation: ry-spin 16s linear infinite;
+}
+#screen-rythmes .ry-spot {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  opacity: 0.45;
+  background: radial-gradient(circle, var(--c) 0%, transparent 70%);
+}
+#screen-rythmes .ry-s1 { --c: #ff4081; left: 8%; top: 14%; }
+#screen-rythmes .ry-s2 { --c: #40c4ff; left: 70%; top: 10%; }
+#screen-rythmes .ry-s3 { --c: #ffeb3b; left: 66%; top: 60%; }
+#screen-rythmes .ry-s4 { --c: #69f0ae; left: 6%; top: 58%; }
+
+@keyframes ry-spin {
+  to { transform: rotate(360deg); }
+}
+
+#screen-rythmes .bar,
+#screen-rythmes .ry-top,
+#screen-rythmes .ry-grid {
+  position: relative;
+  z-index: 1;
+}
+#screen-rythmes .ry-mute {
+  font-size: 30px;
+  text-align: center;
+}
+
+#screen-rythmes .ry-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+#screen-rythmes .ry-top .btn {
+  min-height: 64px;
+  font-size: 26px;
+  padding: 0 26px;
+}
+#screen-rythmes .ry-tempo {
+  width: 64px;
+  padding: 0;
+  font-size: 30px;
+}
+
+/* Grille 4 × 2 de gros pads : elle prend toute la place restante */
+#screen-rythmes .ry-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 14px;
+}
+#screen-rythmes .ry-pad {
+  border: none;
+  border-radius: 28px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.4vmin, 20px);
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen-rythmes .ry-pad:active {
+  transform: translateY(4px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+#screen-rythmes .ry-ico {
+  display: block;
+  font-size: clamp(40px, 9vmin, 96px);
+  line-height: 1;
+}
+#screen-rythmes .ry-name {
+  display: block;
+  font-size: clamp(14px, 2.8vmin, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+#screen-rythmes .ry-p1 { background: #ff5252; }
+#screen-rythmes .ry-p2 { background: #ff9100; }
+#screen-rythmes .ry-p3 { background: #ffd600; color: #333; }
+#screen-rythmes .ry-p4 { background: #00c853; }
+#screen-rythmes .ry-p5 { background: #00b0ff; }
+#screen-rythmes .ry-p6 { background: #7c4dff; }
+#screen-rythmes .ry-p7 { background: #ff4081; }
+#screen-rythmes .ry-p8 { background: #18ffff; color: #333; }
+
+/* Rebond du pad touché */
+#screen-rythmes .ry-pad.ry-hit {
+  animation: ry-bounce 0.35s ease-out;
+}
+@keyframes ry-bounce {
+  0% { transform: scale(0.92); }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Mouvement réduit : pas de spots tournants, seulement un changement de couleur doux */
+@media (prefers-reduced-motion: reduce) {
+  #screen-rythmes .ry-spots,
+  #screen-rythmes.ry-on .ry-spots {
+    display: none;
+    animation: none;
+  }
+  #screen-rythmes {
+    transition: background-color 1.2s ease;
+  }
+  #screen-rythmes .ry-pad.ry-hit {
+    animation: none;
+  }
+}
+
+/* ---------- Étoiles (ciel étoilé) ---------- */
+.t-ciel { background: #3949ab; }
+
+.ciel-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #050820;
+}
+.ciel-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.ciel-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 64px;
+  pointer-events: none;
+}
+.ciel-loading[hidden],
+.ciel-banner[hidden] {
+  display: none;
+}
+.ciel-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100% - 24px);
+  padding: 8px 26px;
+  border-radius: 999px;
+  background: rgba(5, 8, 32, 0.85);
+  border: 3px solid #ffd54a;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ciel-banner-ico {
+  font-size: 56px;
+  line-height: 1;
+}
+.ciel-banner-name {
+  font-size: 34px;
+  font-weight: 700;
+  color: #ffe27a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ciel-tools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.ciel-btn {
+  min-width: 84px;
+  min-height: 84px;
+  font-size: 42px;
+  line-height: 1;
+  border: none;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.ciel-btn[aria-pressed="true"] {
+  background: #ffd54a;
+}
+.ciel-btn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.t-globe { background: #3949ab; }
+
+/* Le globe : grand canvas qui remplit l'écran, bandeau du pays en bas */
+.globe-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 260px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #1a237e 0%, #050a2a 100%);
+}
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.globe-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 2;
+}
+.globe-tools button[hidden] { display: none; }
+.globe-info {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #263238;
+  z-index: 2;
+  pointer-events: none;
+  text-align: center;
+}
+.globe-info.on { display: flex; }
+.globe-flag { font-size: clamp(48px, 9vh, 84px); line-height: 1; }
+.globe-name { font-size: clamp(28px, 6vh, 56px); font-weight: 700; }
+.globe-cont { font-size: clamp(16px, 3vh, 24px); opacity: 0.75; }
+
+/* ---------- Le jardin des fusées ---------- */
+.t-fusees { background: #1565c0; }
+
+.fus-filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.fus-filter {
+  min-width: 64px; min-height: 64px; padding: 4px 10px; font-size: 30px; line-height: 1;
+  background: #fff; border: 3px solid transparent; border-radius: 18px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15); cursor: pointer;
+}
+.fus-filter.on { border-color: #ffb300; background: #fff8e1; }
+
+.fus-view {
+  flex: 1 1 0; min-height: 260px; display: flex; overflow: hidden;
+  border-radius: 18px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+.fus-ruler { position: relative; flex: 0 0 52px; background: #eaf6ff; }
+.fus-tick { position: absolute; left: 0; right: 0; border-top: 2px solid #37474f; }
+.fus-tick span {
+  /* Libellé posé juste au-dessus du trait (bas du libellé à 0, le trait est en dessous) */
+  position: absolute; left: 2px; bottom: 2px; font-size: 12px; font-weight: 700; line-height: 1.2; color: #37474f;
+}
+
+.fus-scroll { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; }
+.fus-track {
+  position: relative;
+  background: linear-gradient(#4fb8f0 0%, #9fdcff 70%, #d8f1ff 100%);
+}
+.fus-grass { position: absolute; left: 0; background: linear-gradient(#7cc65a, #4f9a35); }
+
+.fus-item { position: absolute; top: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fus-rocket { position: absolute; transition: filter 0.2s; }
+.fus-rocket .fus-svg { display: block; width: 100%; height: 100%; }
+.fus-item.on .fus-rocket { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #ffeb3b); }
+.fus-tag {
+  position: absolute; left: 0; right: 0; bottom: 4px; padding: 4px 6px; text-align: center;
+  font-size: 14px; font-weight: 700; line-height: 1.2; color: #263238;
+  background: rgba(255, 255, 255, 0.9); border-radius: 12px;
+}
+.fus-item.on .fus-tag { background: #ffeb3b; }
+.fus-child { position: absolute; line-height: 1; }
+
+.fus-flame { display: none; position: absolute; left: 20%; top: 100%; width: 60%; height: 80px; }
+.fus-flame svg { display: block; width: 100%; height: 100%; }
+.fus-rocket.burn .fus-flame { display: block; transform-origin: top center; animation: fus-flick 0.12s ease-in-out infinite alternate; }
+@keyframes fus-flick { from { transform: scaleY(0.85); } to { transform: scaleY(1.1); } }
+
+.fus-puff {
+  position: absolute; bottom: auto; width: 40px; height: 40px; margin-top: -20px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, #eceff1 55%, rgba(255, 255, 255, 0) 70%);
+}
+
+.fus-msg { min-height: 1.6em; margin: 4px 0; text-align: center; font-size: 22px; font-weight: 800; }
+
+.fus-card {
+  position: fixed; inset: 0; z-index: 50; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 20, 40, 0.55);
+}
+.fus-card[hidden] { display: none; }
+.fus-box {
+  position: relative; width: min(92vw, 460px); max-height: 92vh; padding: 18px 22px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-align: center; color: #263238; background: #fff; border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.fus-close { position: absolute; top: 10px; right: 10px; }
+.fus-art { height: 230px; display: flex; align-items: flex-end; justify-content: center; }
+.fus-art svg, .fus-art img { height: 100%; width: auto; }
+.fus-name { margin: 0; font-size: 32px; }
+.fus-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.fus-chip { padding: 4px 12px; font-size: 20px; font-weight: 700; background: #e3f2fd; border-radius: 14px; }
+.fus-logo { height: 1.1em; width: auto; vertical-align: middle; }
+.fus-go { font-size: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fus-rocket.burn .fus-flame { animation: none; }
+}
+
+.t-bestiaire { background: #26a69a; }
+/* Bestiaire : onglets, grille de photos, fiche plein écran */
+#screen-bestiaire .best-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#screen-bestiaire .best-tabs {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+#screen-bestiaire .best-tab,
+#screen-bestiaire .best-devine {
+  min-width: 64px;
+  min-height: 64px;
+  border: none;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--shadow);
+  font-size: 34px;
+  line-height: 1;
+}
+
+#screen-bestiaire .best-tab.active,
+#screen-bestiaire .best-devine.active {
+  background: #b2dfdb;
+}
+
+#screen-bestiaire .best-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+/* Devine : 2 × 2 cartes, toujours visibles en entier (pas de défilement) */
+.fit:has(> .best-grid.quiz) {
+  max-height: none;
+}
+
+#screen-bestiaire .best-grid.quiz {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.best-card {
+  border: none;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--shadow);
+  padding: 8px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.best-card.ok {
+  background: #c5e1a5;
+}
+
+.best-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.best-quiz-card {
+  min-height: 0;
+}
+
+.best-quiz-card .best-photo {
+  aspect-ratio: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.best-emo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff8e1;
+  font-size: 64px;
+  line-height: 1;
+}
+
+.best-name {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.best-fiche[hidden] {
+  display: none;
+}
+
+.best-fiche {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.best-fiche-carte {
+  position: relative;
+  width: min(92vw, 620px);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 28px;
+  background: var(--paper);
+  touch-action: pan-y;
+}
+
+.best-fiche-photo {
+  width: 100%;
+}
+
+.best-fiche-img {
+  width: 100%;
+  max-height: 56vh;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+.best-fiche-photo .best-emo {
+  font-size: min(40vh, 200px);
+  border-radius: 20px;
+  aspect-ratio: 4 / 3;
+}
+
+.best-fiche-nom {
+  margin: 0;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.best-fiche-bas {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.best-fiche .best-nav,
+.best-fiche .best-say,
+.best-fiche .best-cri {
+  min-width: 72px;
+  min-height: 72px;
+  border: none;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--shadow);
+  font-size: 36px;
+}
+
+.best-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 64px;
+  min-height: 64px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--shadow);
+  font-size: 30px;
+}
+
+/* Tracer : le bouton « suivant » s'anime quand la lettre est réussie */
+@keyframes tracer-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+#tracer-next.tracer-next-ready { background: #ffd54f; animation: tracer-pulse 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #tracer-next.tracer-next-ready { animation: none; } }

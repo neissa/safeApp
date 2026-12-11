@@ -55,6 +55,7 @@
       btn.classList.add("ok");
       msgEl.textContent = "🎉 Bravo !";
       KA.speak("Bravo !");
+      KA.stars && KA.stars.add(1);
       nextTimer = setTimeout(newRound, 1500);
     } else {
       btn.classList.add("bad");

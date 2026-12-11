@@ -1,0 +1,78 @@
+Photos du bestiaire (dossier images/bestiaire/)
+Source : Wikimedia Commons (https://commons.wikimedia.org), via les articles de Wikipédia en français,
+et Pixabay (https://pixabay.com, licence Pixabay Content License : usage libre, sans attribution obligatoire).
+Chaque photo garde la licence indiquée ci-dessous. Les licences CC BY et CC BY-SA demandent
+d'indiquer l'auteur et la source, ce que fait ce fichier. Une ligne par photo :
+fichier — auteur — licence — URL de la page du fichier
+
+ane.jpg — M.B. — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A%C3%82ne_ari%C3%A8ge.jpg
+ankylosaure.png — Emily Willoughby (e.deinonychus@gmail.com, http://emilywilloughby.com) — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAnkylosaurus_magniventris_reconstruction.png
+autruche.jpg — A. Kniesel — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAfrikanischer_Strauss_Portrait.jpg
+axolotl.png — Axolotover — CC0 — https://commons.wikimedia.org/wiki/File%3ALeucistic.png
+aye-aye.jpg — nomis-simon — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AWild_aye_aye.jpg
+baleine-bleue.jpg — NOAA Photo Library — Public domain — https://commons.wikimedia.org/wiki/File%3AAnim1754_-_Flickr_-_NOAA_Photo_Library.jpg
+canard.jpg — couleur — Pixabay Content License — https://pixabay.com/photos/duck-mallard-bird-1893080/
+chat-bengal.jpg — User:Lightburst — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ABest_Stalk.jpg
+chat.jpg — mikkekylilt — Pixabay Content License — https://pixabay.com/photos/cat-pet-feline-animal-fur-kitty-4260536/
+cheval.jpg — No machine-readable author provided. Pbicalho assumed (based on copyright claims). — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File%3AMangalarga_Marchador_Conforma%C3%A7%C3%A3o.jpg
+chevre.jpg — Jamain — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AShe-goat_J1.jpg
+chien.jpg — Kintaiyo — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AGolden_Retriever_Hund_Dog.JPG
+chinchilla.jpg — auteur inconnu — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AChinchilla.jpg
+cochon-d-inde.jpg — Kacper Aleksander — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACavia_porcellus01.jpg
+cochon.jpg — Alexandr frolov — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3APigs_in_the_Altai_Mountains._Village_Ortolyk.jpg
+coq.jpg — LinaLouvem — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGallus_gallus_domesticus_(male).jpg
+dauphin.jpg — NASA — Public domain — https://commons.wikimedia.org/wiki/File%3ATursiops_truncatus_01.jpg
+dindon.jpg — Fernando Losada Rodríguez — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMeleagris_gallopavo_domesticus.001_-_Avon_Valley.jpg
+diplodocus.jpg — Alexander Hüsing from Berlin, Deutschland — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ABerlin_Diplodocus.jpg
+dragon-de-komodo.jpg — veronika_andrews — Pixabay Content License — https://pixabay.com/photos/komodo-dragon-rinca-island-10518742/
+elephant.jpg — Lewis Clarke — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3APaignton_%2C_Paignton_Zoo%2C_Elephants_-_geograph.org.uk_-_1484811.jpg
+etoile-de-mer.jpg — pexels — Pixabay Content License — https://pixabay.com/photos/starfish-sand-sea-star-sea-creature-1851289/
+fourmilier.jpg — Karmelo777 — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AOso_Bandera_(cropped).jpg
+furet.jpg — eluxirphoto — Pixabay Content License — https://pixabay.com/photos/animal-ferret-mammal-species-fauna-4534480/
+girafe.jpg — Hans Hillewaert — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AGiraffa_camelopardalis_angolensis.jpg
+gnou.jpg — Dietmar Rabich — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AMakalali_Game_Reserve_(ZA)%2C_Gnus_--_2024_--_1960.jpg
+guepard.jpg — James Temple — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3ATheCheethcat.jpg
+hamster.jpg — katanski — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AEuropean_hamster_in_Vienna.jpg
+hippocampe.jpg — dadriaen — Pixabay Content License — https://pixabay.com/photos/seahorse-biology-fish-1568020/
+hippopotame.jpg — Paul Maritz — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AHippo_pod_edit.jpg
+hyene.jpg — Tisha Mukherjee — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AStriped_hyena_in_Bhigwan_August_2025_by_Tisha_Mukherjee_15_(cropped).jpg
+lapin-nain.jpg — shogun1192 — Public domain — https://commons.wikimedia.org/wiki/File%3ANetherlandwarf.jpg
+lapin.jpg — Garitzko — Public domain — https://commons.wikimedia.org/wiki/File%3ADalmatiner-Rex_Kaninchen.jpg
+lion.jpg — Giles Laurent — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3A011_The_lion_king_Tryggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg
+meduse.jpg — philippbrack76 — Pixabay Content License — https://pixabay.com/photos/jellyfish-tentacles-animal-6222849/
+mosasaure.jpg — Ghedoghedo — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AMosasaurus_hoffmannii_-_skeleton.jpg
+mouton.jpg — Keith Weller — Public domain — https://commons.wikimedia.org/wiki/File%3AFlock_of_sheep.jpg
+narval.jpg — Ansgar Walk — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File%3ANarwhal_1_1995-06-10.jpg
+nasique.jpg — richardmc — Pixabay Content License — https://pixabay.com/photos/proboscis-big-nosed-sabah-monkey-3095803/
+oie.jpg — Piotr Kuczynski — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAnser_anser_1_(Piotr_Kuczynski).jpg
+okapi.jpg — goodfreephotos_com — Pixabay Content License — https://pixabay.com/photos/okapi-animal-wildlife-wild-zoology-347255/
+ornithorynque.jpg — Dr. Philip Bethge — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3AOrnithorhynchus.jpg
+orque.jpg — Robert Pittman — Public domain — https://commons.wikimedia.org/wiki/File%3AKillerwhales_jumping.jpg
+pangolin.jpg — Charles J. Sharp — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ATree_pangolin_(Phataginus_tricuspis)_Nyamebe_Bepo_5.jpg
+parasaurolophus.jpg — Lisa Andres from Riverside, USA — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AParasaurolophus_cyrtocristatus.jpg
+paresseux.jpg — Stefan Laube (Tauchgurke) — Public domain — https://commons.wikimedia.org/wiki/File%3ABradypus.jpg
+perruche.jpg — (c) Kym Nicolson, some rights reserved (CC BY) — CC BY 4.0 — https://commons.wikimedia.org/wiki/File%3ABudgerigar%2C_Innamincka_SA_5731%2C_Australia_imported_from_iNaturalist_photo_121274817.jpg
+phacochere.jpg — Mbdortmund — GFDL 1.2 — https://commons.wikimedia.org/wiki/File%3AMuenster-100720-15883-Zoo.jpg
+phenix.jpg — Bertuch-fabelwesen.JPG: Friedrich Johann Justin Bertuch (1747–1822) derivative work: Tsaag Valren (talk) — Public domain — https://commons.wikimedia.org/wiki/File%3APhoenix-Fabelwesen.jpg
+phoque.jpg — This illustration was made by Samuel Blanc. If you plan on using it, an email to samuel @ sblanc.com would be greatly ap — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AB%C3%A9b%C3%A9_Phoque_de_Weddell_-_Baby_Weddell_Seal.jpg
+pieuvre.jpg — Ansgar Gruber — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AOctopus_(28836592458).jpg
+poisson-clown.jpg — Nick Hobgood — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AAmphiprion_ocellaris_(Clown_anemonefish)_by_Nick_Hobgood.jpg
+poisson-lune.jpg — Per-Ola Norman — Public domain — https://commons.wikimedia.org/wiki/File%3ASunfish2.jpg
+poisson-rouge.jpg — Brian Robert Marshall — CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File%3AGoldfish%2C_Dyrham_Park%2C_Gloucestershire_-_geograph.org.uk_-_450310.jpg
+poule.jpg — Lilly M — CC BY 2.5 — https://commons.wikimedia.org/wiki/File%3AHen_0001.jpg
+poulpe-dumbo.jpg — NOAA Okeanos Explorer — Public domain — https://commons.wikimedia.org/wiki/File%3ADumbo-hires.jpg
+raie-manta.jpg — uccisea1970 — Pixabay Content License — https://pixabay.com/photos/manta-sea-reef-manta-ray-1639965/
+requin-blanc.jpg — Elias Levy — CC BY 2.0 — https://commons.wikimedia.org/wiki/File%3AGreat_White_Shark_(14730820387).jpg
+rhinoceros.jpg — Coralie — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ARhinoc%C3%A9ros_blanc_JHE.jpg
+spinosaure.jpg — Konjiki1 — CC0 — https://commons.wikimedia.org/wiki/File%3ADino_Park_Guatemala%2C_Spinosaurus.jpg
+stegosaure.jpg — Nobu Tamura (http://spinops.blogspot.com) — CC BY 2.5 — https://commons.wikimedia.org/wiki/File%3AStegosaurus_BW.jpg
+suricate.jpg — Sylfred1977 — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ASuricata_suricatta18082009b.jpg
+tardigrade.jpg — Willow Gabriel, Goldstein Lab — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File%3AHypsibiusdujardini.jpg
+tatou.jpg — Hunadam Tomfriedel derivative work: WolfmanSF — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File%3ACingulata2.jpg
+tortue-marine.jpg — Brocken Inaglory — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3AGreen_turtle_in_Kona_2008.jpg
+tortue.jpg — No machine-readable author provided. Galano~commonswiki assumed (based on copyright claims). — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File%3ATortue_floride_france.JPG
+triceratops.jpg — Image générée par IA (Google Gemini) — usage personnel — https://gemini.google.com
+tyrannosaure.jpg — Image générée par IA (Google Gemini) — usage personnel — https://gemini.google.com
+vache.jpg — Deborah Cordwell — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3ABeautiful_Swiss_cows_-_panoramio.jpg
+velociraptor.jpg — Eduard Solà Vázquez — CC BY 3.0 — https://commons.wikimedia.org/wiki/File%3AVelociraptor_skeleton_white_background.jpg
+zebre.jpg — Muhammad Mahdi Karim — GFDL 1.2 — https://commons.wikimedia.org/wiki/File%3APlains_Zebra_Equus_quagga_cropped.jpg

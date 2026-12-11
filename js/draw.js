@@ -16,9 +16,22 @@
     { hex: "#000000", name: "Noir" },
   ];
   const SIZES = [6, 14, 28]; // diamètre du trait en pixels CSS
-  const STAMPS = ["⭐", "❤️", "☀️", "🌸", "🐶", "🚗", "🌈", "🎈"];
+  // Planche d'autocollants : un onglet par thème (icône, nom dit à l'oral, liste des tampons).
+  // Pour ajouter un onglet, ajouter un objet ici (par exemple un onglet 🏆 pour les autocollants débloqués).
+  const STAMP_SETS = [
+    { ico: "🎄", say: "Noël", stamps: ["🎄", "🎅", "⛄", "🎁", "❄️", "🔔", "🦌", "🍪"] },
+    { ico: "👑", say: "Princesses", stamps: ["👑", "👸", "🧚", "🦄", "🏰", "💎", "🪄", "🎀"] },
+    { ico: "🦕", say: "Dinosaures et espace", stamps: ["🦕", "🦖", "🥚", "🚀", "🪐", "🌙", "👽", "☄️"] },
+    { ico: "🎵", say: "Musique", stamps: ["🎵", "🎤", "🎸", "🥁", "💃", "🪩", "🎹", "⭐"] },
+    { ico: "😎", say: "Rigolos", stamps: ["🕶️", "🥸", "🎩", "💋", "😺", "🐰", "❤️", "🌈"] },
+    { ico: "⭐", say: "Classiques", stamps: ["⭐", "❤️", "☀️", "🌸", "🐶", "🚗", "🌈", "🎈"] },
+    // Liste lue au moment de l'affichage (voir renderStampSet) : les autocollants gagnés avec les étoiles
+    { ico: "🏆", say: "Mes trophées", trophies: true },
+  ];
+  const DEFAULT_STAMP = "⭐";
+  let stampSet = STAMP_SETS.findIndex((s) => s.say === "Classiques"); // onglet choisi, gardé pendant la session
 
-  const state = { color: COLORS[4].hex, size: SIZES[1], stampSize: 44, tool: "pen", stamp: STAMPS[0], brush: "round" };
+  const state = { color: COLORS[4].hex, size: SIZES[1], stampSize: 44, tool: "pen", stamp: DEFAULT_STAMP, brush: "round" };
   // Formes du pinceau (le trait est dessiné avec cette forme au lieu d'un rond)
   const BRUSHES = [
     { id: "round", icon: "●", name: "Cercle" },
@@ -46,6 +59,7 @@
   let stampPreviewCtx = null;
   const history = []; // images précédentes, pour annuler
   const HISTORY_MAX = 10;
+  let photoThumbUrls = []; // vignettes du menu « Mettre une photo », à libérer à la fermeture
 
   // ---------- Annuler ----------
   function updateUndo() {
@@ -329,15 +343,23 @@
     });
   }
 
+  // Remplit la feuille en blanc avec l'image au centre. Renvoie une promesse, tenue une fois dessinée.
   function loadBlob(blob) {
-    const img = new Image();
-    const url = URL.createObjectURL(blob);
-    img.onload = () => {
-      fillWhite();
-      drawContain(img, img.naturalWidth, img.naturalHeight);
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        fillWhite();
+        drawContain(img, img.naturalWidth, img.naturalHeight);
+        URL.revokeObjectURL(url);
+        resolve();
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve();
+      };
+      img.src = url;
+    });
   }
 
   // Ouvre un dessin existant. Le dessin précédent est enregistré avant, pour ne rien perdre.
@@ -361,6 +383,22 @@
     await saveNow();
   }
 
+  // Ouvre un NOUVEAU dessin contenant la photo (utilisé par la galerie, bouton ✏️).
+  // La photo d'origine n'est jamais modifiée : seul le nouveau dessin reçoit le dessin.
+  async function openImage(blob) {
+    await saveNow(); // enregistre le dessin en cours avant d'en ouvrir un autre
+    clearHistory();
+    currentId = KA.db.newId(KIND);
+    currentCreated = Date.now();
+    // Affiche le panneau d'abord (enter ne rouvre pas de dessin, car currentId est déjà fixé),
+    // puis, une fois la feuille à sa vraie taille, dessine la photo et enregistre
+    KA.showPanel("draw");
+    requestAnimationFrame(() => {
+      resize();
+      loadBlob(blob).then(scheduleSave);
+    });
+  }
+
   function deleteCurrent(btn) {
     KA.armed(btn, async () => {
       const id = currentId;
@@ -376,6 +414,37 @@
   }
 
   // ---------- Construction des boutons ----------
+  // Remplit la grille avec les autocollants de l'onglet choisi, et marque le tampon courant
+  const TROPHY_HINT = "Gagne 10 étoiles !";
+  function renderStampSet() {
+    const set = STAMP_SETS[stampSet];
+    root.querySelectorAll(".stamp-tab").forEach((t, i) => t.classList.toggle("selected", i === stampSet));
+    const grid = root.querySelector("#draw-stamps");
+    grid.innerHTML = "";
+    const list = set.trophies ? (KA.stars ? KA.stars.unlocked() : []) : set.stamps;
+    if (set.trophies && !list.length) {
+      const msg = document.createElement("p");
+      msg.className = "stamp-empty";
+      msg.textContent = "⭐ " + TROPHY_HINT;
+      grid.appendChild(msg);
+      return;
+    }
+    list.forEach((s) => {
+      const b = document.createElement("button");
+      b.className = "stamp";
+      b.dataset.stamp = s;
+      b.textContent = s;
+      b.setAttribute("aria-label", "Tampon " + s);
+      b.classList.toggle("selected", state.tool === "stamp" && s === state.stamp);
+      b.addEventListener("click", () => {
+        state.stamp = s;
+        setTool("stamp");
+        refreshColors();
+      });
+      grid.appendChild(b);
+    });
+  }
+
   function setTool(tool) {
     state.tool = tool;
     root.querySelectorAll(".tool").forEach((b) => b.classList.toggle("selected", b.dataset.tool === tool));
@@ -441,6 +510,45 @@
   // ---------- Menus déroulants : couleurs et outils ----------
   function closeMenus() {
     root.querySelectorAll(".dd-menu").forEach((m) => (m.hidden = true));
+    revokePhotoThumbs();
+  }
+
+  // ---------- Mettre une photo de la galerie dans le dessin ----------
+  function revokePhotoThumbs() {
+    photoThumbUrls.forEach((u) => URL.revokeObjectURL(u));
+    photoThumbUrls = [];
+  }
+
+  // Dessine une photo dans le dessin courant (fond blanc + photo centrée). Annulable.
+  function putPhoto(blob) {
+    if (!ctx) return;
+    pushHistory();
+    loadBlob(blob).then(scheduleSave);
+  }
+
+  // Remplit le menu avec les vignettes des photos (les plus récentes d'abord)
+  async function openPhotoMenu() {
+    const menu = root.querySelector("#photo-menu");
+    const box = root.querySelector("#photo-grid");
+    const empty = root.querySelector("#photo-empty");
+    revokePhotoThumbs();
+    box.innerHTML = "";
+    const photos = (await KA.db.list("photo")).slice().reverse();
+    empty.hidden = photos.length > 0;
+    photos.forEach((p) => {
+      const url = URL.createObjectURL(p.blob);
+      photoThumbUrls.push(url);
+      const b = document.createElement("button");
+      b.className = "photo-thumb";
+      b.setAttribute("aria-label", "Mettre cette photo");
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "";
+      b.appendChild(img);
+      b.addEventListener("click", () => putPhoto(p.blob));
+      box.appendChild(b);
+    });
+    menu.hidden = false;
   }
 
   function toggleMenu(selector) {
@@ -466,6 +574,12 @@
     root.querySelector("#drawings-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       toggleMenu("#drawings-menu");
+    });
+    root.querySelector("#draw-photo-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = !root.querySelector("#photo-menu").hidden;
+      closeMenus();
+      if (!wasOpen) openPhotoMenu();
     });
     // Un choix dans un menu le referme
     root.querySelectorAll(".dd-menu").forEach((m) =>
@@ -525,20 +639,26 @@
       })
     );
 
-    const stamps = root.querySelector("#draw-stamps");
-    STAMPS.forEach((s) => {
-      const b = document.createElement("button");
-      b.className = "stamp";
-      b.dataset.stamp = s;
-      b.textContent = s;
-      b.setAttribute("aria-label", "Tampon " + s);
-      b.addEventListener("click", () => {
-        state.stamp = s;
-        setTool("stamp");
-        refreshColors();
+    // Onglets de la planche d'autocollants : ils restent dans le menu (data-keep) pour choisir un tampon ensuite
+    const tabs = root.querySelector("#stamp-tabs");
+    STAMP_SETS.forEach((set, i) => {
+      const t = document.createElement("button");
+      t.className = "stamp-tab";
+      t.setAttribute("data-keep", "");
+      t.textContent = set.ico;
+      t.setAttribute("aria-label", set.say);
+      t.dataset.say = set.say;
+      t.addEventListener("click", () => {
+        stampSet = i;
+        renderStampSet();
+        const empty = set.trophies && !(KA.stars && KA.stars.unlocked().length);
+        KA.speak(empty ? TROPHY_HINT : set.say);
       });
-      stamps.appendChild(b);
+      tabs.appendChild(t);
     });
+    renderStampSet();
+    // Ouvrir le menu des tampons relit les trophées (ils peuvent avoir changé depuis)
+    root.querySelector("#stamp-btn").addEventListener("click", renderStampSet);
 
     undoBtn.addEventListener("click", undo);
     // Curseur : taille libre du pinceau, pour toutes les formes
@@ -601,4 +721,7 @@
       saveNow();
     },
   };
+
+  // Utilisé par la galerie (bouton ✏️ : décorer une photo)
+  KA.draw = { openImage };
 })();

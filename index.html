@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="732c086dfced">
-  <meta name="app-built" content="2026-12-09 12:48">
+  <meta name="app-version" content="050f6d0da43f">
+  <meta name="app-built" content="2026-12-11 23:14">
 
 
 
@@ -36,19 +36,22 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=34ce30a638">
+  <link rel="stylesheet" href="css/style.css?v=4d078f900f">
 </head>
 <body>
 <div id="app">
 
   <!-- ACCUEIL -->
   <section id="screen-home" class="screen active">
+    <div id="home-snow" class="home-snow" aria-hidden="true" hidden></div>
     <header class="home-head">
       <h1>
         <span id="home-icon" class="home-icon" role="button" tabindex="0" aria-label="Changer d'icône">🌈</span>
         <span id="home-title" class="home-title">Mon coin magique</span>
       </h1>
       <div class="home-corner">
+        <button class="home-stars" id="home-stars" hidden aria-label="Mes étoiles">⭐ 0</button>
+        <button class="home-avatar" id="home-avatar" hidden aria-label="Dire bonjour"></button>
         <button class="home-update" id="home-update" hidden>🔄 Mise à jour</button>
         <button class="chip" id="open-parent" aria-label="Menu parent">🔧</button>
       </div>
@@ -81,6 +84,13 @@
       <button class="tile t-cheval" data-open="cheval" data-say="Cheval" aria-label="Cheval"><span class="tile-ico">🐴</span><span class="tile-label">Cheval</span></button>
       <button class="tile t-couleurs" data-open="couleurs" data-say="Couleurs" aria-label="Couleurs"><span class="tile-ico">🔴</span><span class="tile-label">Couleurs</span></button>
       <button class="tile t-bruits" data-open="bruits" data-say="Bruits doux" aria-label="Bruits doux"><span class="tile-ico">🌧️</span><span class="tile-label">Bruits doux</span></button>
+      <button class="tile t-tracer" data-open="tracer" data-family="apprendre" data-say="Tracer les lettres" aria-label="Tracer les lettres"><span class="tile-ico">✍️</span><span class="tile-label">Tracer</span></button>
+      <button class="tile t-scene" data-open="scene" data-family="creer" data-say="Décorer la scène" aria-label="Décorer la scène"><span class="tile-ico">🎄</span><span class="tile-label">Décore</span></button>
+      <button class="tile t-rythmes" data-open="rythmes" data-family="musique" data-say="Boîte à rythmes" aria-label="Boîte à rythmes"><span class="tile-ico">🥁</span><span class="tile-label">Rythmes</span></button>
+      <button class="tile t-ciel" data-open="ciel" data-family="decouvrir" data-say="Les constellations" aria-label="Les constellations"><span class="tile-ico">🌌</span><span class="tile-label">Étoiles</span></button>
+      <button class="tile t-globe" data-open="globe" data-family="decouvrir" data-say="Le globe terrestre" aria-label="Le globe terrestre"><span class="tile-ico">🌍</span><span class="tile-label">Globe</span></button>
+      <button class="tile t-fusees" data-open="fusees" data-family="decouvrir" data-say="Le jardin des fusées" aria-label="Le jardin des fusées"><span class="tile-ico">🚀</span><span class="tile-label">Fusées</span></button>
+      <button class="tile t-bestiaire" data-open="bestiaire" data-family="decouvrir" data-say="Le bestiaire" aria-label="Le bestiaire"><span class="tile-ico">🦁</span><span class="tile-label">Bestiaire</span></button>
     </nav>
   </section>
 
@@ -115,8 +125,16 @@
         <button class="chip tool" id="tool-eraser" aria-label="Gomme">🧽</button>
         <button class="chip tool" id="tool-bucket" aria-label="Pot de peinture">🪣</button>
         <div class="dropdown">
+          <button class="chip dd-btn" id="draw-photo-btn" aria-label="Mettre une photo"><span>🖼️</span></button>
+          <div class="dd-menu dd-tools" id="photo-menu" hidden>
+            <div class="dd-grid photo-grid" id="photo-grid"></div>
+            <p class="hint" id="photo-empty" hidden>🌅 Pas encore de photos</p>
+          </div>
+        </div>
+        <div class="dropdown">
           <button class="chip dd-btn" id="stamp-btn" aria-label="Choisir un tampon"><span id="stamp-current">⭐</span></button>
           <div class="dd-menu dd-tools" id="stamp-menu" hidden>
+            <div class="stamp-tabs" id="stamp-tabs"></div>
             <div class="dd-grid" id="draw-stamps"></div>
             <label class="brush-range">
               <span>Taille</span>
@@ -245,6 +263,7 @@
     <div class="actions">
       <button class="btn" id="cam-open">📷 Photo</button>
       <button class="btn alt" id="photo-pick">🖼️ Téléphone</button>
+      <button class="btn" id="gallery-slideshow" data-say="Diaporama" aria-label="Diaporama" hidden>▶️ Diaporama</button>
     </div>
     <input id="photo-file" type="file" accept="image/*" multiple hidden>
     <input id="camera-file" type="file" accept="image/*" capture="environment" hidden>
@@ -262,9 +281,14 @@
     <p id="gallery-empty" class="hint">🌅 Pas encore de photos</p>
 
     <div id="viewer" class="viewer" hidden>
-      <img id="viewer-img" alt="">
+      <div class="viewer-stage">
+        <button class="chip viewer-nav" id="viewer-prev" aria-label="Photo précédente">◀</button>
+        <img id="viewer-img" class="viewer-img" alt="">
+        <button class="chip viewer-nav" id="viewer-next" aria-label="Photo suivante">▶</button>
+      </div>
       <div class="viewer-bar">
         <button class="chip" id="viewer-close" aria-label="Fermer">✖️</button>
+        <button class="chip" id="viewer-decorate" aria-label="Décorer la photo" data-say="Décorer">✏️</button>
         <button class="chip" id="viewer-del" aria-label="Supprimer">🗑️</button>
       </div>
     </div>
@@ -375,12 +399,11 @@
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🃏 Memory</h2>
-      <span></span>
+      <button class="chip" id="memory-new" aria-label="Nouvelle partie">🔀</button>
     </header>
     <div id="memory-levels" class="seg memory-levels"></div>
     <div class="memory-bar">
       <span id="memory-moves" class="memory-moves">Coups : 0</span>
-      <button class="btn" id="memory-new">🔀 Nouvelle partie</button>
     </div>
     <div class="fit"><div id="memory-grid" class="memory-board"></div></div>
     <p id="memory-msg" class="hint"></p>
@@ -439,19 +462,59 @@
     <div class="fit"><div id="alpha-grid" class="alpha-grid"></div></div>
   </section>
 
+  <!-- TRACER -->
+  <section id="screen-tracer" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>✍️ Tracer</h2>
+      <span></span>
+    </header>
+    <div class="tracer-tools">
+      <button class="tracer-btn" id="tracer-mode-letters" aria-label="Lettres" aria-pressed="true">🔤</button>
+      <button class="tracer-btn" id="tracer-mode-digits" aria-label="Chiffres" aria-pressed="false">🔢</button>
+      <button class="tracer-btn" id="tracer-caps" aria-label="Capitales ou cursive">AA</button>
+      <button class="tracer-btn" id="tracer-prev" aria-label="Précédent">◀</button>
+      <button class="tracer-btn" id="tracer-next" aria-label="Suivant">▶</button>
+      <button class="tracer-btn" id="tracer-clear" aria-label="Effacer">🔄</button>
+      <button class="tracer-btn" id="tracer-say" aria-label="Écouter">🔊</button>
+      <button class="tracer-btn" id="tracer-ok" aria-label="Vérifier">✅</button>
+    </div>
+    <div class="fit"><canvas id="tracer-canvas" class="tracer-canvas" aria-label="Zone à tracer"></canvas></div>
+  </section>
+
+  <!-- CIEL ÉTOILÉ -->
+  <section id="screen-ciel" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🌌 Étoiles</h2>
+      <span></span>
+    </header>
+    <div id="ciel-wrap" class="ciel-wrap">
+      <canvas id="ciel-canvas" class="ciel-canvas" aria-label="Carte du ciel étoilé"></canvas>
+      <div id="ciel-loading" class="ciel-loading" hidden>⏳</div>
+      <div id="ciel-banner" class="ciel-banner" hidden>
+        <span id="ciel-banner-ico" class="ciel-banner-ico"></span>
+        <span id="ciel-banner-name" class="ciel-banner-name"></span>
+      </div>
+    </div>
+    <div class="ciel-tools">
+      <button class="ciel-btn" id="ciel-random" aria-label="Une constellation au hasard">🎲</button>
+      <button class="ciel-btn" id="ciel-find" aria-label="Trouve la constellation" aria-pressed="false">🎯</button>
+      <button class="ciel-btn" id="ciel-zoom-out" aria-label="Zoom arrière">➖</button>
+      <button class="ciel-btn" id="ciel-zoom-in" aria-label="Zoom avant">➕</button>
+    </div>
+  </section>
+
   <!-- PUZZLE -->
   <section id="screen-puzzle" class="screen">
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🧩 Puzzle</h2>
-      <span></span>
+      <button class="chip" id="puzzle-new" aria-label="Nouvelle image">🔀</button>
     </header>
     <div id="puzzle-levels" class="seg memory-levels"></div>
     <p id="puzzle-msg" class="game-help"></p>
     <div class="fit"><div id="puzzle-board" class="puzzle-board"></div></div>
-    <div class="row">
-      <button class="btn" id="puzzle-new">🔀 Nouvelle image</button>
-    </div>
   </section>
 
   <!-- LABYRINTHE -->
@@ -507,12 +570,39 @@
     </div>
   </section>
 
+  <!-- BESTIAIRE -->
+  <section id="screen-bestiaire" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🦁 Bestiaire</h2>
+      <span></span>
+    </header>
+    <div class="best-top">
+      <div id="best-tabs" class="best-tabs"></div>
+      <button type="button" id="best-devine" class="best-devine" data-say="Devine" aria-label="Devine">🎯</button>
+    </div>
+    <div class="best-zone"><div id="best-grid" class="best-grid"></div></div>
+    <div id="best-fiche" class="best-fiche" hidden>
+      <div class="best-fiche-carte">
+        <button type="button" class="best-close" aria-label="Fermer">✖️</button>
+        <div class="best-fiche-photo"></div>
+        <p class="best-fiche-nom"></p>
+        <div class="best-fiche-bas">
+          <button type="button" class="best-nav" data-dir="-1" aria-label="Animal précédent">◀</button>
+          <button type="button" class="best-say" aria-label="Écouter">🔊</button>
+          <button type="button" class="best-cri" aria-label="Cri de l'animal">🔉</button>
+          <button type="button" class="best-nav" data-dir="1" aria-label="Animal suivant">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- PAC-MAN -->
   <section id="screen-pacman" class="screen">
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🟡 Pac-Man</h2>
-      <span></span>
+      <button class="chip" id="pm-new" aria-label="Nouvelle partie">🔀</button>
     </header>
     <div class="pm-status">
       <span id="pm-lives" class="pm-lives" aria-label="Vies"></span>
@@ -522,9 +612,6 @@
     <div class="pm-play">
       <div class="fit"><div id="pm-board" class="pm-board"></div></div>
       <div class="dpad"></div>
-    </div>
-    <div class="row">
-      <button class="btn" id="pm-new">🔀 Nouvelle partie</button>
     </div>
   </section>
 
@@ -571,6 +658,29 @@
     </div>
   </section>
 
+  <!-- DÉCORE -->
+  <section id="screen-scene" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🎄 Décore</h2>
+      <span></span>
+    </header>
+    <div class="scene-backs">
+      <button class="chip scene-back" data-decor="sapin" aria-label="Sapin de Noël">🎄</button>
+      <button class="chip scene-back" data-decor="chateau" aria-label="Château de princesse">🏰</button>
+      <button class="chip scene-back" data-decor="espace" aria-label="Espace">🪐</button>
+      <button class="chip scene-back" data-decor="jungle" aria-label="Jungle des dinosaures">🦕</button>
+      <button class="chip scene-back" data-decor="scene" aria-label="Scène de spectacle">🎤</button>
+    </div>
+    <div class="fit"><div id="scene-stage" class="scene-stage"></div></div>
+    <div id="scene-tabs" class="scene-tabs"></div>
+    <div id="scene-tray" class="scene-tray"></div>
+    <div class="row">
+      <button class="btn" id="scene-clear">🗑️ Tout enlever</button>
+      <button class="btn" id="scene-keep">📷 Garder en dessin</button>
+    </div>
+  </section>
+
   <!-- BRUITS DOUX -->
   <section id="screen-bruits" class="screen">
     <header class="bar">
@@ -591,18 +701,55 @@
     </div>
   </section>
 
+  <section id="screen-rythmes" class="screen">
+    <!-- Lumières disco : visibles seulement pendant la danse (classe ry-on sur la section) -->
+    <div class="ry-spots" aria-hidden="true">
+      <span class="ry-spot ry-s1"></span>
+      <span class="ry-spot ry-s2"></span>
+      <span class="ry-spot ry-s3"></span>
+      <span class="ry-spot ry-s4"></span>
+    </div>
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🥁 Rythmes</h2>
+      <span class="ry-mute" hidden aria-label="Bruitages coupés" title="Bruitages coupés">🔇</span>
+    </header>
+    <div class="ry-top">
+      <button class="btn ry-dance" id="ry-dance" aria-pressed="false">🪩 Danse !</button>
+      <button class="btn ry-tempo" id="ry-tempo" aria-label="Tempo lent">🐢</button>
+    </div>
+    <div class="ry-grid">
+      <button class="ry-pad ry-p1" data-i="0" aria-label="Grosse caisse"><span class="ry-ico">🥁</span><span class="ry-name">Grosse caisse</span></button>
+      <button class="ry-pad ry-p2" data-i="1" aria-label="Caisse claire"><span class="ry-ico">🪘</span><span class="ry-name">Caisse claire</span></button>
+      <button class="ry-pad ry-p3" data-i="2" aria-label="Charleston"><span class="ry-ico">🔔</span><span class="ry-name">Charleston</span></button>
+      <button class="ry-pad ry-p4" data-i="3" aria-label="Clap"><span class="ry-ico">👏</span><span class="ry-name">Clap</span></button>
+      <button class="ry-pad ry-p5" data-i="4" aria-label="Do"><span class="ry-ico">🎵</span><span class="ry-name">Do</span></button>
+      <button class="ry-pad ry-p6" data-i="5" aria-label="Mi"><span class="ry-ico">🎶</span><span class="ry-name">Mi</span></button>
+      <button class="ry-pad ry-p7" data-i="6" aria-label="Sol"><span class="ry-ico">🎼</span><span class="ry-name">Sol</span></button>
+      <button class="ry-pad ry-p8" data-i="7" aria-label="Cloche magique"><span class="ry-ico">✨</span><span class="ry-name">Cloche magique</span></button>
+    </div>
+  </section>
+
+  <!-- LE JARDIN DES FUSÉES -->
+  <section id="screen-fusees" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🚀 Le jardin des fusées</h2>
+      <span></span>
+    </header>
+  </section>
+
   <!-- MORPION -->
   <section id="screen-morpion" class="screen">
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>❌ Morpion</h2>
-      <span></span>
+      <button class="chip" id="morpion-new" aria-label="Nouvelle partie">🔀</button>
     </header>
     <p id="morpion-status" class="game-help"></p>
     <div class="fit"><div id="morpion-board" class="morpion-board"></div></div>
     <div class="row">
       <button class="btn" id="morpion-mode">👫 Chacun son tour</button>
-      <button class="btn" id="morpion-new">🔀 Nouvelle partie</button>
     </div>
   </section>
 
@@ -611,7 +758,7 @@
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🔴 Puissance 4</h2>
-      <span></span>
+      <button class="chip" id="p4-new" aria-label="Nouvelle partie">🔀</button>
     </header>
     <p id="p4-status" class="game-help"></p>
     <div class="fit">
@@ -622,7 +769,6 @@
     </div>
     <div class="row">
       <button class="btn" id="p4-mode">👫 Chacun son tour</button>
-      <button class="btn" id="p4-new">🔀 Nouvelle partie</button>
     </div>
   </section>
 
@@ -720,6 +866,25 @@
     </div>
   </section>
 
+  <!-- LE GLOBE -->
+  <section id="screen-globe" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🌍 Le globe</h2>
+      <span></span>
+    </header>
+    <div id="globe-wrap" class="globe-wrap">
+      <canvas id="globe-canvas" class="globe-canvas" role="img" aria-label="Globe terrestre : touche un pays"></canvas>
+      <div class="globe-tools">
+        <button class="chip" id="globe-france" aria-label="Revenir sur la France">📍</button>
+        <button class="chip" id="globe-quiz" aria-label="Jeu : trouve le pays">🎯</button>
+        <button class="chip" id="globe-replay" aria-label="Réécouter la question" hidden>🔁</button>
+        <button class="chip" id="globe-quit" aria-label="Quitter le jeu" hidden>✖️</button>
+      </div>
+      <div id="globe-info" class="globe-info" aria-live="polite"></div>
+    </div>
+  </section>
+
 </div>
 
 <!-- Question de contrôle pour les adultes -->
@@ -760,11 +925,37 @@
       <label class="parent-label" for="parent-title">Titre de l'accueil</label>
       <input id="parent-title" type="text" maxlength="30" autocomplete="off" spellcheck="false">
       <button class="btn" id="parent-title-save">✅ Enregistrer le titre</button>
+      <label class="parent-label" for="parent-child-name">Prénom de l'enfant</label>
+      <input id="parent-child-name" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+      <button class="btn" id="parent-child-save" aria-label="Enregistrer le prénom">✅ Enregistrer le prénom</button>
+      <p class="parent-label">Avatar</p>
+      <div id="parent-avatars" class="avatar-pick" role="group" aria-label="Avatar de l'enfant">
+        <button class="avatar-btn" data-avatar="🦄" aria-label="Licorne">🦄</button>
+        <button class="avatar-btn" data-avatar="👸" aria-label="Princesse">👸</button>
+        <button class="avatar-btn" data-avatar="🧚" aria-label="Fée">🧚</button>
+        <button class="avatar-btn" data-avatar="🦕" aria-label="Dinosaure">🦕</button>
+        <button class="avatar-btn" data-avatar="🚀" aria-label="Fusée">🚀</button>
+        <button class="avatar-btn" data-avatar="🎤" aria-label="Chanteuse">🎤</button>
+      </div>
+      <button class="btn" id="parent-snow" aria-label="Neige en décembre">❄️ Neige en décembre : oui</button>
+    </section>
+
+    <section class="parent-section">
+      <h3>🎄 Surprise de Noël</h3>
+      <label class="parent-label" for="parent-noel-date">Date d'ouverture</label>
+      <input id="parent-noel-date" type="date">
+      <label class="parent-label" for="parent-noel-rec">Message vocal</label>
+      <select id="parent-noel-rec" class="voice-select"></select>
+      <p class="hint">Enregistrez votre message dans 🎙️ Enregistrement, puis choisissez-le ici.</p>
+      <button class="btn" id="parent-noel-preview" aria-label="Voir la surprise maintenant">▶️ Voir la surprise maintenant</button>
+      <button class="btn alt" id="parent-noel-reset" aria-label="Remettre la surprise">🔁 Remettre la surprise</button>
+      <p id="parent-noel-msg" class="hint"></p>
     </section>
 
     <section class="parent-section">
       <h3>🧩 Tuiles de l'accueil</h3>
       <p class="hint">Décoche une tuile pour la cacher</p>
+      <button class="btn" id="parent-families" aria-label="Ranger l'accueil par familles">🗂️ Ranger par familles : oui</button>
       <div id="parent-tiles" class="parent-tiles"></div>
     </section>
 
@@ -841,28 +1032,29 @@
 
 <script src="js/core.js?v=da0d708d5e"></script>
 <script src="js/ui.js?v=3d63d19598"></script>
+<script src="js/stars.js?v=ca00ec9f72"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
-<script src="js/draw.js?v=803e6ff922"></script>
+<script src="js/draw.js?v=0f2fed2cf9"></script>
 <script src="js/coloriage-images.js?v=225d91de1a"></script>
 <script src="js/vendor/photo-to-coloring-page.js?v=61cf667572"></script>
 <script src="js/coloriage-photo.js?v=1dcadc0388"></script>
 <script src="js/coloriage.js?v=dfea14a1d0"></script>
 <script src="js/notes.js?v=0b82255267"></script>
-<script src="js/calc.js?v=1e4cb0c132"></script>
-<script src="js/gallery.js?v=ef63a40877"></script>
+<script src="js/calc.js?v=8a3b90dcaa"></script>
+<script src="js/gallery.js?v=8f13450c24"></script>
 <script src="js/music.js?v=7e8b9510e0"></script>
 <script src="js/recorder.js?v=aa34344208"></script>
 <script src="js/clock.js?v=1fa3567f8c"></script>
 <script src="js/spotify.js?v=d6ebba8e7c"></script>
-<script src="js/parent.js?v=bc33a3b9cb"></script>
+<script src="js/parent.js?v=5bbdf31e9c"></script>
 <script src="js/stats.js?v=c2e113e9ed"></script>
 <script src="js/pin.js?v=3879420e83"></script>
-<script src="js/home.js?v=d6063d6cae"></script>
+<script src="js/home.js?v=c82193d77b"></script>
 <script src="js/raptor.js?v=1ecf6d4917"></script>
 <script src="js/piano.js?v=a69096e17c"></script>
-<script src="js/memory.js?v=8ae31e5b9d"></script>
+<script src="js/memory.js?v=278a2fa017"></script>
 <script src="js/timer.js?v=bf330b1f6e"></script>
-<script src="js/games.js?v=8fc8261289"></script>
+<script src="js/games.js?v=95d94f300d"></script>
 <script src="js/snake.js?v=1f67ff5035"></script>
 <script src="js/farts.js?v=59cf93fe89"></script>
 <script src="js/megaphone.js?v=6ffe5dd9d8"></script>
@@ -871,12 +1063,20 @@
 <script src="js/alphabet.js?v=9b4ee775f5"></script>
 <script src="js/puzzle.js?v=cfe28726ca"></script>
 <script src="js/labyrinthe.js?v=199a9173ef"></script>
-<script src="js/ombres.js?v=d4c0ccb7a1"></script>
+<script src="js/ombres.js?v=2475d4625f"></script>
 <script src="js/animaux.js?v=1e8dbdb0df"></script>
 <script src="js/pacman.js?v=436a2dc0a4"></script>
 <script src="js/cheval.js?v=ce018648d9"></script>
-<script src="js/couleurs.js?v=ab94581dca"></script>
+<script src="js/couleurs.js?v=248657001b"></script>
 <script src="js/bruits.js?v=e3d9b0863a"></script>
+<script src="js/noel.js?v=79cabbfe47"></script>
+<script src="js/tracer.js?v=981b549a39"></script>
+<script src="js/scene.js?v=a1f1802758"></script>
+<script src="js/rythmes.js?v=8318d9c8bb"></script>
+<script src="js/ciel.js?v=1ed6d8a403"></script>
+<script src="js/globe.js?v=96acd16254"></script>
+<script src="js/fusees.js?v=51b69feee0"></script>
+<script src="js/bestiaire.js?v=334d769905"></script>
 <script src="js/main.js?v=ab73198ef9"></script>
 <script>
   // Hors ligne : le service worker garde l'appli en cache (ignoré si le navigateur ne le gère pas)
