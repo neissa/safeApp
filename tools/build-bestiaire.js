@@ -57,7 +57,7 @@ const ANIMALS = [
   { id: "dauphin", titles: ["Dauphin"] },
   { id: "baleine-bleue", titles: ["Baleine bleue"] },
   { id: "requin-blanc", titles: ["Grand requin blanc", "Requin blanc"] },
-  { id: "pieuvre", file: "Octopus (28836592458).jpg", titles: ["Pieuvre commune", "Pieuvre"] },
+  { id: "pieuvre", titles: ["Pieuvre commune", "Pieuvre"] }, // photo Pixabay ajoutée à la main (ligne déjà dans LICENCES.txt)
   { id: "tortue-marine", titles: ["Tortue marine"] },
   { id: "meduse", titles: ["Méduse"] }, // photo Pixabay ajoutée à la main (ligne déjà dans LICENCES.txt)
   { id: "hippocampe", titles: ["Hippocampe"] }, // photo Pixabay ajoutée à la main (ligne déjà dans LICENCES.txt)
@@ -86,7 +86,7 @@ const ANIMALS = [
   { id: "tatou", titles: ["Tatou"] },
   { id: "okapi", titles: ["Okapi"] }, // photo Pixabay ajoutée à la main (ligne déjà dans LICENCES.txt)
   { id: "aye-aye", titles: ["Aye-aye"] },
-  { id: "narval", file: "Narwhal 1 1995-06-10.jpg", titles: ["Narval"] },
+  { id: "narval", file: "Pod Monodon monoceros.jpg", titles: ["Narval"] },
   { id: "tardigrade", titles: ["Tardigrade"] },
   { id: "paresseux", titles: ["Paresseux"] },
   { id: "nasique", titles: ["Nasique"] }, // photo Pixabay ajoutée à la main (ligne déjà dans LICENCES.txt)

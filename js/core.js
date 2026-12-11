@@ -117,7 +117,8 @@
       if (!("speechSynthesis" in window) || !text || KA.quiet) return;
       if (!KA.settings.get("voice", true) && !(opts && opts.force)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
+      // Certaines voix (Android) butent sur les ligatures : « œufs » → « oeufs », « cœur » → « coeur »
+      const u = new SpeechSynthesisUtterance(String(text).replace(/œ/g, "oe").replace(/Œ/g, "Oe").replace(/æ/g, "ae"));
       // Langue demandée (français par défaut, anglais pour « Snake ») ; la voix choisie ne sert que pour le français
       const lang = (opts && opts.lang) || "fr-FR";
       u.lang = lang;
