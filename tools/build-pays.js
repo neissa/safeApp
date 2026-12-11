@@ -1,4 +1,5 @@
-// Produit data/pays.json (contours des pays pour le globe) à partir de Natural Earth
+// Produit data/pays.js (contours des pays pour le globe, script qui remplit KA.data.pays ; fetch est bloqué en file://)
+// à partir de Natural Earth
 // (domaine public), échelle 1:110m. Pour chaque pays : nom en français, code ISO alpha-2,
 // continent en français, et polygones (anneaux de [lon, lat] arrondis à 0,1°).
 // Usage : bun tools/build-pays.js [fichier.geojson local]
@@ -8,7 +9,7 @@ const path = require("path");
 
 const SOURCE_URL =
   "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson";
-const OUT = path.join(__dirname, "..", "data", "pays.json");
+const OUT = path.join(__dirname, "..", "data", "pays.js");
 
 const CONTINENT = {
   Europe: "Europe",
@@ -143,7 +144,7 @@ async function main() {
   countries.sort((a, b) => a.n.localeCompare(b.n, "fr"));
   const json = JSON.stringify(countries);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, json + "\n", "utf8");
+  fs.writeFileSync(OUT, "KA.data.pays = " + json + ";\n", "utf8");
   const pts = countries.reduce((s, c) => s + c.p.reduce((t, poly) => t + poly.reduce((u, r) => u + r.length, 0), 0), 0);
   console.log(`pays : ${countries.length}, points : ${pts}, taille : ${(Buffer.byteLength(json) / 1024).toFixed(1)} Ko -> ${OUT}`);
 }

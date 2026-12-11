@@ -94,8 +94,8 @@ puis d'ouvrir `index.html` dans le navigateur. Pour les règles de développemen
 - **Raptorize** (licence MIT) : le cri du dinosaure. Voir `sounds/RAPTORIZE-LICENSE.txt`.
 - **Marelle** (licence OFL 1.1) : la police d'écriture cursive, créée par le ministère de l'Éducation nationale (DNE) et publiée sur la [forge des communs numériques éducatifs](https://marelle.forge.apps.education.fr/) (présentation sur [Eduscol](https://eduscol.education.gouv.fr/6690/marelle-une-police-cursive-libre)). Voir `css/fonts/Marelle-LICENCE.txt`.
 - **Cris d'animaux** (Wikimedia Commons, licences CC BY-SA, CC BY, GFDL ou domaine public) : le chat, le chien, la vache, le canard, le cochon, le mouton, le cheval et le coq. Voir `sounds/animaux/LICENCES.txt`.
-- **Constellations** (d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD-3-Clause) : les tracés des 88 constellations, dans `data/constellations.json` (généré par `tools/build-constellations.js`). Licence dans `data/constellations-LICENCE.txt`.
-- **Frontières des pays** (Natural Earth, domaine public) : `data/pays.json`, généré par `tools/build-pays.js`.
+- **Constellations** (d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD-3-Clause) : les tracés des 88 constellations, dans `data/constellations.js` (généré par `tools/build-constellations.js`). Licence dans `data/constellations-LICENCE.txt`.
+- **Frontières des pays** (Natural Earth, domaine public) : `data/pays.js`, généré par `tools/build-pays.js`.
 - **Photos d'animaux** (Wikimedia Commons, licences libres) : le bestiaire. Auteurs et licences dans `images/bestiaire/LICENCES.txt`.
 - **Coloriages** : les 120 dessins de `coloriages/` ont été créés avec ChatGPT (OpenAI) et Gemini (Google), puis nettoyés (noir et blanc, contours fermés pour le remplissage).
 - **Fusées** : les 21 illustrations du jardin des fusées ont été créées avec Gemini (Google). Originaux dans `tools/fusees-brut/`, détourés et convertis en WebP (`images/fusees/`) par `tools/fusees-webp.py` (Python + Pillow).

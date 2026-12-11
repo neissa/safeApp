@@ -1,4 +1,5 @@
-// Génère data/constellations.json à partir des fichiers de d3-celestial
+// Génère data/constellations.js (un script qui remplit KA.data.constellations ; fetch est bloqué en file://)
+// à partir des fichiers de d3-celestial
 // (Olaf Frohn, BSD-3-Clause, https://github.com/ofrohn/d3-celestial).
 // Usage : bun tools/build-constellations.js [dossier-source]
 // Le dossier source contient constellations.json, constellations.lines.json.
@@ -9,7 +10,7 @@ const fs = require("fs");
 
 const RAW = "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/";
 const SRC = path.resolve(process.argv[2] || path.join(require("os").tmpdir(), "d3-celestial"));
-const OUT = path.resolve(__dirname, "..", "data", "constellations.json");
+const OUT = path.resolve(__dirname, "..", "data", "constellations.js");
 
 // Astérismes mis en avant (traits dorés plus épais) : la « casserole » de la Grande Ourse
 // Dubhe, Merak, Phecda, Megrez, Alioth, Mizar, Alkaid (coordonnées d3-celestial)
@@ -180,7 +181,8 @@ async function main() {
   });
 
   // Une constellation par ligne pour que le fichier reste lisible.
-  const text = "[\n" + out.map((o) => "  " + JSON.stringify(o)).join(",\n") + "\n]\n";
+  const json = "[\n" + out.map((o) => "  " + JSON.stringify(o)).join(",\n") + "\n]";
+  const text = "KA.data.constellations = " + json + ";\n";
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, text);
   console.log(`ok : ${out.length} constellations, ${text.length} octets -> ${OUT}`);

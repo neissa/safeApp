@@ -5,6 +5,25 @@
   const KA = (window.KA = window.KA || {});
   KA.panels = {};
 
+  // Données chargées par <script> (fetch est bloqué quand l'appli est ouverte en file://)
+  KA.data = KA.data || {};
+  const dataLoads = {};
+  KA.loadData = function (name) {
+    if (!dataLoads[name]) {
+      dataLoads[name] = new Promise((ok, ko) => {
+        const s = document.createElement("script");
+        s.src = "data/" + name + ".js";
+        s.onload = () => (KA.data[name] ? ok(KA.data[name]) : ko(new Error(name)));
+        s.onerror = () => ko(new Error(name));
+        document.head.appendChild(s);
+      }).catch((e) => {
+        delete dataLoads[name]; // permet de réessayer plus tard
+        throw e;
+      });
+    }
+    return dataLoads[name];
+  };
+
   KA.config = {
     // Identifiant de la playlist Spotify affichée (dans l'URL open.spotify.com/playlist/<ID>)
     // Aucune playlist par défaut : elle se choisit avec 5 appuis rapides sur l'onglet Spotify

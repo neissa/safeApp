@@ -1,5 +1,5 @@
 /* Le ciel étoilé : une carte du ciel à faire tourner du doigt.
-   Données : data/constellations.json (d3-celestial, Olaf Frohn, BSD-3-Clause).
+   Données : data/constellations.js (d3-celestial, Olaf Frohn, BSD-3-Clause).
    Projection stéréographique centrée sur un point ; l'est est à gauche, comme sur une carte du ciel. */
 (function () {
   "use strict";
@@ -7,7 +7,6 @@
   const KA = window.KA;
   const D2R = Math.PI / 180;
   const R2D = 180 / Math.PI;
-  const DATA_URL = "data/constellations.json";
   const HOME = { ra: 172, dec: 64 }; // départ : la Grande Ourse et l'Étoile polaire
   const ZOOM_MIN = 0.5;
   const ZOOM_MAX = 8;
@@ -72,11 +71,7 @@
     loading = true;
     loadingEl.textContent = "⏳";
     loadingEl.hidden = false;
-    fetch(DATA_URL)
-      .then((r) => {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
+    KA.loadData("constellations")
       .then((list) => {
         prepare(list);
         data = list;

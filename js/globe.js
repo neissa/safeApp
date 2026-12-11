@@ -1,5 +1,5 @@
 // Le globe : une Terre vue de l'espace, à faire tourner du doigt.
-// Projection orthographique écrite à la main (sans bibliothèque). Les pays viennent de data/pays.json
+// Projection orthographique écrite à la main (sans bibliothèque). Les pays viennent de data/pays.js
 // (Natural Earth, 1:110m, généré par tools/build-pays.js).
 // Toucher un pays : son nom est dit, il s'illumine, et le bandeau montre son drapeau.
 // Jeu 🎯 « trouve le pays » : la voix demande un pays, on le touche.
@@ -868,11 +868,7 @@
     loading = true;
     loadFailed = false;
     showLoading();
-    fetch("data/pays.json")
-      .then((r) => {
-        if (!r.ok) throw new Error("pays.json : " + r.status);
-        return r.json();
-      })
+    KA.loadData("pays")
       .then((data) => {
         countries = prepare(data);
         loading = false;
