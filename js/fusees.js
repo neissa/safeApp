@@ -256,7 +256,7 @@
   // Dessine toute la scène à la taille actuelle de l'écran
   function render() {
     if (!track || flying) return;
-    const H = Math.max(scroll.clientHeight, 260);
+    const H = Math.max(scroll.clientHeight, 200); // même minimum que .fus-view sur écran bas
     const G = H - TAG_H; // ligne du sol
     pxPerM = (G * 0.8) / MAX_H;
 

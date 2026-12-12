@@ -3972,6 +3972,20 @@ html[data-voice="off"] .speak-btn {
 }
 .scene-sticker:active { transform: scale(0.94); }
 
+/* Écran bas (téléphone 4 pouces) : tout tient sur une ligne, la scène garde la place */
+@media (max-height: 600px) {
+  #screen-scene { gap: 6px; }
+  #screen-scene .scene-backs { gap: 6px; margin: 2px 0; }
+  #screen-scene .scene-back { width: 50px; height: 50px; font-size: 26px; border-width: 3px; }
+  .scene-tabs { margin-top: 0; }
+  .scene-tab { height: 36px; font-size: 22px; }
+  .scene-tray { padding: 4px 6px; }
+  .scene-sticker { width: 56px; height: 56px; font-size: 32px; border-radius: 14px; }
+  /* Boutons du bas : icône seule, le texte ne tient pas sur une ligne */
+  #screen-scene .row .btn { font-size: 24px; min-width: 64px; }
+  #screen-scene .row .btn span { display: none; }
+}
+
 /* ---------- Rythmes (boîte à rythmes) ---------- */
 .t-rythmes { background: #ff4081; }
 
@@ -4327,13 +4341,22 @@ html[data-voice="off"] .speak-btn {
   text-align: center; color: #263238; background: #fff; border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 .fus-close { position: absolute; top: 10px; right: 10px; }
-.fus-art { height: 230px; display: flex; align-items: flex-end; justify-content: center; }
+.fus-art { height: min(230px, 38vh); display: flex; align-items: flex-end; justify-content: center; }
 .fus-art svg, .fus-art img { height: 100%; width: auto; }
 .fus-name { margin: 0; font-size: 32px; }
 .fus-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .fus-chip { padding: 4px 12px; font-size: 20px; font-weight: 700; background: #e3f2fd; border-radius: 14px; }
 .fus-logo { height: 1.1em; width: auto; vertical-align: middle; }
 .fus-go { font-size: 24px; }
+
+/* Écran bas (téléphone 4 pouces) : filtres sur une ligne, ciel plus bas (200 px minimum, comme dans fusees.js) */
+@media (max-height: 600px) {
+  #screen-fusees { gap: 6px; }
+  .fus-filters { flex-wrap: nowrap; gap: 6px; }
+  .fus-filter { flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 2px 4px; font-size: 22px; }
+  .fus-view { min-height: 200px; }
+  .fus-msg { font-size: 18px; margin: 2px 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .fus-rocket.burn .fus-flame { animation: none; }
