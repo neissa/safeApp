@@ -2,7 +2,7 @@
    Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours.
    Spotify, la météo, version.json et les fichiers du téléphone ne sont jamais mis en cache.
    La version et la liste des fichiers sont mises à jour par tools/update-cache.js. */
-const CACHE = "mon-coin-magique-cb9334fd42b5";
+const CACHE = "mon-coin-magique-19fcb595a787";
 
 // BEGIN SHELL (généré par tools/update-cache.js)
 const SHELL = [
@@ -135,7 +135,7 @@ const SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./images/bestiaire/ane.jpg",
-  "./images/bestiaire/ankylosaure.png",
+  "./images/bestiaire/ankylosaure.jpg",
   "./images/bestiaire/autruche.jpg",
   "./images/bestiaire/axolotl.png",
   "./images/bestiaire/aye-aye.jpg",
@@ -198,6 +198,7 @@ const SHELL = [
   "./images/bestiaire/poisson-rouge.jpg",
   "./images/bestiaire/poule.jpg",
   "./images/bestiaire/poulpe-dumbo.jpg",
+  "./images/bestiaire/pterodactyle.jpg",
   "./images/bestiaire/raie-manta.jpg",
   "./images/bestiaire/requin-blanc.jpg",
   "./images/bestiaire/rhinoceros.jpg",

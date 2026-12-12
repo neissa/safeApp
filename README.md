@@ -57,7 +57,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | 🌌 **Étoiles** | Une carte du ciel à faire tourner du doigt, avec les 88 constellations, la casserole de la Grande Ourse en doré et l'Étoile polaire (les pointillés montrent comment la trouver) : on touche une constellation pour l'entendre et la voir s'allumer, 🎲 pour en visiter une au hasard, 🎯 pour la chasse aux constellations (« Où est … ? », deux erreurs permises). On pince à deux doigts ou on utilise ➕ ➖ pour zoomer. |
 | 🌍 **Globe** | La Terre vue de l'espace : on la fait tourner du doigt (et on pince pour zoomer). Les 177 pays sont nommés à l'appui : son nom est dit, son drapeau et son continent s'affichent. Bouton 🎯 « trouve le pays » : la voix demande un pays (France, Chine, Brésil, Égypte…), on le touche ; bonne réponse = une étoile. Bouton 📍 pour revenir sur la France. |
 | 🚀 **Le jardin des fusées** | Les 21 fusées célèbres (SpaceX, Ariane, navette, Saturn V, Starship…) debout côte à côte, à l'échelle, sur une pelouse, avec un enfant de 1,10 m, une voiture et une maison pour comparer. Toucher une fusée pour la voir de plus près, puis « Décollage ! ». Filtres par pays. |
-| 🦁 **Bestiaire** | 82 animaux en 7 familles (ferme, dinosaures, maison avec un chat bengal, mer, savane, étranges, fantastiques), avec des photos. Toucher une photo pour l'entendre (et son cri, quand il existe) ; 🎯 Devine : retrouver l'animal demandé. |
+| 🦁 **Bestiaire** | 82 animaux en 7 familles (ferme, dinosaures, maison avec un chat bengal, mer, savane, étranges, créatures fantastiques), avec des photos ou des dessins. Toucher une photo pour l'entendre (et son cri, quand il existe) ; 🎯 Devine : retrouver l'animal demandé. |
 
 ## Menu parent
 
@@ -96,7 +96,7 @@ puis d'ouvrir `index.html` dans le navigateur. Pour les règles de développemen
 - **Cris d'animaux** (Wikimedia Commons, licences CC BY-SA, CC BY, GFDL ou domaine public) : le chat, le chien, la vache, le canard, le cochon, le mouton, le cheval et le coq. Voir `sounds/animaux/LICENCES.txt`.
 - **Constellations** (d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD-3-Clause) : les tracés des 88 constellations, dans `data/constellations.js` (généré par `tools/build-constellations.js`). Licence dans `data/constellations-LICENCE.txt`.
 - **Frontières des pays** (Natural Earth, domaine public) : `data/pays.js`, généré par `tools/build-pays.js`.
-- **Photos d'animaux** (Wikimedia Commons, licences libres) : le bestiaire. Auteurs et licences dans `images/bestiaire/LICENCES.txt`.
+- **Photos et dessins d'animaux** (Wikimedia Commons et Pixabay, licences libres ; dessins des dinosaures et des créatures fantastiques générés avec Google Gemini) : le bestiaire. Auteurs et licences dans `images/bestiaire/LICENCES.txt`.
 - **Coloriages** : les 120 dessins de `coloriages/` ont été créés avec ChatGPT (OpenAI) et Gemini (Google), puis nettoyés (noir et blanc, contours fermés pour le remplissage).
 - **Fusées** : les 21 illustrations du jardin des fusées ont été créées avec Gemini (Google). Originaux dans `tools/fusees-brut/`, détourés et convertis en WebP (`images/fusees/`) par `tools/fusees-webp.py` (Python + Pillow).
 - **photo-to-coloring-page** (licence MIT, Jack Ships) : trace les contours d'une photo pour en faire un coloriage. Copie dans `js/vendor/photo-to-coloring-page.js`, licence en tête du fichier.
