@@ -186,7 +186,6 @@
   let suppressClick = false;
   let renderQueued = false;
 
-  const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const fmtM = (h) => String(Math.round(h * 10) / 10).replace(".", ",") + " m";
 
   // Image d'une fusée (images/fusees/<id>.webp), haute de hPx pixels
@@ -391,7 +390,8 @@
     return track.clientHeight - TAG_H;
   }
 
-  // Décollage : la fusée monte et sort de l'écran, puis revient à sa place
+  // Décollage : la fusée monte et sort de l'écran, puis revient à sa place.
+  // Animé même en mouvement réduit (Android « Supprimer les animations ») : c'est l'enfant qui le lance.
   function launch(r) {
     const item = itemOf(r);
     if (!item || flying) return;
@@ -400,16 +400,6 @@
     item.classList.add("on");
     KA.speak("Décollage !");
     rumble(2.8);
-
-    if (reduceMotion()) {
-      msgEl.textContent = "🚀 Décollage ! 💨";
-      setTimeout(() => {
-        msgEl.textContent = "";
-        flying = false;
-        clearHighlight();
-      }, 2500);
-      return;
-    }
 
     const rocket = item.querySelector(".fus-rocket");
     const dist = rocket.offsetTop + rocket.offsetHeight + 40;
