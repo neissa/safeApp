@@ -4252,6 +4252,7 @@ html[data-voice="off"] .speak-btn {
   z-index: 2;
 }
 .globe-tools button[hidden] { display: none; }
+.globe-tools .chip.on { background: #ffd54a; }
 .globe-info {
   position: absolute;
   left: 10px;

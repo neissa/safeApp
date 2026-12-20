@@ -1,5 +1,6 @@
 /* Menu parent : titre de l'accueil, bruitages et voix, Spotify (connexion et playlist),
-   sauvegarde et restauration, mise à jour. Ouvert par le bouton en bas de l'accueil, après une question de contrôle. */
+   voyages (endroits connus, affichés sur le globe), sauvegarde et restauration, mise à jour.
+   Ouvert par le bouton en bas de l'accueil, après une question de contrôle. */
 (function () {
   "use strict";
 
@@ -12,6 +13,7 @@
 
   let box, titleInput, soundBtn, voiceBtn, storageInfo, fileInput, msg;
   let spStatus, spLogin, spLogout, spPick, spList;
+  let lieuInput, lieuMsg, lieuxList, lieuxNoms;
 
   function refreshToggles() {
     const sounds = KA.settings.get("sounds", true);
@@ -319,6 +321,102 @@
     addGroup("Autres", Object.keys(tiles).filter((n) => !placed.has(n)));
   }
 
+  // ---------- Voyages : endroits connus (pays, régions, villes), lus par le globe ----------
+  // Format : KA.settings "lieux" = [{ n, s: "deja" | "avoir", lat?, lon?, e? }]
+  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+  async function chargerPays() {
+    try {
+      return await KA.loadData("pays");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function addLieu(s) {
+    const nom = lieuInput.value.trim();
+    if (!nom) {
+      lieuMsg.textContent = "Écris un nom d'endroit";
+      return;
+    }
+    const cle = norm(nom);
+    const list = KA.settings.get("lieux", []);
+    const existant = list.find((l) => norm(l.n) === cle);
+    let texte = "✅ Ajouté";
+    if (existant) {
+      existant.s = s;
+      texte = "Modifié";
+    } else {
+      let lieu = null;
+      const coin = (KA.COINS || []).find((c) => norm(c.n) === cle);
+      if (coin) {
+        lieu = { n: coin.n, lat: coin.lat, lon: coin.lon, e: coin.e };
+      } else {
+        const pays = (await chargerPays()).find((p) => norm(p.n) === cle);
+        if (pays) lieu = { n: pays.n };
+      }
+      if (!lieu) {
+        lieuMsg.textContent = "Recherche…";
+        try {
+          const res = await fetch(
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fr&q=" + encodeURIComponent(nom)
+          );
+          const r = res.ok ? (await res.json())[0] : null;
+          if (!r) {
+            lieuMsg.textContent = "Endroit introuvable, vérifie le nom";
+            return;
+          }
+          lieu = { n: nom, lat: +r.lat, lon: +r.lon };
+        } catch (e) {
+          lieuMsg.textContent = "Il faut internet pour trouver un nouvel endroit";
+          return;
+        }
+      }
+      lieu.s = s;
+      list.push(lieu);
+    }
+    KA.settings.set("lieux", list);
+    lieuInput.value = "";
+    refreshLieux();
+    lieuMsg.textContent = texte;
+  }
+
+  // Une ligne par endroit : un appui sur le statut le change, 🗑️ (double appui) le retire
+  function refreshLieux() {
+    if (!lieuxList) return;
+    const list = KA.settings.get("lieux", []);
+    lieuxList.innerHTML = "";
+    list.forEach((l) => {
+      const statut = KA.chip(l.s === "deja" ? "✅" : "⭐", "Changer : déjà allé ou à visiter", () => {
+        l.s = l.s === "deja" ? "avoir" : "deja";
+        KA.settings.set("lieux", list);
+        refreshLieux();
+      });
+      const suppr = KA.chip("🗑️", "Retirer " + l.n);
+      suppr.addEventListener("click", () =>
+        KA.armed(suppr, () => {
+          KA.settings.set("lieux", list.filter((x) => x !== l));
+          refreshLieux();
+        })
+      );
+      lieuxList.appendChild(KA.listItem({ leading: [statut], label: l.n, trailing: [suppr] }));
+    });
+  }
+
+  // Liste des noms pour la saisie : coins intégrés puis pays (une seule fois)
+  let nomsRemplis = false;
+  async function remplirNoms() {
+    if (nomsRemplis || !lieuxNoms) return;
+    nomsRemplis = true;
+    const noms = (KA.COINS || []).map((c) => c.n).concat((await chargerPays()).map((p) => p.n));
+    lieuxNoms.innerHTML = "";
+    noms.forEach((n) => {
+      const o = document.createElement("option");
+      o.value = n;
+      lieuxNoms.appendChild(o);
+    });
+  }
+
   // ---------- Ouverture et titre ----------
   function open() {
     titleInput.value = KA.ls.get(TITLE_KEY, "Mon coin magique");
@@ -333,6 +431,9 @@
     refreshStorage();
     refreshChild();
     refreshSnow();
+    refreshLieux();
+    remplirNoms();
+    lieuMsg.textContent = "";
     if (KA.noel) KA.noel.refreshList();
     showUpdateState();
     box.hidden = false;
@@ -481,6 +582,10 @@
     spLogout = document.getElementById("parent-sp-logout");
     spPick = document.getElementById("parent-sp-pick");
     spList = document.getElementById("parent-sp-list");
+    lieuInput = document.getElementById("parent-lieu");
+    lieuMsg = document.getElementById("parent-lieux-msg");
+    lieuxList = document.getElementById("parent-lieux");
+    lieuxNoms = document.getElementById("parent-lieux-noms");
 
     document.getElementById("parent-title-save").addEventListener("click", saveTitle);
     titleInput.addEventListener("keydown", (e) => {
@@ -527,6 +632,12 @@
         })
       );
     }
+
+    document.getElementById("parent-lieu-deja").addEventListener("click", () => addLieu("deja"));
+    document.getElementById("parent-lieu-avoir").addEventListener("click", () => addLieu("avoir"));
+    lieuInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addLieu("deja");
+    });
 
     spLogin.addEventListener("click", loginSpotify);
     spLogout.addEventListener("click", logoutSpotify);

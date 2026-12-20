@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="fbcdd8188430">
-  <meta name="app-built" content="2026-12-12 14:13">
+  <meta name="app-version" content="34bd5862f6cf">
+  <meta name="app-built" content="2026-12-19 15:16">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=4f012b6908">
+  <link rel="stylesheet" href="css/style.css?v=adc66fa577">
 </head>
 <body>
 <div id="app">
@@ -878,6 +878,7 @@
       <div class="globe-tools">
         <button class="chip" id="globe-france" aria-label="Revenir sur la France">📍</button>
         <button class="chip" id="globe-quiz" aria-label="Jeu : trouve le pays">🎯</button>
+        <button class="chip" id="globe-voyage" aria-label="Là où je suis déjà allé">🧳</button>
         <button class="chip" id="globe-replay" aria-label="Réécouter la question" hidden>🔁</button>
         <button class="chip" id="globe-quit" aria-label="Quitter le jeu" hidden>✖️</button>
       </div>
@@ -950,6 +951,19 @@
       <button class="btn" id="parent-noel-preview" aria-label="Voir la surprise maintenant">▶️ Voir la surprise maintenant</button>
       <button class="btn alt" id="parent-noel-reset" aria-label="Remettre la surprise">🔁 Remettre la surprise</button>
       <p id="parent-noel-msg" class="hint"></p>
+    </section>
+
+    <section class="parent-section">
+      <h3>🧳 Voyages</h3>
+      <p class="hint">Une ville, une région ou un pays : il apparaît sur le 🌍 Globe, bouton 🧳.</p>
+      <input id="parent-lieu" type="text" maxlength="40" list="parent-lieux-noms" autocomplete="off" spellcheck="false" placeholder="Ex. : Marseille, Laponie, Italie">
+      <datalist id="parent-lieux-noms"></datalist>
+      <div class="row">
+        <button class="btn" id="parent-lieu-deja">✅ Déjà allé</button>
+        <button class="btn alt" id="parent-lieu-avoir">⭐ À visiter</button>
+      </div>
+      <ul id="parent-lieux" class="list"></ul>
+      <p id="parent-lieux-msg" class="hint"></p>
     </section>
 
     <section class="parent-section">
@@ -1046,7 +1060,7 @@
 <script src="js/recorder.js?v=aa34344208"></script>
 <script src="js/clock.js?v=1fa3567f8c"></script>
 <script src="js/spotify.js?v=d6ebba8e7c"></script>
-<script src="js/parent.js?v=5bbdf31e9c"></script>
+<script src="js/parent.js?v=8f46e58278"></script>
 <script src="js/stats.js?v=c2e113e9ed"></script>
 <script src="js/pin.js?v=3879420e83"></script>
 <script src="js/home.js?v=c82193d77b"></script>
@@ -1074,7 +1088,7 @@
 <script src="js/scene.js?v=a1f1802758"></script>
 <script src="js/rythmes.js?v=8318d9c8bb"></script>
 <script src="js/ciel.js?v=866f765e48"></script>
-<script src="js/globe.js?v=01a91f0898"></script>
+<script src="js/globe.js?v=8a7043b1bd"></script>
 <script src="js/fusees.js?v=417a3ee6c4"></script>
 <script src="js/bestiaire.js?v=b265df89f1"></script>
 <script src="js/main.js?v=ab73198ef9"></script>

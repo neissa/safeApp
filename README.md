@@ -55,7 +55,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | 🎄 **Décore** | Une scène de Noël, de princesse, de l'espace, de la jungle ou de spectacle : on pose des autocollants, on les déplace, on les agrandit ou on les jette à la poubelle. 📷 Garder en dessin enregistre la scène dans Dessin. |
 | 🥁 **Rythmes** | Une boîte à rythmes avec huit gros boutons (grosse caisse, caisse claire, clochettes, clap, notes et cloche magique). Bouton 🪩 Danse pour faire danser l'écran au rythme de la musique, 🐢 pour ralentir. |
 | 🌌 **Étoiles** | Une carte du ciel à faire tourner du doigt, avec les 88 constellations, la casserole de la Grande Ourse en doré et l'Étoile polaire (les pointillés montrent comment la trouver) : on touche une constellation pour l'entendre et la voir s'allumer, 🎲 pour en visiter une au hasard, 🎯 pour la chasse aux constellations (« Où est … ? », deux erreurs permises). On pince à deux doigts ou on utilise ➕ ➖ pour zoomer. |
-| 🌍 **Globe** | La Terre vue de l'espace : on la fait tourner du doigt (et on pince pour zoomer). Les 177 pays sont nommés à l'appui : son nom est dit, son drapeau et son continent s'affichent. Bouton 🎯 « trouve le pays » : la voix demande un pays (France, Chine, Brésil, Égypte…), on le touche ; bonne réponse = une étoile. Bouton 📍 pour revenir sur la France. |
+| 🌍 **Globe** | La Terre vue de l'espace : on la fait tourner du doigt (et on pince pour zoomer). Les 177 pays sont nommés à l'appui : son nom est dit, son drapeau et son continent s'affichent. Bouton 🎯 « trouve le pays » : la voix demande un pays (France, Chine, Brésil, Égypte…), on le touche ; bonne réponse = une étoile. Bouton 📍 pour revenir sur la France. On peut zoomer très près ; la Laponie 🎅 et la Corse 🏝️ ont leur repère. Bouton 🧳 : les endroits connus saisis dans le menu parent (Voyages) apparaissent sur le globe. |
 | 🚀 **Le jardin des fusées** | Les 21 fusées célèbres (SpaceX, Ariane, navette, Saturn V, Starship…) debout côte à côte, à l'échelle, sur une pelouse, avec un enfant de 1,10 m, une voiture et une maison pour comparer. Toucher une fusée pour la voir de plus près, puis « Décollage ! ». Filtres par pays. |
 | 🦁 **Bestiaire** | 82 animaux en 7 familles (ferme, dinosaures, maison avec un chat bengal, mer, savane, étranges, créatures fantastiques), avec des photos ou des dessins. Toucher une photo pour l'entendre (et son cri, quand il existe) ; 🎯 Devine : retrouver l'animal demandé. |
 
@@ -66,6 +66,7 @@ Ouvert avec le bouton 🔧, protégé par un **code à 4 chiffres** (créé au p
 - **Accueil** : changer le titre de l'accueil, le prénom et l'avatar de l'enfant, la neige de décembre.
 - **Tuiles** : cacher ou afficher chaque tuile, et ranger les tuiles par familles (🗂️ Ranger par familles).
 - **Surprise de Noël** : la date de la surprise (25 décembre par défaut), le message vocal choisi parmi les enregistrements, le bouton voir maintenant pour la tester, et remettre la surprise.
+- **Voyages** : ajouter les endroits connus (pays, régions, villes), déjà visités ou à visiter ; ils apparaissent sur le globe (bouton 🧳).
 - **Statistiques** : nombre de lancements de chaque activité (depuis toujours et par jour sur 60 jours), camembert de la journée, remise à zéro.
 - **Sons** : couper ou remettre les bruitages et la voix, choisir la voix des annonces.
 - **Thème** : clair, sombre ou comme l'appareil.

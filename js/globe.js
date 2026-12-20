@@ -7,6 +7,12 @@
   "use strict";
   const KA = window.KA;
 
+  // Coins : des repères qui ne sont pas des pays (villes, régions). dit = texte prononcé (sinon n)
+  KA.COINS = [
+    { n: "Laponie", dit: "la Laponie", lat: 67.5, lon: 26, e: "🎅" },
+    { n: "Corse", dit: "la Corse", lat: 42.15, lon: 9.1, e: "🏝️" },
+  ];
+
   const D2R = Math.PI / 180;
   const TAU = Math.PI * 2;
   const AUTO_SPEED = 0.5 * D2R; // rotation toute seule, en radians par seconde (très lente)
@@ -24,6 +30,8 @@
     Océans: "#bcaaa4",
   };
   const CONFETTI_COLORS = ["#ff5252", "#ffd740", "#69f0ae", "#40c4ff", "#e040fb", "#ff9100"];
+  // Couleurs des pays en mode voyages (deja = vert, avoir = orange, autres = gris)
+  const VOYAGE_COLORS = { deja: "#43a047", avoir: "#ffa726" };
   // Pays connus et grands, pour le jeu (codes ISO alpha-2)
   const QUIZ_ISO = [
     "FR", "ES", "IT", "DE", "GB", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "IN", "RU",
@@ -42,7 +50,7 @@
   };
   const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  let root, wrap, canvas, ctx, info, btnFrance, btnQuiz, btnReplay, btnQuit;
+  let root, wrap, canvas, ctx, info, btnFrance, btnQuiz, btnReplay, btnQuit, btnVoyage;
   let W = 1, H = 1, dpr = 1;
   let countries = null;
   let loading = false;
@@ -64,6 +72,10 @@
   const pointers = new Map();
   let gesture = null;
   let pinch = null;
+  let lieux = []; // lieux de KA.settings « lieux » (voir loadLieux)
+  let voyage = false; // mode « là où je suis allé »
+  let selCoin = null; // nom du coin choisi
+  let coinHits = []; // coins dessinés à la dernière image : { coin, x, y }
   // Base de la projection courante : br = axe droite, bu = axe haut, bf = direction vers le centre de la vue
   const br = [1, 0, 0];
   const bu = [0, 0, 1];
@@ -339,6 +351,38 @@
     });
   }
 
+  // Lieux ajoutés par un grand (KA.settings « lieux »), relus à l'entrée du globe et au mode voyages
+  function loadLieux() {
+    const l = KA.settings.get("lieux", []);
+    lieux = Array.isArray(l) ? l : [];
+  }
+
+  // Statut « deja » / « avoir » d'un lieu (undefined s'il n'est pas dans la liste)
+  function lieuS(name) {
+    const l = lieux.find((x) => x.n === name);
+    return l ? l.s : undefined;
+  }
+
+  // Coins à dessiner. Normal : coins intégrés + lieux avec lat/lon (fusion par nom).
+  // Voyages : seulement les lieux avec lat/lon (dit/e repris du coin intégré de même nom).
+  function coinList() {
+    const geo = lieux.filter((l) => typeof l.lat === "number" && typeof l.lon === "number");
+    const out = [];
+    const done = new Set();
+    for (const c of KA.COINS) {
+      const l = geo.find((x) => x.n === c.n);
+      if (voyage && !l) continue;
+      out.push({ ...c, s: l && l.s });
+      done.add(c.n);
+    }
+    for (const l of geo) if (!done.has(l.n)) out.push({ n: l.n, lat: l.lat, lon: l.lon, e: l.e || "📍", s: l.s });
+    for (const c of out) {
+      const a = c.lat * D2R, o = c.lon * D2R, cl = Math.cos(a);
+      c.xyz = [cl * Math.cos(o), cl * Math.sin(o), Math.sin(a)];
+    }
+    return out;
+  }
+
   // Trouve le pays touché : point d'écran -> lon/lat sur la face visible -> test dans les contours
   function pick(x, y) {
     computeBasis();
@@ -418,6 +462,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2, R = radius();
+    coinHits = [];
     drawStars();
 
     // Halo d'atmosphère
@@ -458,9 +503,10 @@
     // Remplissage : une couleur par continent, doré pour le pays choisi ou qui clignote
     const blink = flash.idx >= 0 && t < flash.until && Math.floor(t / 250) % 2 === 0;
     for (const d of drawn) {
-      let color = d.c.color;
+      const base = voyage ? VOYAGE_COLORS[lieuS(d.c.n)] || "#b0bec5" : d.c.color;
+      let color = base;
       if (d.c.idx === sel) color = GOLD;
-      if (d.c.idx === flash.idx && t < flash.until) color = blink ? GOLD : d.c.color;
+      if (d.c.idx === flash.idx && t < flash.until) color = blink ? GOLD : base;
       ctx.fillStyle = color;
       ctx.beginPath();
       for (const sh of d.shapes) for (const contour of sh.fill) tracePath(contour, cx, cy, R, true);
@@ -494,8 +540,8 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Noms des pays (à tout zoom) : les plus grands d'abord, le pays choisi en premier, sans chevauchement
-    const cand = drawn.filter((d) => dotF(d.c.lab) > 0.4).sort((a, b) => b.c.size - a.c.size);
+    // Noms des pays (à tout zoom) : les plus grands d'abord, le pays choisi en premier, sans chevauchement ; en mode voyages : seulement les pays de la liste et le pays choisi
+    const cand = drawn.filter((d) => dotF(d.c.lab) > 0.4 && (!voyage || lieuS(d.c.n) || d.c.idx === sel)).sort((a, b) => b.c.size - a.c.size);
     const si = cand.findIndex((d) => d.c.idx === sel);
     if (si > 0) cand.unshift(...cand.splice(si, 1));
     ctx.textAlign = "center";
@@ -525,6 +571,38 @@
       ctx.lineWidth = Math.max(3, fs / 4);
       ctx.strokeText(c.n, x, y);
       ctx.fillText(c.n, x, y);
+    }
+
+    // Coins (villes, régions) : emoji + nom dessous. Le coin choisi passe en premier.
+    const cs = coinList().filter((c) => dotF(c.xyz) > 0.2);
+    const ci = cs.findIndex((c) => c.n === selCoin);
+    if (ci > 0) cs.unshift(...cs.splice(ci, 1));
+    const cPlaced = [];
+    for (const c of cs) {
+      const x = cx + dotR(c.xyz) * R, y = cy - dotU(c.xyz) * R;
+      ctx.font = `700 14px ${FONT}`;
+      const w = Math.max(ctx.measureText(c.n).width, 34);
+      const x0 = x - w / 2, x1 = x + w / 2, y0 = y - 22, y1 = y + 34;
+      if (cPlaced.some((p) => x0 < p[2] + 3 && p[0] < x1 + 3 && y0 < p[3] + 3 && p[1] < y1 + 3)) continue;
+      cPlaced.push([x0, y0, x1, y1]);
+      coinHits.push({ coin: c, x, y });
+      if (c.n === selCoin) {
+        ctx.fillStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, TAU);
+        ctx.fill();
+      }
+      ctx.font = `30px ${FONT}`;
+      ctx.fillStyle = "#263238";
+      ctx.fillText(c.e, x, y);
+      if (voyage && c.s) {
+        ctx.font = `16px ${FONT}`;
+        ctx.fillText(c.s === "deja" ? "✅" : "⭐", x + 14, y - 14);
+      }
+      ctx.font = `700 14px ${FONT}`;
+      ctx.lineWidth = 3;
+      ctx.strokeText(c.n, x, y + 26);
+      ctx.fillText(c.n, x, y + 26);
     }
 
     drawConfetti();
@@ -645,20 +723,34 @@
 
   // ---------- Infos du pays ----------
 
-  function showInfo(i) {
-    const c = countries[i];
+  // Texte du statut en mode voyages (vide hors mode voyages)
+  function statusText(s) {
+    return s === "deja" ? "✅ Déjà visité" : s === "avoir" ? "⭐ À visiter" : "";
+  }
+
+  // Suffixe lu après le nom en mode voyages
+  function statusSay(s) {
+    return s === "deja" ? " : tu y es déjà allé !" : s === "avoir" ? " : tu iras un jour !" : "";
+  }
+
+  function banner(flag, name, cont) {
     info.textContent = "";
     const f = document.createElement("span");
     f.className = "globe-flag";
-    f.textContent = flagOf(c.iso);
+    f.textContent = flag;
     const nm = document.createElement("span");
     nm.className = "globe-name";
-    nm.textContent = c.n;
+    nm.textContent = name;
     const ct = document.createElement("span");
     ct.className = "globe-cont";
-    ct.textContent = c.ct;
+    ct.textContent = cont;
     info.append(f, nm, ct);
     info.classList.add("on");
+  }
+
+  function showInfo(i) {
+    const c = countries[i];
+    banner(flagOf(c.iso), c.n, voyage ? statusText(lieuS(c.n)) : c.ct);
   }
 
   function showLoading() {
@@ -673,14 +765,33 @@
 
   function selectCountry(i) {
     sel = i;
+    selCoin = null;
     showInfo(i);
-    KA.speak(article(countries[i].n));
+    const n = countries[i].n;
+    KA.speak(article(n) + (voyage ? statusSay(lieuS(n)) : ""));
+    dirty = true;
+  }
+
+  function selectCoin(c) {
+    selCoin = c.n;
+    sel = -1;
+    const s = voyage ? c.s : undefined;
+    banner(c.e, c.n, statusText(s));
+    KA.speak((c.dit || c.n) + statusSay(s));
     dirty = true;
   }
 
   function tap(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const i = pick(clientX - rect.left, clientY - rect.top);
+    const px = clientX - rect.left, py = clientY - rect.top;
+    if (!quiz) {
+      const hit = coinHits.find((h) => Math.hypot(h.x - px, h.y - py) < 28);
+      if (hit) {
+        selectCoin(hit.coin);
+        return;
+      }
+    }
+    const i = pick(px, py);
     if (quiz) {
       quizTap(i);
       return;
@@ -689,6 +800,7 @@
       selectCountry(i);
     } else {
       sel = -1;
+      selCoin = null;
       hideInfo();
       dirty = true;
     }
@@ -698,6 +810,7 @@
 
   function updateButtons() {
     btnQuiz.hidden = !!quiz;
+    btnVoyage.hidden = !!quiz;
     btnReplay.hidden = !quiz;
     btnQuit.hidden = !quiz;
   }
@@ -719,6 +832,9 @@
     if (!countries) return;
     const list = QUIZ_ISO.map((code) => countries.findIndex((c) => c.iso === code)).filter((i) => i >= 0);
     quiz = { list, bag: [], target: -1, errors: 0, busy: false, timers: [] };
+    voyage = false;
+    btnVoyage.classList.remove("on");
+    selCoin = null;
     updateButtons();
     quizNext();
   }
@@ -815,7 +931,7 @@
     lastTouch = now;
     if (pinch && pointers.size >= 2) {
       const [a, b] = pointers.values();
-      view.zoom = clamp((pinch.z0 * dist(a, b)) / pinch.d0, 0.8, 3.2);
+      view.zoom = clamp((pinch.z0 * dist(a, b)) / pinch.d0, 0.8, 20);
       return;
     }
     if (gesture && pointers.size === 1) {
@@ -856,7 +972,7 @@
 
   function onWheel(e) {
     e.preventDefault();
-    view.zoom = clamp(view.zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 3.2);
+    view.zoom = clamp(view.zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 20);
     lastTouch = performance.now();
     dirty = true;
   }
@@ -894,6 +1010,7 @@
       btnQuiz = root.querySelector("#globe-quiz");
       btnReplay = root.querySelector("#globe-replay");
       btnQuit = root.querySelector("#globe-quit");
+      btnVoyage = root.querySelector("#globe-voyage");
       ctx = canvas.getContext("2d");
       canvas.style.touchAction = "none";
       makeStars();
@@ -908,8 +1025,27 @@
         if (!countries) return;
         if (quiz) return;
         sel = -1;
+        selCoin = null;
         hideInfo();
         startTween(FRANCE[0], FRANCE[1], 1.2);
+      });
+      btnVoyage.addEventListener("click", () => {
+        if (quiz) return;
+        voyage = !voyage;
+        btnVoyage.classList.toggle("on", voyage);
+        btnVoyage.setAttribute("aria-pressed", String(voyage));
+        sel = -1;
+        selCoin = null;
+        hideInfo();
+        if (voyage) {
+          loadLieux();
+          KA.speak(
+            lieux.length
+              ? "Là où tu es déjà allé, c'est en vert. Là où tu iras, c'est en orange."
+              : "Demande à un grand d'ajouter tes voyages."
+          );
+        }
+        dirty = true;
       });
       btnQuiz.addEventListener("click", quizStart);
       btnReplay.addEventListener("click", ask);
@@ -921,6 +1057,7 @@
     },
     enter() {
       load();
+      loadLieux();
       resize();
       running = true;
       lastT = 0;
