@@ -7,10 +7,11 @@
 
   const KA = window.KA;
 
-  // Tempos du bouton 🐢 / 🐇 (battements par minute)
+  // Tempos du bouton 🐢 / 🐇 / 🐎 (battements par minute)
   const TEMPOS = [
     { ico: "🐢", label: "Tempo lent", bpm: 90 },
     { ico: "🐇", label: "Tempo rapide", bpm: 110 },
+    { ico: "🐎", label: "Tempo très rapide", bpm: 130 },
   ];
   // Couleurs du fond de l'écran pendant la danse, une par temps
   const BEAT_COLORS = ["#6a1b9a", "#00695c", "#ad1457", "#1565c0", "#ef6c00", "#2e7d32"];
@@ -239,7 +240,7 @@
       danceBtn.addEventListener("click", () => (dance.on ? stopDance() : startDance()));
 
       tempoBtn.addEventListener("click", () => {
-        tempo = 1 - tempo;
+        tempo = (tempo + 1) % TEMPOS.length;
         tempoBtn.textContent = TEMPOS[tempo].ico;
         tempoBtn.setAttribute("aria-label", TEMPOS[tempo].label);
       });

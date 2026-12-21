@@ -29,6 +29,12 @@
   ];
   const SHOW_GAP = 650; // délai entre deux notes de la suite
   const LIGHT_MS = 380; // durée d'éclairage d'une touche
+  // Vitesses de Simon : la tortue est la vitesse de base, le lapin va 2 fois plus vite, le cheval 4 fois
+  const SPEEDS = [
+    { ico: "🐢", name: "Tortue", x: 1 },
+    { ico: "🐇", name: "Lapin", x: 2 },
+    { ico: "🐎", name: "Cheval", x: 4 },
+  ];
 
   const sim = {
     on: false,
@@ -41,6 +47,18 @@
   let statusEl = null;
   let bestEl = null;
   let simonBtn = null;
+  let speedBtn = null;
+
+  function speed() {
+    return SPEEDS[KA.settings.get("simonSpeed", 0)] || SPEEDS[0];
+  }
+
+  function showSpeed() {
+    const s = speed();
+    speedBtn.textContent = s.ico;
+    speedBtn.dataset.say = s.name;
+    speedBtn.setAttribute("aria-label", "Vitesse : " + s.name.toLowerCase());
+  }
 
   // Les messages de Simon sont des bruitages du jeu : ils se taisent quand les bruitages sont coupés
   function say(text) {
@@ -62,10 +80,11 @@
     sim.timers = [];
   }
 
-  function light(i, ms) {
+  // x : accélération (vitesse de Simon) quand l'appli montre la suite ; 1 quand c'est l'enfant qui joue
+  function light(i, ms, x) {
     const el = simonEls[i];
     el.classList.add("lit");
-    KA.tone(WHITE[i].freq, 0.45, "triangle", 0.3);
+    KA.tone(WHITE[i].freq, 0.45 / (x || 1), "triangle", 0.3);
     later(() => el.classList.remove("lit"), ms || LIGHT_MS);
   }
 
@@ -80,14 +99,16 @@
 
   // Joue la suite entière, puis laisse l'enfant répondre
   function showSequence() {
+    const x = speed().x;
+    const gap = SHOW_GAP / x;
     sim.phase = "show";
     statusEl.textContent = "Écoute bien…";
-    sim.seq.forEach((k, n) => later(() => light(k), 400 + n * SHOW_GAP));
+    sim.seq.forEach((k, n) => later(() => light(k, LIGHT_MS / x, x), 400 + n * gap));
     later(() => {
       sim.phase = "input";
       sim.pos = 0;
       statusEl.textContent = "À toi de jouer !";
-    }, 400 + sim.seq.length * SHOW_GAP);
+    }, 400 + sim.seq.length * gap);
   }
 
   function newRound() {
@@ -140,6 +161,8 @@
       statusEl = root.querySelector("#simon-status");
       bestEl = root.querySelector("#simon-best");
       simonBtn = root.querySelector("#simon-btn");
+      speedBtn = root.querySelector("#simon-speed");
+      showSpeed();
       showBest();
 
       // Piano libre (en haut) : toujours joué, même pendant Simon
@@ -202,6 +225,11 @@
       simonWrap.appendChild(colorBoard);
 
       simonBtn.addEventListener("click", () => (sim.on ? stopGame("") : startGame()));
+      // Un appui passe à la vitesse suivante (tortue, lapin, cheval) ; elle sert dès la prochaine suite
+      speedBtn.addEventListener("click", () => {
+        KA.settings.set("simonSpeed", (KA.settings.get("simonSpeed", 0) + 1) % SPEEDS.length);
+        showSpeed();
+      });
     },
     leave() {
       if (sim.on) stopGame("");
