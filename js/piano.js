@@ -88,12 +88,18 @@
     later(() => el.classList.remove("lit"), ms || LIGHT_MS);
   }
 
+  // Un record par vitesse ; la tortue garde l'ancienne clé « simonBest » pour ne pas perdre le record existant
+  function bestKey() {
+    const x = speed().x;
+    return "simonBest" + (x > 1 ? x : "");
+  }
+
   function showBest() {
-    bestEl.textContent = "Record : " + KA.settings.get("simonBest", 0);
+    bestEl.textContent = "Record : " + KA.settings.get(bestKey(), 0);
   }
 
   function recordBest(n) {
-    if (n > KA.settings.get("simonBest", 0)) KA.settings.set("simonBest", n);
+    if (n > KA.settings.get(bestKey(), 0)) KA.settings.set(bestKey(), n);
     showBest();
   }
 
@@ -121,6 +127,7 @@
     sim.on = true;
     sim.seq = [];
     simonBtn.textContent = "⏹️ Arrêter Simon";
+    speedBtn.disabled = true; // la vitesse ne change pas en cours de partie : le record est compté par vitesse
     newRound();
   }
 
@@ -129,6 +136,7 @@
     sim.on = false;
     sim.phase = "idle";
     simonBtn.textContent = "🎲 Jouer à Simon";
+    speedBtn.disabled = false;
     statusEl.textContent = msg || "";
   }
 
@@ -225,10 +233,11 @@
       simonWrap.appendChild(colorBoard);
 
       simonBtn.addEventListener("click", () => (sim.on ? stopGame("") : startGame()));
-      // Un appui passe à la vitesse suivante (tortue, lapin, cheval) ; elle sert dès la prochaine suite
+      // Un appui passe à la vitesse suivante (tortue, lapin, cheval) et montre le record de cette vitesse
       speedBtn.addEventListener("click", () => {
         KA.settings.set("simonSpeed", (KA.settings.get("simonSpeed", 0) + 1) % SPEEDS.length);
         showSpeed();
+        showBest();
       });
     },
     leave() {

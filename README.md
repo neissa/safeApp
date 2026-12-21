@@ -31,7 +31,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | 🖼️ **Galerie** | Prendre des photos avec la caméra ou en ajouter depuis le téléphone. Les plus récentes sont en premier ; on glisse le doigt ou on utilise les flèches pour passer d'une photo à l'autre. ▶️ lance un diaporama. ✏️ Décorer ouvre la photo dans Dessin pour y coller des autocollants (l'original est gardé). Supprimer une photo. |
 | 🎵 **Musique** | Écouter les chansons du téléphone (liste, chanson précédente et suivante, mini-lecteur en bas de l'écran). Onglet **Spotify** : playlist choisie par le parent, avec lecture complète si un compte Premium est connecté. |
 | 🎙️ **Enregistrement** | Enregistrer sa voix en voyant le niveau du son en direct, puis réécouter avec la forme d'onde qui suit la lecture. |
-| 🎹 **Piano** | Un piano libre d'une octave, et un piano de couleurs pour jouer à **Simon** : répéter la suite de notes, qui s'allonge à chaque réussite. Meilleur score gardé. |
+| 🎹 **Piano** | Un piano libre d'une octave, et un piano de couleurs pour jouer à **Simon** : répéter la suite de notes, qui s'allonge à chaque réussite. Trois vitesses (🐢 🐇 🐎), avec un record gardé pour chacune. |
 | 🃏 **Memory** | Trouver les paires de cartes. Quatre niveaux : 3×2, 4×4, 5×4 et 6×6. Compteur de coups. |
 | ⏱️ **Minuteur** | Compte à rebours avec durées rapides (1 min, 5 min, 10 min, 30 min, 1 h) et anneau qui se vide. Continue si l'on change d'activité. À la fin : alarme et annonce vocale. |
 | 🔶 **Formes** | Toucher la forme demandée à voix haute. Une étoile par bonne réponse. |
