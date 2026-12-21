@@ -43,7 +43,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | ❌ **Morpion** | Aligner trois symboles, à deux sur le même écran. |
 | 🔴 **Puissance 4** | Aligner quatre jetons, à deux sur le même écran. |
 | 🔤 **Alphabet** | Chaque case montre la majuscule en écriture bâton et la minuscule en cursive. Toucher une lettre : on entend la lettre, puis un mot qui commence par elle (« A comme avion »), et on voit son image. |
-| ✍️ **Tracer** | Suivre les lettres et les chiffres avec le doigt, capitales ou cursive. La lettre est lue à voix haute, et l'appli dit si le tracé est bon. Quand la lettre est réussie, l'enfant passe lui-même à la lettre suivante. |
+| ✍️ **Tracer** | Suivre les lettres et les chiffres avec le doigt, capitales ou cursive. La lettre est lue à voix haute. Le chemin à suivre est montré trait par trait : rond vert numéroté au départ, flèches dans le sens du tracé, et une boule jaune qui parcourt le trait (bouton 👀 pour la revoir). Si le doigt part du mauvais endroit ou quitte le chemin, le trait devient rouge, s'efface, et le chemin est remontré. Quand la lettre est réussie, l'enfant passe lui-même à la lettre suivante. Les chemins sont dans `js/tracer-data.js`, généré par `tools/build-tracer.py` à partir de `tools/tracer-src/*.json` (les cursives sont calées sur la police Marelle). |
 | 🧩 **Puzzle** | Remettre l'image en place : on touche deux morceaux pour les échanger. 2 × 2 ou 3 × 3. |
 | 🗺️ **Labyrinthe** | Guider le poussin 🐣 jusqu'au drapeau 🏁. 5 × 5, 7 × 7 ou 9 × 9, avec les flèches à l'écran, au clavier ou en glissant le doigt. |
 | 🌘 **Ombres** | Retrouver l'ombre noire qui correspond à l'image en couleur. |

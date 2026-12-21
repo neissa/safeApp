@@ -3877,6 +3877,14 @@ html[data-voice="off"] .speak-btn {
   cursor: crosshair;
 }
 
+/* Secousse quand le trait ne suit pas le bon chemin (tracer.js) */
+#screen-tracer .tracer-canvas.tracer-shake { animation: tracer-shake 0.4s ease-in-out; }
+@keyframes tracer-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
 /* Confettis de réussite (créés par tracer.js, retirés après 1,8 s) */
 #screen-tracer .tracer-confetti {
   position: absolute;
