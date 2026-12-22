@@ -144,6 +144,14 @@
     });
   }
 
+  // ---------- Police ----------
+  function refreshFont() {
+    const current = KA.settings.get("font", "marelle");
+    document.querySelectorAll("#parent-font .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.font === current);
+    });
+  }
+
   // ---------- Spotify ----------
   function refreshSpotify() {
     const connected = KA.spotify.isConnected();
@@ -424,6 +432,7 @@
     refreshToggles();
     refreshVoices();
     refreshTheme();
+    refreshFont();
     refreshFamilies();
     refreshTiles();
     refreshStats();
@@ -620,6 +629,14 @@
         KA.settings.set("theme", b.dataset.theme);
         KA.applyTheme();
         refreshTheme();
+      })
+    );
+
+    document.querySelectorAll("#parent-font .seg-btn").forEach((b) =>
+      b.addEventListener("click", () => {
+        KA.settings.set("font", b.dataset.font);
+        KA.applyFont();
+        refreshFont();
       })
     );
 

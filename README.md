@@ -26,7 +26,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | --- | --- |
 | 🎨 **Dessin** | Plusieurs dessins enregistrés automatiquement, avec vignettes. Crayon, gomme, pot de peinture, tampons (⭐ ❤️ ☀️ 🌸 🐶 🚗 🌈 🎈), choix de la couleur, de la forme et de la taille du pinceau, bouton pour annuler. Planche d'autocollants à onglets : Noël, princesses, dinosaures et espace, musique, rigolos, classiques, et 🏆 trophées gagnés avec les étoiles. Bouton 🖼️ pour mettre une photo de la galerie en fond. |
 | 🖍️ **Coloriage** | 120 dessins à colorier : contes (princesse, château, sirène, fée, licorne), animaux de la ferme et sauvages, mer, véhicules, espace, dinosaures, chevaliers et pirates, fêtes et saisons, gourmandises, jouets, métiers, jardin et petites bêtes : on choisit une couleur et on touche une zone pour la remplir 🪣, ou on peint librement au pinceau 🖌️ (trois tailles) sans jamais recouvrir les traits noirs. On pince à deux doigts pour zoomer sur le dessin (ou molette de la souris) et colorier les petits coins. Bouton pour annuler, coloriages gardés automatiquement. Avec l'appareil photo (ou une photo de la Galerie), la photo devient un coloriage en noir et blanc. |
-| 📝 **Bloc notes** | Écriture libre sauvegardée automatiquement, lecture à voix haute, bouton **AA** pour passer de l'écriture cursive aux capitales. |
+| 📝 **Bloc notes** | Écriture libre sauvegardée automatiquement, lecture à voix haute, bouton **AA** pour passer de l'écriture cursive aux capitales. En cursive, tout s'écrit en minuscules (pas de majuscules cursives). |
 | 🧮 **Nombre** | Calculatrice avec lecture du résultat à voix haute, et un mode jeu : **compter** des objets ou **calculer** avec des objets, avec des étoiles à gagner. |
 | 🖼️ **Galerie** | Prendre des photos avec la caméra ou en ajouter depuis le téléphone. Les plus récentes sont en premier ; on glisse le doigt ou on utilise les flèches pour passer d'une photo à l'autre. ▶️ lance un diaporama. ✏️ Décorer ouvre la photo dans Dessin pour y coller des autocollants (l'original est gardé). Supprimer une photo. |
 | 🎵 **Musique** | Écouter les chansons du téléphone (liste, chanson précédente et suivante, mini-lecteur en bas de l'écran). Onglet **Spotify** : playlist choisie par le parent, avec lecture complète si un compte Premium est connecté. |
@@ -70,6 +70,7 @@ Ouvert avec le bouton 🔧, protégé par un **code à 4 chiffres** (créé au p
 - **Statistiques** : nombre de lancements de chaque activité (depuis toujours et par jour sur 60 jours), camembert de la journée, remise à zéro.
 - **Sons** : couper ou remettre les bruitages et la voix, choisir la voix des annonces.
 - **Thème** : clair, sombre ou comme l'appareil.
+- **Police** : trois cursives (Marelle, Dancing Script, Pacifico) ou trois normales (Andika, Comic Neue, Nunito). L'alphabet, le bloc-notes et le tracer gardent toujours la cursive Marelle.
 - **Spotify** : se connecter ou se déconnecter, choisir la playlist.
 - **Sauvegarde** : place utilisée, sauvegarder toutes les données dans un fichier et les restaurer.
 - **Application** : version et date de construction, vérifier et installer une mise à jour, télécharger l'APK Android normal ou l'APK écran d'accueil (launcher), et choisir Mon coin comme écran d'accueil (bouton « Choisir Mon coin comme écran d'accueil »).
@@ -94,6 +95,7 @@ puis d'ouvrir `index.html` dans le navigateur. Pour les règles de développemen
 
 - **Raptorize** (licence MIT) : le cri du dinosaure. Voir `sounds/RAPTORIZE-LICENSE.txt`.
 - **Marelle** (licence OFL 1.1) : la police d'écriture cursive, créée par le ministère de l'Éducation nationale (DNE) et publiée sur la [forge des communs numériques éducatifs](https://marelle.forge.apps.education.fr/) (présentation sur [Eduscol](https://eduscol.education.gouv.fr/6690/marelle-une-police-cursive-libre)). Voir `css/fonts/Marelle-LICENCE.txt`.
+- **Dancing Script, Pacifico, Andika, Comic Neue, Nunito** (Google Fonts, licence OFL 1.1) : les polices au choix du menu parent. Licences dans `css/fonts/*-LICENCE.txt`.
 - **Cris d'animaux** (Wikimedia Commons, licences CC BY-SA, CC BY, GFDL ou domaine public) : le chat, le chien, la vache, le canard, le cochon, le mouton, le cheval et le coq. Voir `sounds/animaux/LICENCES.txt`.
 - **Constellations** (d3-celestial, Copyright (c) 2015 Olaf Frohn, licence BSD-3-Clause) : les tracés des 88 constellations, dans `data/constellations.js` (généré par `tools/build-constellations.js`). Licence dans `data/constellations-LICENCE.txt`.
 - **Frontières des pays** (Natural Earth, domaine public) : `data/pays.js`, généré par `tools/build-pays.js`.

@@ -223,6 +223,12 @@
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", () => KA.applyTheme());
   KA.applyTheme();
 
+  // ---------- Police choisie dans le menu parent (voir html[data-font] dans style.css) ----------
+  KA.applyFont = function () {
+    document.documentElement.dataset.font = KA.settings.get("font", "marelle");
+  };
+  KA.applyFont();
+
   // Voix coupée : les boutons 🔊 des jeux disparaissent (le bloc-notes garde le sien)
   KA.applyVoiceUI = function () {
     document.documentElement.dataset.voice = KA.settings.get("voice", true) ? "on" : "off";
