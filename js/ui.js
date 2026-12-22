@@ -86,13 +86,17 @@
     return img;
   };
 
-  // Ligne de liste : [éléments de gauche] [libellé] [éléments de droite]
+  // Ligne de liste : [éléments de gauche] [libellé] [éléments de droite]. onLabel : action au toucher du libellé (facultatif).
   KA.listItem = function (opts) {
     const li = document.createElement("li");
     li.className = "row-item" + (opts.playing ? " playing" : "");
     const name = document.createElement("span");
     name.className = "row-name";
     name.textContent = opts.label || "";
+    if (opts.onLabel) {
+      name.addEventListener("click", opts.onLabel);
+      name.style.cursor = "pointer";
+    }
     li.append(...(opts.leading || []), name, ...(opts.trailing || []));
     return li;
   };

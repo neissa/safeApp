@@ -184,6 +184,7 @@
         KA.listItem({
           leading: [KA.chip("▶️", "Écouter", () => playSpTrack(i)), KA.cover(t.cover)],
           label: t.name + (t.artists ? " · " + t.artists : ""),
+          onLabel: () => playSpTrack(i),
         })
       );
     });
@@ -230,18 +231,20 @@
     list.innerHTML = "";
     empty.hidden = tracks.length > 0;
     tracks.forEach((t, i) => {
-      const playBtn = KA.chip(i === index && !player.paused ? "⏸️" : "▶️", "Écouter", () => {
+      const toggle = () => {
         if (i === index) {
           player.paused ? player.play() : player.pause();
         } else {
           playAt(i);
         }
-      });
+      };
+      const playBtn = KA.chip(i === index && !player.paused ? "⏸️" : "▶️", "Écouter", toggle);
       const delBtn = KA.chip("🗑️", "Supprimer", () => KA.armed(delBtn, () => removeTrack(t.id)));
       list.appendChild(
         KA.listItem({
           leading: [playBtn],
           label: t.name.replace(/\.[^.]+$/, ""),
+          onLabel: toggle,
           trailing: [delBtn],
           playing: i === index,
         })
