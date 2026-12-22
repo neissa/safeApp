@@ -31,7 +31,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
-from scipy.ndimage import gaussian_filter1d
+from scipy.interpolate import splprep, splev
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(RACINE, "tools", "tracer-src")
@@ -51,6 +51,7 @@ VERT = (0, 150, 0)
 ROUGE = (220, 0, 0)
 ROSE = (255, 190, 215)
 K = 6  # 1 unité de la grille de 100 = 6 px dans les images de contrôle
+TOL_LISSAGE = 3.0  # écart moyen toléré (px) entre le squelette et la courbe lissée
 
 
 def avertir(msg):
@@ -205,7 +206,7 @@ def plus_court_chemin(sq_set, depart, arrivee):
 
 
 def lisser(pts):
-    """Rééchantillonne tous les 2 px, puis lisse (sigma 4 px = 2 pas), extrémités fixes."""
+    """Rééchantillonne tous les 2 px, puis ajuste une spline cubique lissante (TOL_LISSAGE), extrémités fixes."""
     if len(pts) < 2:
         return pts
     seg = np.hypot(*np.diff(pts, axis=0).T)
@@ -217,10 +218,12 @@ def lisser(pts):
     longueur = cum[-1]
     t = np.linspace(0, longueur, int(math.ceil(longueur / 2.0)) + 1)
     rs = np.stack([np.interp(t, cum, pts[:, 0]), np.interp(t, cum, pts[:, 1])], axis=1)
-    if len(rs) < 3:
+    if len(rs) < 5:
         return rs
-    lis = np.stack([gaussian_filter1d(rs[:, 0], 2.0, mode="nearest"),
-                    gaussian_filter1d(rs[:, 1], 2.0, mode="nearest")], axis=1)
+    w = np.ones(len(rs))
+    w[0] = w[-1] = 100.0  # les extrémités ne bougent presque pas
+    tck, _ = splprep([rs[:, 0], rs[:, 1]], u=t, w=w, k=3, s=len(rs) * TOL_LISSAGE ** 2)
+    lis = np.stack(splev(t, tck), axis=1)
     lis[0] = rs[0]
     lis[-1] = rs[-1]
     return lis
