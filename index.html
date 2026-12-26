@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="c5b3cecb8b50">
-  <meta name="app-built" content="2026-12-22 19:21">
+  <meta name="app-version" content="04de92f3122e">
+  <meta name="app-built" content="2026-12-26 21:06">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=5c78132912">
+  <link rel="stylesheet" href="css/style.css?v=91e164e8e3">
 </head>
 <body>
 <div id="app">
@@ -76,6 +76,7 @@
       <button class="tile t-morpion" data-open="morpion" data-say="Morpion" aria-label="Morpion"><span class="tile-ico">❌</span><span class="tile-label">Morpion</span></button>
       <button class="tile t-puissance4" data-open="puissance4" data-say="Puissance 4" aria-label="Puissance 4"><span class="tile-ico">🔴</span><span class="tile-label">Puissance 4</span></button>
       <button class="tile t-alphabet" data-open="alphabet" data-say="Alphabet" aria-label="Alphabet"><span class="tile-ico">🔤</span><span class="tile-label">Alphabet</span></button>
+      <button class="tile t-lecture" data-open="lecture" data-family="apprendre" data-say="Lecture" aria-label="Lecture"><span class="tile-ico">📖</span><span class="tile-label">Lecture</span></button>
       <button class="tile t-puzzle" data-open="puzzle" data-say="Puzzle" aria-label="Puzzle"><span class="tile-ico">🧩</span><span class="tile-label">Puzzle</span></button>
       <button class="tile t-labyrinthe" data-open="labyrinthe" data-say="Labyrinthe" aria-label="Labyrinthe"><span class="tile-ico">🗺️</span><span class="tile-label">Labyrinthe</span></button>
       <button class="tile t-ombres" data-open="ombres" data-say="Ombres" aria-label="Ombres"><span class="tile-ico">🌘</span><span class="tile-label">Ombres</span></button>
@@ -659,6 +660,40 @@
     </div>
   </section>
 
+  <!-- LECTURE -->
+  <section id="screen-lecture" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>📖 Lecture</h2>
+      <button class="chip" id="lec-case" aria-label="Changer l'écriture">abc</button>
+    </header>
+    <div id="lec-menu" class="lec-menu"></div>
+    <div id="lec-learn" class="lec-learn" hidden>
+      <div class="lec-top">
+        <button class="chip" id="lec-learn-quit" aria-label="Retour aux niveaux">↩️</button>
+        <span class="lec-learn-ico">👂</span>
+      </div>
+      <div id="lec-cards" class="lec-cards"></div>
+      <button class="btn lec-big lec-go" id="lec-go" aria-label="Jouer" hidden>▶️</button>
+    </div>
+    <div id="lec-game" class="lec-game" hidden>
+      <div class="lec-top">
+        <button class="chip" id="lec-quit" aria-label="Retour aux niveaux">↩️</button>
+        <div id="lec-dots" class="lec-dots"></div>
+      </div>
+      <div id="lec-prompt" class="lec-prompt"></div>
+      <div id="lec-choices" class="lec-choices"></div>
+    </div>
+    <div id="lec-end" class="lec-end" hidden>
+      <div class="lec-end-ico">🎉</div>
+      <div id="lec-end-stars" class="lec-end-stars"></div>
+      <div class="row">
+        <button class="btn lec-big" id="lec-replay" aria-label="Rejouer">🔁</button>
+        <button class="btn lec-big" id="lec-next" aria-label="Niveau suivant">▶️</button>
+      </div>
+    </div>
+  </section>
+
   <!-- DÉCORE -->
   <section id="screen-scene" class="screen">
     <header class="bar">
@@ -1058,7 +1093,7 @@
 
 </div>
 
-<script src="js/core.js?v=9213efae2b"></script>
+<script src="js/core.js?v=f73570dae2"></script>
 <script src="js/ui.js?v=9ff3da77bf"></script>
 <script src="js/stars.js?v=ca00ec9f72"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
@@ -1101,11 +1136,12 @@
 <script src="js/tracer-data.js?v=836e461a83"></script>
 <script src="js/tracer.js?v=d56921eddd"></script>
 <script src="js/scene.js?v=a1f1802758"></script>
-<script src="js/rythmes.js?v=23dc95a9fc"></script>
+<script src="js/rythmes.js?v=80657a914e"></script>
 <script src="js/ciel.js?v=866f765e48"></script>
 <script src="js/globe.js?v=8a7043b1bd"></script>
 <script src="js/fusees.js?v=489e05cf58"></script>
 <script src="js/bestiaire.js?v=b265df89f1"></script>
+<script src="js/lecture.js?v=ba7f6663ac"></script>
 <script src="js/main.js?v=ab73198ef9"></script>
 <script>
   // Hors ligne : le service worker garde l'appli en cache (ignoré si le navigateur ne le gère pas)

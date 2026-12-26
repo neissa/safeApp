@@ -503,6 +503,7 @@ button:active {
 .t-puissance4 { background: #1565c0; }
 .t-snake { background: #2e7d32; }
 .t-alphabet { background: #8e24aa; }
+.t-lecture { background: #00897b; }
 .t-puzzle { background: #f9a825; }
 .t-labyrinthe { background: #00897b; }
 .t-ombres { background: #546e7a; }
@@ -4660,3 +4661,201 @@ html[data-voice="off"] .speak-btn {
 @keyframes tracer-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
 #tracer-next.tracer-next-ready { background: #ffd54f; animation: tracer-pulse 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { #tracer-next.tracer-next-ready { animation: none; } }
+
+/* Lecture */
+#screen-lecture {
+  --lec-font: "Twemoji Country Flags", "Andika", "Comic Neue", sans-serif;
+}
+#screen-lecture[data-case="caps"] .lec-word { text-transform: uppercase; }
+#screen-lecture[data-case="cursive"] { --lec-font: var(--font-cursive); }
+#screen-lecture[data-case="cursive"] #lec-case { font-family: var(--font-cursive); }
+.lec-word { font-family: var(--lec-font); font-weight: 700; white-space: nowrap; }
+.lec-syl.s0 { color: #1565c0; }
+.lec-syl.s1 { color: #d32f2f; }
+.lec-mute { color: #9e9e9e; }
+.lec-di { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.12em; }
+:root[data-theme="dark"] .lec-syl.s0 { color: #64b5f6; }
+:root[data-theme="dark"] .lec-syl.s1 { color: #ff8a80; }
+
+.lec-menu[hidden], .lec-learn[hidden], .lec-game[hidden], .lec-end[hidden] { display: none; }
+
+/* Menu : gros boutons de niveau */
+.lec-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+.lec-level {
+  background: var(--paper);
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--shadow);
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+}
+.lec-level-ico { font-size: 56px; line-height: 1; }
+.lec-level-stars { font-size: 22px; }
+.lec-level.next { outline: 4px solid #ffb300; animation: lec-pulse 1.2s ease-in-out infinite; }
+@keyframes lec-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .lec-level.next { animation: none; } }
+
+/* Partie */
+.lec-game,
+.lec-learn {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 12px 16px;
+}
+.lec-top { display: flex; align-items: center; gap: 8px; }
+.lec-dots { flex: 1; display: flex; justify-content: center; gap: 8px; }
+.lec-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--line); }
+.lec-dot.done { background: #ffb300; }
+
+/* Découverte « J'écoute » : six cartes à toucher avant le quiz */
+.lec-learn-ico { flex: 1; text-align: center; font-size: 40px; }
+.lec-cards {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+.lec-card {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid transparent;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--shadow);
+  font-size: clamp(36px, min(13vw, 18vh), 96px);
+  line-height: 1.1;
+  min-height: 64px;
+  padding: 0 8px;
+}
+.lec-card.seen { border-color: #43a047; }
+.lec-go { align-self: center; }
+.lec-go[hidden] { display: none; }
+
+.lec-prompt {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.lec-listen {
+  width: min(130px, 30vh);
+  height: min(130px, 30vh);
+  border-radius: 50%;
+  border: none;
+  background: #ffb300;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+  font-size: min(64px, 15vh);
+  padding: 0;
+}
+.lec-listen.pic { background: var(--paper); font-size: min(80px, 18vh); }
+.lec-read {
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 12px 24px;
+  font-size: clamp(40px, min(16vw, 22vh), 110px);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+.lec-help {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--shadow);
+  font-size: 32px;
+}
+.lec-slots { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.lec-slot {
+  min-width: 72px;
+  min-height: clamp(56px, 13vh, 80px);
+  border: 3px dashed var(--line);
+  border-radius: 14px;
+  font-size: clamp(32px, 10vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+.lec-slot.filled { border-style: solid; }
+
+.lec-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.lec-choices.syls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.lec-choice {
+  background: var(--paper);
+  border: 4px solid transparent;
+  border-radius: 20px;
+  min-height: clamp(64px, 22vh, 190px);
+  font-size: clamp(36px, min(11vw, 14vh), 72px);
+  box-shadow: 0 5px 0 var(--shadow);
+  color: var(--ink);
+  padding: 0 8px;
+}
+.lec-choice.pic { font-size: clamp(44px, min(15vw, 15vh), 84px); }
+.lec-choice.syl { min-width: 84px; min-height: clamp(64px, 14vh, 100px); padding: 0 14px; font-size: clamp(32px, 10vw, 56px); }
+.lec-choice.ok { border-color: #43a047; background: #c8e6c9; }
+.lec-choice.bad { animation: lec-shake 0.4s; }
+.lec-choice.out { opacity: 0.3; }
+.lec-choice.hint,
+.lec-go.hint { border-color: #ffb300; animation: lec-pulse 0.9s ease-in-out infinite; }
+@keyframes lec-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@media (prefers-reduced-motion: reduce) { .lec-choice.bad, .lec-choice.hint, .lec-go.hint { animation: none; } }
+
+/* Paysage bas (780x390) : mot et choix côte à côte */
+@media (orientation: landscape) and (max-height: 520px) {
+  .lec-game { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; align-items: center; }
+  .lec-game .lec-top { grid-column: 1 / -1; }
+  .lec-game .lec-prompt { grid-column: 1; grid-row: 2; }
+  .lec-game .lec-choices { grid-column: 2; grid-row: 2; }
+  .lec-learn { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-items: center; }
+  .lec-learn .lec-top { grid-column: 1 / -1; }
+  .lec-learn .lec-cards { grid-column: 1; grid-row: 2; }
+  .lec-learn .lec-go { grid-column: 2; grid-row: 2; }
+  .lec-read { font-size: clamp(40px, 14vh, 64px); }
+  .lec-end { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .lec-end-ico { font-size: 64px; }
+}
+
+/* Fin de partie */
+.lec-end {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.lec-end-ico { font-size: 96px; }
+.lec-end-stars { font-size: 56px; }
+.lec-big { font-size: 48px; min-width: 110px; min-height: 90px; }
+
+#lec-case { font-family: var(--lec-font); font-weight: 700; }

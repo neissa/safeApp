@@ -11,7 +11,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 - Les tuiles s'adaptent à l'écran : au moins 2 colonnes sur téléphone, davantage sur tablette ou ordinateur.
 - Favoris : un appui long sur une tuile la met en favori. Elle apparaît alors en double en tête de l'accueil, dans « Mes favoris ». Un appui long sur la copie l'enlève.
 - Le prénom et l'avatar de l'enfant s'affichent en haut de l'accueil ; un appui dit bonjour.
-- Compteur ⭐ des étoiles gagnées dans les jeux (Nombre, Formes, L'intrus, Memory, Couleurs, Ombres, Tracer). Un autocollant trophée est débloqué tous les 10 ⭐.
+- Compteur ⭐ des étoiles gagnées dans les jeux (Nombre, Formes, L'intrus, Memory, Couleurs, Ombres, Tracer, Lecture). Un autocollant trophée est débloqué tous les 10 ⭐.
 - Neige qui tombe du 1er décembre au 6 janvier.
 - 🎄 Surprise de Noël : à la date choisie par le parent (25 décembre par défaut), un cadeau géant à toucher s'ouvre au lancement, avec « Joyeux Noël <prénom> ! » puis le message vocal enregistré par le parent.
 - Chaque activité utilise toute la place de l'écran (téléphone vertical ou horizontal, tablette, ordinateur).
@@ -43,6 +43,7 @@ L'application est une page web statique en français. Elle s'installe comme une 
 | ❌ **Morpion** | Aligner trois symboles, à deux sur le même écran. |
 | 🔴 **Puissance 4** | Aligner quatre jetons, à deux sur le même écran. |
 | 🔤 **Alphabet** | Chaque case montre la majuscule en écriture bâton et la minuscule en cursive. Toucher une lettre : on entend la lettre, puis un mot qui commence par elle (« A comme avion »), et on voit son image. |
+| 📖 **Lecture** | Apprendre à lire pas à pas (GS et CP) : les voyelles, puis les syllabes, puis des mots simples, puis des mots avec « ou », « on », « ch »… Pour les sons, l'enfant écoute d'abord six cartes (par exemple ma, mi, mo, la, li, lo), puis joue avec. La voix dit un son et l'enfant touche la bonne écriture, lit un mot et choisit son image, ou remet les syllabes dans l'ordre. Les syllabes sont en couleurs, les lettres muettes en gris. Une erreur est expliquée par la voix et la question revient plus tard, y compris aux parties suivantes. Chaque niveau donne de 1 à 3 ⭐. Le bouton « abc » change l'écriture : minuscules, MAJUSCULES ou cursive. |
 | ✍️ **Tracer** | Suivre les lettres et les chiffres avec le doigt, capitales ou cursive. La lettre est lue à voix haute. Le chemin à suivre est montré trait par trait : rond vert numéroté au départ, flèches dans le sens du tracé, et une boule jaune qui parcourt le trait (bouton 👀 pour la revoir). Si le doigt part du mauvais endroit ou quitte le chemin, le trait devient rouge, s'efface, et le chemin est remontré. Quand la lettre est réussie, l'enfant passe lui-même à la lettre suivante. Les chemins sont dans `js/tracer-data.js`, généré par `tools/build-tracer.py` à partir de `tools/tracer-src/*.json` (les cursives sont calées sur la police Marelle). |
 | 🧩 **Puzzle** | Remettre l'image en place : on touche deux morceaux pour les échanger. 2 × 2 ou 3 × 3. |
 | 🗺️ **Labyrinthe** | Guider le poussin 🐣 jusqu'au drapeau 🏁. 5 × 5, 7 × 7 ou 9 × 9, avec les flèches à l'écran, au clavier ou en glissant le doigt. |
