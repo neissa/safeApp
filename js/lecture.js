@@ -30,7 +30,11 @@
   const CASE_LABEL = { script: "abc", caps: "ABC", cursive: "abc" };
   const CASE_SAY = { script: "Minuscules", caps: "Majuscules", cursive: "Écriture attachée" };
   // Lettres ou syllabes que la synthèse lit mal seules
-  const SAY = { e: "eu", che: "cheu", teau: "to" };
+  const SAY = {
+    e: "eu", che: "cheu", teau: "to",
+    // Syllabes en « on » qui ne sont pas des mots : on écrit le vrai mot de même son
+    gon: "gond", von: "vont", lon: "long", tron: "tronc", chon: "chons",
+  };
   const STORE = "mcm.lecture";
   const CASE_KEY = "mcm.lecture.case";
   const MISS_KEY = "mcm.lecture.miss"; // mots ratés, par niveau, pour la révision
