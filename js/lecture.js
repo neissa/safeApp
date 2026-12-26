@@ -8,18 +8,18 @@
 
   // Notation : syllabes séparées par « - », lettres muettes entre ( ), sons à 2 ou 3 lettres entre [ ]
   const LEVELS = [
-    { ico: "🅰️", say: "Les voyelles", type: "son", items: ["a", "i", "o", "u", "e", "é"] },
-    { ico: "🐭", say: "Les syllabes avec m, l, r, s", type: "son",
+    { sample: "a", tag: "GS", say: "Les voyelles", type: "son", items: ["a", "i", "o", "u", "e", "é"] },
+    { sample: "ma", tag: "GS", say: "Les syllabes avec m, l, r, s", type: "son",
       items: ["ma","mi","mo","mu","mé","la","li","lo","lu","lé","ra","ri","ro","ru","ré","sa","si","so","su","sé"] },
-    { ico: "🐼", say: "Les syllabes avec p, t, n, f, v, d, b", type: "son",
+    { sample: "pa", tag: "GS", say: "Les syllabes avec p, t, n, f, v, d, b", type: "son",
       items: ["pa","pi","po","pu","ta","ti","to","tu","na","ni","no","nu","fa","fi","fo","fu","va","vi","vo","da","di","do","du","ba","bi","bo","bu"] },
-    { ico: "🏍️", say: "Les petits mots", type: "mot", items: [
-      ["mo-to","🏍️"],["la-ma","🦙"],["vé-lo","🚲"],["bé-bé","👶"],["lu-n(e)","🌙"],["ro-b(e)","👗"],["li(t)","🛏️"],["ra(t)","🐀"],
-      ["dé","🎲"],["fé(e)","🧚"],["é-pé(e)","🗡️"],["ba-na-n(e)","🍌"],["to-ma-t(e)","🍅"],["sa-la-d(e)","🥗"],
-      ["pa-ta-t(e)","🥔"],["tu-li-p(e)","🌷"],["pi-ra-t(e)","🏴‍☠️"],["a-na-na(s)","🍍"],["bol","🥣"],["bus","🚌"] ] },
-    { ico: "🐑", say: "Les mots avec ou, on, an, in, oi, ch, eau", type: "mot", items: [
-      ["m[ou]-t[on]","🐑"],["l[ou](p)","🐺"],["p[ou]-l(e)","🐔"],["hi-b[ou]","🦉"],["b[on]-b[on]","🍬"],["co-[ch][on]","🐷"],["la-p[in]","🐰"],
-      ["[ch]a(t)","🐱"],["[ch]e-val","🐴"],["va-[ch](e)","🐮"],["é-t[oi]-l(e)","⭐"],["r[oi]","👑"],["ba-t[eau]","⛵"],["gâ-t[eau]","🎂"],
+    { sample: "mo-to", tag: "CP", say: "Les petits mots", type: "mot", items: [
+      ["mo-to","🏍️"],["la-ma","🦙"],["vé-lo","🚲"],["bé-bé","👶"],["lun(e)","🌙"],["rob(e)","👗"],["li(t)","🛏️"],["ra(t)","🐀"],
+      ["dé","🎲"],["fé(e)","🧚"],["é-pé(e)","🗡️"],["ba-nan(e)","🍌"],["to-mat(e)","🍅"],["sa-lad(e)","🥗"],
+      ["pa-tat(e)","🥔"],["tu-lip(e)","🌷"],["pi-rat(e)","🏴‍☠️"],["a-na-na(s)","🍍"],["bol","🥣"],["bus","🚌"] ] },
+    { sample: "m[ou]-t[on]", tag: "CP", say: "Les mots avec ou, on, an, in, oi, ch, eau", type: "mot", items: [
+      ["m[ou]-t[on]","🐑"],["l[ou](p)","🐺"],["p[ou]l(e)","🐔"],["hi-b[ou]","🦉"],["b[on]-b[on]","🍬"],["co-[ch][on]","🐷"],["la-p[in]","🐰"],
+      ["[ch]a(t)","🐱"],["[ch]e-val","🐴"],["va[ch](e)","🐮"],["é-t[oi]l(e)","⭐"],["r[oi]","👑"],["ba-t[eau]","⛵"],["gâ-t[eau]","🎂"],
       ["[ch]a-p[eau]","🎩"],["s[ou]-ri(s)","🐭"],["bal-l[on]","🎈"],["ci-tr[on]","🍋"],["ca-mi-[on]","🚚"],["a-vi-[on]","✈️"],["sa-v[on]","🧼"],
       ["dra-g[on]","🐉"],["sa-p[in]","🎄"],["m[ain]","✋"],["p[ain]","🍞"],["p[an]-ta-l[on]","👖"] ] },
   ];
@@ -185,9 +185,19 @@
       const b = el("button", "lec-level");
       b.setAttribute("aria-label", lv.say);
       if (i === nextIdx) b.classList.add("next");
-      b.appendChild(el("span", "lec-level-ico", lv.ico));
+      // Numéro, puis escalier de barres (1 à 5 barres allumées) : la difficulté se voit sans lire
+      b.appendChild(el("span", "lec-level-num", String(i + 1)));
+      const bars = el("span", "lec-level-bars");
+      for (let k = 0; k < 5; k++) {
+        const bar = el("i");
+        if (k <= i) bar.classList.add("on");
+        bars.appendChild(bar);
+      }
+      b.appendChild(bars);
+      b.appendChild(el("span", "lec-level-sample")).appendChild(renderWord(lv.sample));
+      b.appendChild(el("span", "lec-level-tag", lv.tag));
       b.appendChild(el("span", "lec-level-stars", starsText(stars[i] || 0)));
-      b.addEventListener("click", () => { say(lv.say); startGame(i); });
+      b.addEventListener("click", () => { say("Niveau " + (i + 1) + ". " + lv.say); startGame(i); });
       menuEl.appendChild(b);
     });
   }
@@ -282,8 +292,8 @@
       const s = e.target.closest(".lec-syl");
       if (s) say(s.dataset.say);
     });
-    const help = el("button", "lec-help", "🐢");
-    help.setAttribute("aria-label", "Aide : lire lentement");
+    const help = el("button", "lec-help", "🔊");
+    help.setAttribute("aria-label", "Écouter les syllabes");
     help.addEventListener("click", () => say(syllables(q.word).map(sayOf).join(", ")));
     const row = el("div", "row");
     row.append(read, help);
@@ -345,7 +355,7 @@
       b.classList.add("out");
       b.disabled = true;
       if (q.placed < syls.length) say(sayOf(s));
-      else right(b, q, "Bravo ! " + plain(q.word), 2200);
+      else right(b, q, sayOf(s) + ". Bravo ! " + plain(q.word), 3000);
     };
     choices.forEach((s) => {
       const b = el("button", "lec-choice syl");
