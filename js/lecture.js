@@ -30,7 +30,7 @@
   const CASE_LABEL = { script: "abc", caps: "ABC", cursive: "abc" };
   const CASE_SAY = { script: "Minuscules", caps: "Majuscules", cursive: "Écriture attachée" };
   // Lettres ou syllabes que la synthèse lit mal seules
-  const SAY = { e: "eu", che: "cheu" };
+  const SAY = { e: "eu", che: "cheu", teau: "to" };
   const STORE = "mcm.lecture";
   const CASE_KEY = "mcm.lecture.case";
   const MISS_KEY = "mcm.lecture.miss"; // mots ratés, par niveau, pour la révision
