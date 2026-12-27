@@ -1,6 +1,7 @@
 /* Étoiles partagées par tous les jeux. Une bonne réponse = une étoile.
-   Tous les 10 étoiles, un autocollant spécial est débloqué (onglet « Mes trophées » du dessin).
-   Le compteur s'affiche dans l'en-tête de l'accueil ; un appui dit combien on en a. */
+   Tous les 10 étoiles, un autocollant spécial est débloqué (écran « Mes trophées »).
+   Le compteur s'affiche dans l'en-tête de l'accueil ; un appui dit combien on en a et ouvre « Mes trophées »,
+   qui montre les meilleurs résultats de chaque jeu (lecture seule de leur stockage). */
 (function () {
   "use strict";
 
@@ -58,14 +59,98 @@
     return after;
   }
 
-  // Appui sur le badge : la voix dit le compte, et les autocollants si on en a
+  // Appui sur le badge : la voix dit le compte, puis on ouvre « Mes trophées »
   function sayStars() {
     const n = total();
     const words = n === 1 ? "une étoile" : KA.frNumber(n) + " étoiles";
-    let text = "Tu as " + words + " !";
-    if (unlocked().length) text += " Va les voir dans le dessin !";
-    KA.speak(text);
+    KA.speak("Tu as " + words + " !");
+    KA.showPanel("fame");
   }
+
+  // ---------- Mes trophées ----------
+  // Nombre rangé dans le stockage ; absent ou mal formé = 0
+  function readNum(v) {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+
+  function listLen(key) {
+    const list = KA.ls.get(key, []);
+    return Array.isArray(list) ? list.length : 0;
+  }
+
+  // « un fini » ou « six finis » ; one et many sont les mots au singulier et au pluriel
+  function plur(n, one, many) {
+    return n === 1 ? one : KA.frNumber(n) + " " + many;
+  }
+
+  // Une carte par activité : emoji, valeur, et la phrase dite au clic
+  const CARDS = [
+    { ico: "🧩", value: () => listLen("mcm.puzzle.done"), say: (n) => "Puzzle : " + plur(n, "un fini", "finis") },
+    { ico: "🖍️", value: () => listLen("mcm.colo.done"), say: (n) => "Coloriage : " + plur(n, "un fini", "finis") },
+    { ico: "✍️", value: () => listLen("mcm.tracer.done"), say: (n) => "Lettres tracées : " + KA.frNumber(n) },
+    { ico: "🙌", value: () => readNum((KA.ls.get("mcm.defis", {}) || {}).count), say: (n) => "Défis finis : " + KA.frNumber(n) },
+    {
+      ico: "📖",
+      value: () => {
+        const all = KA.ls.get("mcm.lecture", {});
+        return Object.values(all && typeof all === "object" ? all : {}).reduce((sum, s) => sum + readNum(s), 0);
+      },
+      say: (n) => "Lecture : " + plur(n, "une étoile", "étoiles"),
+    },
+    { ico: "🐍", value: () => readNum(KA.settings.get("snakeBest", 0)), say: (n) => "Snake : record " + plur(n, "une pomme", "pommes") },
+    {
+      ico: "🎹",
+      value: () => Math.max(...["simonBest", "simonBest2", "simonBest4"].map((k) => readNum(KA.settings.get(k, 0)))),
+      say: (n) => "Piano Simon : record " + plur(n, "une note", "notes"),
+    },
+  ];
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  }
+
+  // Reconstruit l'écran à chaque ouverture
+  function build() {
+    const main = document.getElementById("fame-main");
+    if (!main) return;
+    main.textContent = "";
+    const n = total();
+    main.appendChild(el("p", "fame-total", "⭐ " + n));
+
+    const stickers = el("div", "fame-stickers");
+    unlocked().forEach((s) => stickers.appendChild(el("span", "fame-sticker", s)));
+    if (unlocked().length < GOLD.length) {
+      stickers.appendChild(el("span", "fame-next", "❔ encore " + (STEP - (n % STEP)) + " ⭐"));
+    }
+    main.appendChild(stickers);
+
+    const cards = CARDS.map((c) => ({ ico: c.ico, n: c.value(), say: c.say })).filter((c) => c.n > 0);
+    if (!cards.length) {
+      main.appendChild(el("p", "fame-empty", "🌱"));
+      KA.speak("Joue pour gagner des trophées !");
+      return;
+    }
+    const grid = el("div", "fame-grid");
+    cards.forEach((c) => {
+      const text = c.say(c.n);
+      const b = el("button", "fame-card");
+      b.setAttribute("aria-label", text);
+      b.appendChild(el("span", "fame-ico", c.ico));
+      b.appendChild(el("span", "fame-num", String(c.n)));
+      b.addEventListener("click", () => KA.speak(text));
+      grid.appendChild(b);
+    });
+    main.appendChild(grid);
+  }
+
+  KA.panels.fame = {
+    init() {},
+    enter: build,
+  };
 
   KA.stars = { add, total, unlocked, GOLD, refresh: refreshBadge };
 

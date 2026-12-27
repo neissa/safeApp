@@ -65,6 +65,21 @@
     KA.ls.set("mcm.tracer", { mode, pos, caps });
   }
 
+  // Glyphes déjà réussis : « A » (capitale), « a » (cursive), « 3 » (chiffre). Le caractère suffit comme clé.
+  const DONE_KEY = "mcm.tracer.done";
+  function isDoneNow() {
+    return KA.ls.get(DONE_KEY, []).includes(current().ch);
+  }
+
+  function markDone() {
+    const list = KA.ls.get(DONE_KEY, []);
+    const ch = current().ch;
+    if (!list.includes(ch)) {
+      list.push(ch);
+      KA.ls.set(DONE_KEY, list);
+    }
+  }
+
   // Ce qu'il faut dessiner : caractère, mot dit à voix haute, couleur du tracé
   function current() {
     if (mode === "digits") {
@@ -218,6 +233,27 @@
     paths.forEach((p) => drawStroke(ctx, p, 1, S * MODEL, "#dcdcdc"));
     strokes.forEach((s) => drawStroke(ctx, s, 1, S * TRACE, cur.color));
     if (!done) drawGuide();
+    if (isDoneNow()) drawCheck();
+  }
+
+  // Coche verte dans le coin : cette lettre a déjà été réussie
+  function drawCheck() {
+    const x = S * 0.86;
+    const y = S * 0.14;
+    const r = S * 0.075;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#43a047";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.5, y);
+    ctx.lineTo(x - r * 0.1, y + r * 0.45);
+    ctx.lineTo(x + r * 0.55, y - r * 0.4);
+    ctx.lineWidth = S * 0.025;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
   }
 
   function playWin() {
@@ -248,6 +284,7 @@
     confetti();
     const cur = current();
     KA.speak("Bravo ! " + cur.praise);
+    markDone();
     if (KA.stars && typeof KA.stars.add === "function") KA.stars.add(1);
     nextBtn.classList.add("tracer-next-ready");
   }

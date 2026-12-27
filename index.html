@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="101f695cb728">
-  <meta name="app-built" content="2026-12-26 22:51">
+  <meta name="app-version" content="77dd980be0fa">
+  <meta name="app-built" content="2026-12-27 04:33">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=636141726a">
+  <link rel="stylesheet" href="css/style.css?v=cdfbdd7b30">
 </head>
 <body>
 <div id="app">
@@ -92,7 +92,40 @@
       <button class="tile t-globe" data-open="globe" data-family="decouvrir" data-say="Le globe terrestre" aria-label="Le globe terrestre"><span class="tile-ico">🌍</span><span class="tile-label">Globe</span></button>
       <button class="tile t-fusees" data-open="fusees" data-family="decouvrir" data-say="Le jardin des fusées" aria-label="Le jardin des fusées"><span class="tile-ico">🚀</span><span class="tile-label">Fusées</span></button>
       <button class="tile t-bestiaire" data-open="bestiaire" data-family="decouvrir" data-say="Le bestiaire" aria-label="Le bestiaire"><span class="tile-ico">🦁</span><span class="tile-label">Bestiaire</span></button>
+      <button class="tile t-defis" data-open="defis" data-family="creer" data-say="Les défis" aria-label="Les défis"><span class="tile-ico">🙌</span><span class="tile-label">Défis</span></button>
     </nav>
+  </section>
+
+  <!-- DÉFIS (hors écran) -->
+  <section id="screen-defis" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🙌 Défis</h2>
+      <span></span>
+    </header>
+    <div class="defis-main">
+      <button class="defis-big" id="defis-ico" aria-label="Redire le défi">🧱</button>
+      <p class="defis-text" id="defis-text"></p>
+    </div>
+    <div class="row">
+      <button class="btn defis-btn" id="defis-next" aria-label="Un autre défi">➡️ Un autre</button>
+      <button class="btn defis-btn" id="defis-done" disabled>⏳</button>
+    </div>
+    <div class="row">
+      <button class="chip" id="defis-photo" aria-label="Prendre une photo" hidden>📷</button>
+      <p class="hint" id="defis-count">✅ 0</p>
+    </div>
+    <input type="file" id="defis-file" accept="image/*" capture="environment" hidden>
+  </section>
+
+  <!-- MES TROPHÉES : pas de tuile, on y entre par le badge ⭐ de l'accueil (js/stars.js) -->
+  <section id="screen-fame" class="screen">
+    <header class="bar">
+      <button class="chip" data-back aria-label="Accueil">🏠</button>
+      <h2>🏆 Mes trophées</h2>
+      <span></span>
+    </header>
+    <div class="fame-main" id="fame-main"></div>
   </section>
 
   <!-- DESSIN -->
@@ -174,6 +207,7 @@
       <div class="colo-actions">
         <button class="chip" id="colo-back-list" aria-label="Mes coloriages">🗂️</button>
         <button class="chip" id="colo-undo" aria-label="Annuler la dernière couleur" disabled>↶</button>
+        <button class="chip" id="colo-done" aria-label="J'ai fini" data-say="J'ai fini">✅</button>
         <button class="chip" id="colo-reset" aria-label="Recommencer">🗑️</button>
       </div>
     </header>
@@ -246,6 +280,11 @@
       <div class="row game-kinds">
         <button class="btn" id="game-count">🔢 Compter</button>
         <button class="btn" id="game-add">➕ Calculer</button>
+      </div>
+      <div id="calc-levels" class="seg game-levels">
+        <button class="seg-btn" data-max="5" aria-label="Jusqu'à cinq" data-say="Jusqu'à cinq">🐣 5</button>
+        <button class="seg-btn" data-max="10" aria-label="Jusqu'à dix" data-say="Jusqu'à dix">🐥 10</button>
+        <button class="seg-btn" data-max="20" aria-label="Jusqu'à vingt" data-say="Jusqu'à vingt">🐔 20</button>
       </div>
       <div id="game-scene" class="game-scene"></div>
       <div id="game-choices" class="game-choices"></div>
@@ -406,6 +445,7 @@
     <div id="memory-levels" class="seg memory-levels"></div>
     <div class="memory-bar">
       <span id="memory-moves" class="memory-moves">Coups : 0</span>
+      <button class="chip" id="memory-players" aria-label="Un joueur" data-say="Un joueur">👤</button>
     </div>
     <div class="fit"><div id="memory-grid" class="memory-board"></div></div>
     <p id="memory-msg" class="hint"></p>
@@ -517,6 +557,7 @@
     <div id="puzzle-levels" class="seg memory-levels"></div>
     <p id="puzzle-msg" class="game-help"></p>
     <div class="fit"><div id="puzzle-board" class="puzzle-board"></div></div>
+    <div id="puzzle-scenes" class="puzzle-scenes"></div>
   </section>
 
   <!-- LABYRINTHE -->
@@ -1093,20 +1134,20 @@
 
 </div>
 
-<script src="js/core.js?v=f73570dae2"></script>
+<script src="js/core.js?v=06f696b7cd"></script>
 <script src="js/ui.js?v=9ff3da77bf"></script>
-<script src="js/stars.js?v=ca00ec9f72"></script>
+<script src="js/stars.js?v=c3a6a8b01f"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
 <script src="js/draw.js?v=0f2fed2cf9"></script>
 <script src="js/coloriage-images.js?v=225d91de1a"></script>
 <script src="js/vendor/photo-to-coloring-page.js?v=61cf667572"></script>
 <script src="js/coloriage-photo.js?v=1dcadc0388"></script>
-<script src="js/coloriage.js?v=dfea14a1d0"></script>
+<script src="js/coloriage.js?v=cc3a8f270c"></script>
 <script src="js/notes.js?v=0b82255267"></script>
-<script src="js/calc.js?v=8a3b90dcaa"></script>
-<script src="js/gallery.js?v=8f13450c24"></script>
+<script src="js/calc.js?v=63f58f6cca"></script>
+<script src="js/gallery.js?v=cc86c7c5a3"></script>
 <script src="js/music.js?v=38de2e3315"></script>
-<script src="js/recorder.js?v=aa34344208"></script>
+<script src="js/recorder.js?v=8c59ad9352"></script>
 <script src="js/clock.js?v=1fa3567f8c"></script>
 <script src="js/spotify.js?v=d6ebba8e7c"></script>
 <script src="js/parent.js?v=982434e383"></script>
@@ -1115,17 +1156,17 @@
 <script src="js/home.js?v=c82193d77b"></script>
 <script src="js/raptor.js?v=1ecf6d4917"></script>
 <script src="js/piano.js?v=d56a98183d"></script>
-<script src="js/memory.js?v=278a2fa017"></script>
+<script src="js/memory.js?v=cec44c2989"></script>
 <script src="js/timer.js?v=bf330b1f6e"></script>
 <script src="js/games.js?v=95d94f300d"></script>
 <script src="js/snake.js?v=1f67ff5035"></script>
 <script src="js/farts.js?v=59cf93fe89"></script>
-<script src="js/megaphone.js?v=6ffe5dd9d8"></script>
+<script src="js/megaphone.js?v=6a8884c20c"></script>
 <script src="js/morpion.js?v=ffc90e25d8"></script>
 <script src="js/puissance4.js?v=454bcb0d40"></script>
 <script src="js/alphabet.js?v=9b4ee775f5"></script>
-<script src="js/puzzle.js?v=cfe28726ca"></script>
-<script src="js/labyrinthe.js?v=199a9173ef"></script>
+<script src="js/puzzle.js?v=215b283601"></script>
+<script src="js/labyrinthe.js?v=a0fdfc8090"></script>
 <script src="js/ombres.js?v=2475d4625f"></script>
 <script src="js/animaux.js?v=1e8dbdb0df"></script>
 <script src="js/pacman.js?v=436a2dc0a4"></script>
@@ -1134,7 +1175,7 @@
 <script src="js/bruits.js?v=e3d9b0863a"></script>
 <script src="js/noel.js?v=79cabbfe47"></script>
 <script src="js/tracer-data.js?v=836e461a83"></script>
-<script src="js/tracer.js?v=d56921eddd"></script>
+<script src="js/tracer.js?v=5ab2358f6a"></script>
 <script src="js/scene.js?v=a1f1802758"></script>
 <script src="js/rythmes.js?v=80657a914e"></script>
 <script src="js/ciel.js?v=866f765e48"></script>
@@ -1142,6 +1183,7 @@
 <script src="js/fusees.js?v=489e05cf58"></script>
 <script src="js/bestiaire.js?v=b265df89f1"></script>
 <script src="js/lecture.js?v=21b81c5554"></script>
+<script src="js/defis.js?v=964f2db114"></script>
 <script src="js/main.js?v=ab73198ef9"></script>
 <script>
   // Hors ligne : le service worker garde l'appli en cache (ignoré si le navigateur ne le gère pas)

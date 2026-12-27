@@ -453,6 +453,28 @@
     return dirty ? saveNow() : Promise.resolve();
   }
 
+  // ---------- Coloriage fini (bouton ✅) ----------
+  function isFinished(id) {
+    return KA.ls.get("mcm.colo.done", []).includes(id);
+  }
+
+  // Le bouton ✅ reste allumé quand le coloriage ouvert est déjà fini
+  function syncFinished() {
+    els.done.classList.toggle("active", !!cur && isFinished(cur.id));
+  }
+
+  function markFinished() {
+    if (!cur) return;
+    const list = KA.ls.get("mcm.colo.done", []);
+    if (!list.includes(cur.id)) {
+      list.push(cur.id);
+      KA.ls.set("mcm.colo.done", list);
+      KA.stars.add(1); // une étoile seulement la première fois
+    }
+    KA.speak("Bravo, tu as fini ton coloriage !");
+    syncFinished();
+  }
+
   // ---------- Ouvrir un dessin ----------
   // art : { id, ico, name, src (URL ou blob), photo (vrai pour une photo transformée) }
   async function openArt(art) {
@@ -497,6 +519,7 @@
       createdAt: saved && saved.createdAt ? saved.createdAt : Date.now(),
     };
     render();
+    syncFinished();
     showView("work");
   }
 
@@ -629,19 +652,22 @@
 
   // Grille de choix : boutons photo, puis coloriages faits avec une photo, puis dessins de la liste
   async function renderChoose() {
+    const withCamera = await KA.hasCamera(); // sans caméra, pas de carte « photo »
     revokeUrls();
     const grid = els.grid;
     grid.innerHTML = "";
     if (hasLineArt()) {
-      grid.appendChild(
-        makeCard({
-          big: true,
-          ico: "📷",
-          label: "Faire un coloriage avec une photo",
-          say: "Photo",
-          onOpen: () => (canLive() ? openCamera() : els.file.click()),
-        })
-      );
+      if (withCamera) {
+        grid.appendChild(
+          makeCard({
+            big: true,
+            ico: "📷",
+            label: "Faire un coloriage avec une photo",
+            say: "Photo",
+            onOpen: () => (canLive() ? openCamera() : els.file.click()),
+          })
+        );
+      }
       grid.appendChild(
         makeCard({
           big: true,
@@ -681,16 +707,21 @@
       // Image PNG (c.src) ou, à défaut, dessin SVG intégré (c.svg)
       const artUrl = c.src || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(c.svg);
       const src = work && work.thumb ? objectUrl(work.thumb) : artUrl;
-      grid.appendChild(
-        makeCard({
-          src,
-          ico: c.ico,
-          name: c.name,
-          label: c.name,
-          say: c.name,
-          onOpen: () => openArt({ id: c.id, ico: c.ico, name: c.name, src: artUrl, photo: false }),
-        })
-      );
+      const card = makeCard({
+        src,
+        ico: c.ico,
+        name: c.name,
+        label: c.name,
+        say: c.name,
+        onOpen: () => openArt({ id: c.id, ico: c.ico, name: c.name, src: artUrl, photo: false }),
+      });
+      if (isFinished(c.id)) {
+        const ok = document.createElement("span");
+        ok.className = "colo-ok";
+        ok.textContent = "✅";
+        card.appendChild(ok);
+      }
+      grid.appendChild(card);
     }
   }
 
@@ -828,6 +859,7 @@
         tools: root.querySelector("#colo-tools"),
         undo: root.querySelector("#colo-undo"),
         reset: root.querySelector("#colo-reset"),
+        done: root.querySelector("#colo-done"),
         list: root.querySelector("#colo-back-list"),
         cam: root.querySelector("#colo-cam"),
         video: root.querySelector("#colo-video"),
@@ -854,6 +886,7 @@
       });
       els.undo.addEventListener("click", undo);
       els.reset.addEventListener("click", () => KA.armed(els.reset, resetColors));
+      els.done.addEventListener("click", markFinished);
       els.shot.addEventListener("click", shoot);
       els.camClose.addEventListener("click", () => {
         stopCamera();

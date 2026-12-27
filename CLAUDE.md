@@ -8,6 +8,28 @@ Appli web statique en français pour enfants (PWA + APK TWA via PWABuilder). Pas
 - Boutons gros et très visuels : l'icône (emoji, image) porte le sens, le texte n'est qu'un complément.
 - Éviter toute action qui demande de lire pour être comprise ; préférer les images, les couleurs et la voix (`data-say`).
 
+## Appareils visés (prérequis)
+
+L'appli doit marcher sur ces deux appareils :
+
+- un baladeur MP3 Android : écran de 4 pouces, micro et haut-parleur, **pas de caméra** ;
+- une tablette Android avec caméra.
+
+Donc :
+
+- Aucune fonction ne doit dépendre de la caméra. Un bouton photo n'est affiché que si `await KA.hasCamera()` est vrai (voir `js/core.js`) ; la photo reste un bonus.
+- Chaque écran doit tenir sur 4 pouces (environ 320 × 530 px CSS en vertical) sans que les boutons utiles sortent de l'écran.
+- Un message d'erreur est toujours dit à voix haute (`KA.speak`), jamais seulement écrit.
+
+## Objectifs éducatifs
+
+Chaque ajout doit servir au moins un de ces objectifs :
+
+- lire, compter, rester curieuse ;
+- finir ce qu'elle commence (récompenser la fin d'une activité plutôt que chaque clic) ;
+- bien vivre avec les autres (jeux à deux, chacun son tour) ;
+- fabriquer des choses de ses mains (défis hors écran).
+
 ## Travail avec des agents
 
 - Pour chaque tâche demandée par l'utilisateur, déléguer le travail à des sous-agents (outil Agent) avec `model: "haiku"` et `effort: "medium"`.

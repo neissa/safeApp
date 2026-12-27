@@ -210,6 +210,8 @@
       message = "🚫 Le micro est bloqué dans cette fenêtre : ouvre la page dans un vrai navigateur";
     } else if (err && err.name === "NotFoundError") {
       message = "🚫 Aucun micro trouvé";
+    } else if (!err) {
+      message = "🚫 Le micro n'est pas disponible ici";
     } else {
       message = "🚫 Le micro est refusé : autorise-le dans les réglages";
     }

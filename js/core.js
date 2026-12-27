@@ -290,6 +290,17 @@
     return arr;
   };
 
+  // Vrai s'il y a une caméra. Si on ne peut pas le savoir, on répond vrai (comportement d'avant). Un seul appel.
+  let cameraCheck = null;
+  KA.hasCamera = function () {
+    if (!cameraCheck) {
+      cameraCheck = Promise.resolve()
+        .then(() => navigator.mediaDevices.enumerateDevices())
+        .then((devices) => devices.some((d) => d.kind === "videoinput"), () => true);
+    }
+    return cameraCheck;
+  };
+
   // Nombre sur deux chiffres (7 devient "07"), pour les heures, minutes et dates
   KA.pad2 = function (n) {
     return String(n).padStart(2, "0");

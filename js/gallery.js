@@ -183,7 +183,9 @@
       viewerDel = root.querySelector("#viewer-del");
       slideBtn = root.querySelector("#gallery-slideshow");
 
-      root.querySelector("#cam-open").addEventListener("click", openCamera);
+      const camOpen = root.querySelector("#cam-open");
+      camOpen.addEventListener("click", openCamera);
+      KA.hasCamera().then((ok) => (camOpen.hidden = !ok)); // pas de caméra : on cache le bouton
       root.querySelector("#photo-pick").addEventListener("click", () => fileInput.click());
       fileInput.addEventListener("change", () => importFiles(fileInput.files));
       cameraInput.addEventListener("change", () => importFiles(cameraInput.files));

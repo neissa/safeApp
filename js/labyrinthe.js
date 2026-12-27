@@ -86,6 +86,7 @@
     if (pos.x === n - 1 && pos.y === n - 1) {
       msgEl.textContent = "🎉 Bravo, tu as trouvé la sortie !";
       KA.speak("Bravo, tu as trouvé la sortie !");
+      KA.stars && KA.stars.add(1);
       winTimer = setTimeout(() => {
         winTimer = null;
         if (active) newGame();

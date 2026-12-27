@@ -10,11 +10,14 @@
   const MAX_DIGITS = 12;
   const OBJECTS = ["🍎", "⭐", "🐟", "🎈", "🚗", "🌸"];
   const st = { current: "0", prev: null, op: null, fresh: true };
-  const game = { kind: "count", stars: 0, answer: 0, busy: false, locked: false, playing: false };
+  // Niveaux du jeu : les nombres vont de 1 jusqu'à max
+  const LEVELS = [5, 10, 20];
+  const game = { kind: "count", max: 10, stars: 0, answer: 0, busy: false, locked: false, playing: false };
   let displayEl = null;
   let keysEl = null;
   let modeBtn = null;
   let gameBox = null;
+  let levelBox = null;
   let lockEl = null;
   let lockTimer = null;
   // Après une mauvaise réponse, on ne peut plus appuyer pendant un court moment
@@ -172,12 +175,12 @@
     return s;
   }
 
-  // Trois réponses proposées, dont la bonne, sans doublon
-  function showChoices(min, max) {
+  // Trois réponses proposées, dont la bonne, sans doublon (toujours entre 1 et max)
+  function showChoices() {
     const choices = new Set([game.answer]);
     while (choices.size < 3) {
       const wrong = game.answer + rnd(-3, 3);
-      if (wrong >= min && wrong <= max && wrong !== game.answer) choices.add(wrong);
+      if (wrong >= 1 && wrong <= game.max && wrong !== game.answer) choices.add(wrong);
     }
     const box = document.getElementById("game-choices");
     box.innerHTML = "";
@@ -193,13 +196,14 @@
 
   // Compter : on voit des objets, on dit combien il y en a
   function countQuestion() {
-    const n = rnd(1, 10);
+    const n = rnd(1, game.max);
     game.answer = n;
     const icon = OBJECTS[rnd(0, OBJECTS.length - 1)];
     const scene = document.getElementById("game-scene");
     scene.innerHTML = "";
+    scene.className = "game-scene" + (n > 10 ? " many" : ""); // beaucoup d'objets : plus petits
     scene.appendChild(group(n, icon));
-    showChoices(1, 10);
+    showChoices();
     KA.speak("Combien y a-t-il d'objets ?");
   }
 
@@ -208,12 +212,12 @@
     const plus = Math.random() < 0.5;
     let a;
     let b;
-    // Pas de calcul avec 0 : chaque groupe a au moins un objet, et le résultat est toujours d'au moins 1
+    // Pas de calcul avec 0 : chaque groupe a au moins un objet, et le résultat est toujours entre 1 et max
     if (plus) {
-      a = rnd(1, 9);
-      b = rnd(1, 10 - a);
+      a = rnd(1, game.max - 1);
+      b = rnd(1, game.max - a);
     } else {
-      a = rnd(2, 10);
+      a = rnd(2, game.max);
       b = rnd(1, a - 1);
     }
     game.answer = plus ? a + b : a - b;
@@ -221,8 +225,9 @@
 
     const scene = document.getElementById("game-scene");
     scene.innerHTML = "";
+    scene.className = "game-scene" + (a + b > 10 ? " many" : "") + (a + b > 20 ? " lots" : "");
     scene.append(group(a, icon), sign(plus ? "+" : "−"), group(b, icon));
-    showChoices(1, 10);
+    showChoices();
 
     KA.speak("Combien font " + KA.frNumber(a) + (plus ? " plus " : " moins ") + KA.frNumber(b) + " ?");
   }
@@ -272,6 +277,15 @@
       shown ? "⭐".repeat(shown) + (game.stars > 20 ? " +" + (game.stars - 20) : "") : "Trouve la réponse pour gagner une étoile";
   }
 
+  // Choisit jusqu'à quel nombre on joue (5, 10 ou 20), gardé sur l'appareil
+  function setLevel(max) {
+    if (!LEVELS.includes(max)) max = 10;
+    game.max = max;
+    KA.ls.set("mcm.calc.level", max);
+    levelBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.max) === max));
+    if (game.playing) newQuestion();
+  }
+
   function setKind(kind) {
     game.kind = kind;
     document.getElementById("game-count").classList.toggle("on", kind === "count");
@@ -302,11 +316,14 @@
       modeBtn = root.querySelector("#calc-mode");
       gameBox = root.querySelector("#calc-game");
       lockEl = root.querySelector("#game-lock");
+      levelBox = root.querySelector("#calc-levels");
       buildKeys();
       root.querySelector("#calc-read").addEventListener("click", () => KA.speak(valueWords(st.current)));
       modeBtn.addEventListener("click", () => setGame(!game.playing));
       root.querySelector("#game-count").addEventListener("click", () => setKind("count"));
       root.querySelector("#game-add").addEventListener("click", () => setKind("add"));
+      levelBox.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => setLevel(Number(b.dataset.max))));
+      setLevel(KA.ls.get("mcm.calc.level", 10));
       setKind(game.kind);
       show();
     },

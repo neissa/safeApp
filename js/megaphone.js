@@ -129,6 +129,7 @@
     } else {
       setState("🚫 Le micro est refusé : autorise-le dans les réglages");
     }
+    KA.speak("Le micro ne marche pas");
   }
 
   function showVoice(i) {

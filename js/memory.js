@@ -26,10 +26,17 @@
   let lock = false; // vrai pendant la vérification d'une paire
   let moves = 0;
   let matched = 0;
+  let gen = 0; // numéro de partie : un retournement en attente d'une ancienne partie est ignoré
+  let twoPlayers = false;
+  let playersBtn = null;
+  let turn = 0; // deux joueurs : 0 = rouge, 1 = bleu
+  let scores = [0, 0];
 
   const shuffle = KA.shuffle;
 
   function render() {
+    board.classList.toggle("turn-red", twoPlayers && turn === 0);
+    board.classList.toggle("turn-blue", twoPlayers && turn === 1);
     board.innerHTML = "";
     cards.forEach((c, i) => {
       const b = document.createElement("button");
@@ -41,18 +48,33 @@
       b.addEventListener("click", () => flip(i));
       board.appendChild(b);
     });
-    movesEl.textContent = "Coups : " + moves;
+    if (twoPlayers) {
+      movesEl.innerHTML = ["🔴", "🔵"]
+        .map((c, p) => '<span class="memory-score' + (p === turn ? " on" : "") + '">' + c + " " + scores[p] + "</span>")
+        .join("");
+    } else {
+      movesEl.textContent = "Coups : " + moves;
+    }
   }
 
   function checkWin() {
     if (matched === cards.length) {
-      msgEl.textContent = "🎉 Bravo, tu as tout trouvé en " + moves + " coups !";
-      KA.speak("Bravo, tu as gagné !");
+      if (twoPlayers) {
+        const win = scores[0] === scores[1] ? "Égalité, bravo à tous les deux !" : scores[0] > scores[1] ? "Le rouge a gagné !" : "Le bleu a gagné !";
+        msgEl.textContent = "🎉 " + win;
+        KA.speak(win);
+      } else {
+        msgEl.textContent = "🎉 Bravo, tu as tout trouvé en " + moves + " coups !";
+        KA.speak("Bravo, tu as gagné !");
+      }
       KA.stars && KA.stars.add(1);
     }
   }
 
   function newGame() {
+    gen += 1;
+    turn = 0;
+    scores = [0, 0];
     const level = LEVELS[levelIndex];
     const pairs = (level.cols * level.rows) / 2;
     const deck = [];
@@ -98,20 +120,34 @@
       matched += 2;
       first = null;
       lock = false;
+      if (twoPlayers) scores[turn] += 1; // une paire : le joueur rejoue
       KA.tone(880, 0.25, "triangle", 0.3);
       KA.speak("Bravo !");
       render();
       checkWin();
     } else {
       KA.tone(220, 0.15, "triangle", 0.2);
+      const g = gen;
       setTimeout(() => {
+        if (g !== gen) return; // partie changée entre-temps
         a.flipped = false;
         cards[second].flipped = false;
         first = null;
         lock = false;
+        if (twoPlayers) {
+          turn = 1 - turn;
+          KA.speak(turn === 0 ? "Au rouge !" : "Au bleu !");
+        }
         render();
       }, 900);
     }
+  }
+
+  function showPlayers() {
+    const label = twoPlayers ? "Deux joueurs" : "Un joueur";
+    playersBtn.textContent = twoPlayers ? "👥" : "👤";
+    playersBtn.setAttribute("aria-label", label);
+    playersBtn.dataset.say = label;
   }
 
   function setLevel(index) {
@@ -137,6 +173,17 @@
         levelBox.appendChild(b);
       });
       root.querySelector("#memory-new").addEventListener("click", newGame);
+
+      playersBtn = root.querySelector("#memory-players");
+      twoPlayers = KA.ls.get("mcm.memory.players", 1) === 2;
+      showPlayers();
+      playersBtn.addEventListener("click", () => {
+        twoPlayers = !twoPlayers;
+        KA.ls.set("mcm.memory.players", twoPlayers ? 2 : 1);
+        showPlayers();
+        KA.speak(playersBtn.dataset.say);
+        newGame();
+      });
       setLevel(levelIndex);
     },
   };

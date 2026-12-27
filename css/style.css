@@ -843,6 +843,40 @@ button:active {
   pointer-events: none;
 }
 
+/* Puzzle : rangée des images sous le plateau (une ou deux lignes sur 320 px) */
+.puzzle-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pz-pick {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
+.pz-pick.cur {
+  outline: 3px solid #ff7043;
+  outline-offset: 2px;
+}
+
+.pz-ok {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 14px;
+  line-height: 1;
+}
+
 /* Labyrinthe : terrain et croix prennent la place sous la barre ; en paysage, la croix passe à côté */
 .lab-play {
   flex: 1 1 0;
@@ -2217,6 +2251,28 @@ audio {
   opacity: 0.85;
 }
 
+/* Memory à deux joueurs : scores dans la barre, le joueur dont c'est le tour est entouré,
+   et le plateau prend sa couleur (rouge ou bleu) */
+.memory-score {
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-right: 6px;
+}
+
+.memory-score.on {
+  background: #fff;
+  box-shadow: 0 0 0 3px #ffca28;
+  font-size: 18px;
+}
+
+.memory-board.turn-red {
+  box-shadow: 0 0 0 5px #e53935;
+}
+
+.memory-board.turn-blue {
+  box-shadow: 0 0 0 5px #1e88e5;
+}
+
 /* Dinosaure de l'effet « Raptorize » (voir js/raptor.js) : il traverse l'écran */
 .raptor {
   position: absolute;
@@ -2867,10 +2923,33 @@ html[data-voice="off"] .speak-btn {
   outline-offset: 2px;
 }
 
+/* Niveaux du jeu : 5, 10 ou 20 */
+.game-levels .seg-btn {
+  min-height: 48px;
+  font-family: var(--font-digits);
+  font-size: 20px;
+}
+
 /* Taille des objets : s'adapte à la largeur et à la hauteur de l'écran (32 px au maximum) */
 .game-obj {
   font-size: clamp(18px, min(7vw, 5.5vh), 32px);
   line-height: 1;
+}
+
+/* Plus de 10 objets : plus petits pour tenir dans la scène */
+.game-scene.many .game-obj {
+  font-size: clamp(14px, min(5vw, 4vh), 22px);
+}
+
+/* Addition et soustraction : deux groupes de jusqu'à 20 objets dans la même scène */
+.game-scene.many .game-group {
+  max-width: 48%;
+  gap: 2px;
+}
+
+/* Plus de 20 objets au total : encore plus petits */
+.game-scene.lots .game-obj {
+  font-size: clamp(12px, min(4vw, 3vh), 18px);
 }
 
 .game-sign {
@@ -3202,6 +3281,22 @@ html[data-voice="off"] .speak-btn {
 
 #screen-coloriage.colo-working .colo-actions {
   display: flex;
+}
+
+/* ✅ « J'ai fini » : allumé quand le coloriage ouvert est fini */
+#colo-done.active {
+  background: #c8e6c9;
+  box-shadow: 0 0 0 3px #43a047;
+}
+
+/* Coche d'un coloriage fini, dans le coin de sa vignette */
+.colo-ok {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 26px;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* Choix : grosses vignettes carrées, au moins 2 colonnes (comme les tuiles d'accueil) */
@@ -3601,6 +3696,86 @@ html[data-voice="off"] .speak-btn {
 .home-stars:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* Écran « Mes trophées » (js/stars.js) : total, autocollants, cartes des meilleurs résultats */
+.fame-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fame-total {
+  margin: 0;
+  font-size: 56px;
+  font-weight: bold;
+  line-height: 1;
+  color: #3b2a1a;
+}
+
+.fame-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fame-sticker {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.fame-next {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e0e0e0;
+  color: #757575;
+  font-size: 20px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.fame-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.fame-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border: none;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+
+.fame-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+.fame-ico {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.fame-num {
+  font-size: 40px;
+  font-weight: bold;
+  line-height: 1;
+  color: #3b2a1a;
+}
+
+.fame-empty {
+  margin: 20px 0;
+  font-size: 120px;
+  line-height: 1;
 }
 
 /* ---------- Prénom et avatar de l'enfant (accueil et menu parent) ---------- */
@@ -4471,6 +4646,13 @@ html[data-voice="off"] .speak-btn {
 }
 
 .t-bestiaire { background: #26a69a; }
+
+/* Défis : gros emoji à toucher, texte court, puis ➡️ et ✅ */
+.t-defis { background: #ffa726; }
+.defis-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.defis-big { border: none; background: none; padding: 0; line-height: 1; font-size: min(34vw, 26vh); }
+.defis-text { margin: 0; text-align: center; font-size: 20px; font-weight: 700; }
+.defis-btn { flex: 1 1 0; min-height: 64px; font-size: 22px; }
 /* Bestiaire : onglets, grille de photos, fiche plein écran */
 #screen-bestiaire .best-top {
   display: flex;
