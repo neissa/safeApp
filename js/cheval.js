@@ -9,8 +9,16 @@
   "use strict";
 
   const KA = window.KA;
-  // Niveaux : jumps = nombre d'obstacles avant la ligne d'arrivée, speed = vitesse fixe
-  const LEVELS = [{ jumps: 5, speed: 5 }, { jumps: 8, speed: 5.5 }, { jumps: 10, speed: 6 }, { jumps: 12, speed: 6.5 }, { jumps: 15, speed: 7 }, { jumps: 20, speed: 7.5 }];
+  // Niveaux : jumps = nombre d'obstacles avant la ligne d'arrivée, speed = vitesse fixe,
+  // gap = distance minimale entre deux apparitions (px du dessin, 800 de large) : grande au début, pour les petits
+  const LEVELS = [
+    { jumps: 5, speed: 5, gap: 560 },
+    { jumps: 8, speed: 5.5, gap: 500 },
+    { jumps: 10, speed: 6, gap: 440 },
+    { jumps: 12, speed: 6.5, gap: 380 },
+    { jumps: 15, speed: 7, gap: 320 },
+    { jumps: 20, speed: 7.5, gap: 280 },
+  ];
   const WORDS = ["un", "deux", "trois", "quatre", "cinq", "six"];
   const INF = "inf"; // sélection du mode infini
   const STORE = "mcm.cheval";
@@ -251,7 +259,8 @@
       } else {
         spawn();
       }
-      spawnIn = 280 + Math.random() * 220;
+      // Espacement : celui du niveau en cours, ou 280 en mode infini
+      spawnIn = (isLevel() ? LEVELS[sel].gap : 280) + Math.random() * 220;
     }
 
     obstacles.forEach((o) => (o.x -= speed));
@@ -791,16 +800,41 @@
     ctx.restore();
   }
 
+  // ---------- Saut en trois temps ----------
+  // t = -1 au début de la montée, 0 au sommet, +1 à la fin de la descente (d'après la vitesse verticale)
+  // Valeurs à t = -1 / 0 / +1 ; entre deux, interpolation linéaire (pas de saut brusque)
+  const AIR_ROT = [-0.28, 0, 0.22]; // corps : cabré à la montée, à plat au sommet, basculé vers l'avant à la descente
+  // encolure : haute à la montée, très basse et allongée au sommet (la tête ne sort pas du cadre quand on garde le doigt), redressée à la descente
+  const AIR_NECK = [-0.1, 0.8, 0.5];
+  // Décalage hanche -> sabot : antérieurs repliés puis tendus vers le sol ; postérieurs tendus puis repliés sous le corps
+  const AIR_FRONT = { dx: [10, 14, 36], dy: [24, 34, 56] };
+  const AIR_HIND = { dx: [-40, 4, 8], dy: [44, 26, 30] };
+  // Écart entre le côté proche et le côté éloigné d'une même paire, pour voir quatre pattes
+  const AIR_SIDE = { lf: 4, lh: 4, rf: -4, rh: -4 };
+  const LAND_FRAMES = 8; // amorti à la réception, en images
+  const LAND_DIP = 4; // le corps s'abaisse de ce nombre de pixels à la réception
+  let landT = 0; // images restantes de l'amorti
+  let wasAir = false; // le cheval était en l'air à l'image précédente
+
+  function threeStep(v, t) {
+    return t < 0 ? v[1] + (v[0] - v[1]) * -t : v[1] + (v[2] - v[1]) * t;
+  }
+
   // Cheval complet. (ox, oy) = point entre les sabots, au niveau du sol
   function drawHorse(ox, oy) {
     const onGround = oy >= GROUND;
     const running = onGround && state === "play";
+    // Passage en l'air -> au sol : amorti de la réception
+    if (onGround && wasAir) landT = LAND_FRAMES;
+    wasAir = !onGround;
+    const t = Math.max(-1, Math.min(1, horse.vy / 13));
+    const dip = onGround && landT > 0 ? LAND_DIP * Math.sin((Math.PI / 2) * (landT / LAND_FRAMES)) : 0;
     const p = (((runPhase / (Math.PI * 2)) % 1) + 1) % 1; // position dans la foulée, de 0 à 1
     // Le corps monte pendant la suspension (vers p = 0,92) et bascule : avant relevé quand les postérieurs poussent
-    const bob = running ? -3 * Math.cos(Math.PI * 2 * (p - 0.92)) - 0.5 : 0;
-    const rot = running ? -0.05 * Math.sin(Math.PI * 2 * p) : onGround ? 0 : -0.06;
+    const bob = (running ? -3 * Math.cos(Math.PI * 2 * (p - 0.92)) - 0.5 : 0) + dip;
+    const rot = running ? -0.05 * Math.sin(Math.PI * 2 * p) : onGround ? 0 : threeStep(AIR_ROT, t);
     // Encolure tendue vers l'avant au galop (elle descend un peu quand les antérieurs se posent)
-    neckTilt = running ? 0.34 + 0.07 * Math.sin(Math.PI * 2 * (p - 0.3)) : onGround ? 0 : 0.2;
+    neckTilt = running ? 0.34 + 0.07 * Math.sin(Math.PI * 2 * (p - 0.3)) : onGround ? 0 : threeStep(AIR_NECK, t);
     const flow = flowAmount();
     const cr = Math.cos(rot);
     const sr = Math.sin(rot);
@@ -822,12 +856,11 @@
       } else if (onGround) {
         tx = hx + (leg.front ? 2 : 4); // debout : sabots sous les hanches, jarret un peu plié
         ty = 0;
-      } else if (leg.front) {
-        tx = hx + 18; // en l'air : antérieurs repliés vers l'avant
-        ty = hy + 32;
       } else {
-        tx = hx - 30; // postérieurs tendus vers l'arrière
-        ty = hy + 42;
+        // En l'air : la pose suit t (voir AIR_FRONT / AIR_HIND)
+        const air = leg.front ? AIR_FRONT : AIR_HIND;
+        tx = hx + threeStep(air.dx, t) + AIR_SIDE[key];
+        ty = hy + threeStep(air.dy, t);
       }
       return { leg, hx, hy, tx, ty };
     };
@@ -856,6 +889,7 @@
     // Membres du côté proche : devant le corps
     leg("lh", BODY, false);
     leg("lf", BODY, true);
+    if (onGround && landT > 0) landT -= 1;
     ctx.restore();
   }
 

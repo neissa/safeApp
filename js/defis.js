@@ -7,6 +7,7 @@
   const KEY = "mcm.defis"; // { count: nombre de défis finis, done: index déjà faits }
   const WAIT_MS = 30000; // temps avant que ✅ apparaisse (réduit par le test)
   const NEXT_MS = 2000; // pause après un ✅, puis nouveau défi
+  const PHOTO_MS = 3000; // pause après une photo, le temps de la voir
 
   const DEFIS = [
     { ico: "🧱", say: "Construis une tour plus haute que ta main." },
@@ -39,6 +40,10 @@
   let index = -1; // défi affiché
   let waitTimer = null;
   let nextTimer = null;
+  let camera = false; // lu une fois à l'entrée : vrai = la photo valide le défi
+  let ready = false; // sans caméra : ✅ J'ai fini est affiché
+  let active = false; // écran ouvert
+  let photoUrl = null; // URL de la photo affichée, à révoquer
 
   function load() {
     const s = KA.ls.get(KEY, {});
@@ -61,33 +66,49 @@
     els.count.textContent = "✅ " + load().count;
   }
 
-  // ✅ caché (sablier non cliquable) pendant l'attente
-  function setReady(ready) {
-    els.done.disabled = !ready;
-    els.done.textContent = ready ? "✅ J'ai fini" : "⏳";
+  // Affiche le gros emoji du défi, ou les nœuds donnés (photo, ⭐) à sa place
+  function showIco(...nodes) {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = null;
+    els.ico.replaceChildren(...(nodes.length ? nodes : [DEFIS[index].ico]));
   }
 
-  // Dit le défi (une seule phrase, pour que la voix ne soit pas coupée) et lance l'attente
+  // Le bouton vert : 📷 (avec caméra), ⏳ pendant l'attente, ✅ quand c'est fini, ou désactivé après un défi
+  function setButton(state) {
+    ready = state === "ready";
+    els.done.disabled = state === "off";
+    els.done.classList.toggle("defis-ready", state === "photo" || ready);
+    els.done.textContent = { photo: "📷 Photo", wait: "⏳", ready: "✅ J'ai fini", off: "✅" }[state];
+    els.bar.hidden = state !== "wait";
+  }
+
+  // Dit le défi (une seule phrase, pour que la voix ne soit pas coupée)
   function speakChallenge() {
-    KA.speak(DEFIS[index].say + " Pose l'appareil et vas-y !");
+    KA.speak(DEFIS[index].say + (camera ? " Quand tu as fini, prends une photo !" : " Quand tu as fini, touche le bouton vert !"));
   }
 
   function newChallenge() {
     clearTimeout(nextTimer);
     clearTimeout(waitTimer);
     index = pick();
-    els.ico.textContent = DEFIS[index].ico;
+    showIco();
     els.text.textContent = DEFIS[index].say;
-    setReady(false);
     speakChallenge();
+    if (camera) {
+      setButton("photo");
+      return;
+    }
+    setButton("wait");
+    els.fill.style.setProperty("--wait", api.WAIT_MS + "ms");
     waitTimer = setTimeout(() => {
       waitTimer = null;
-      setReady(true);
+      setButton("ready");
+      KA.tone(880, 0.3, "sine", 0.3);
     }, api.WAIT_MS);
   }
 
-  function finish() {
-    if (els.done.disabled) return;
+  // Compte le défi fini, puis le suivant après une pause ; ms = durée de la pause
+  function finish(ms) {
     const s = load();
     if (s.done.indexOf(index) < 0) s.done.push(index);
     s.count += 1;
@@ -95,23 +116,33 @@
     showCount();
     KA.stars.add(1);
     KA.speak("Bravo, tu as fini !");
-    setReady(false);
+    setButton("off");
     clearTimeout(nextTimer);
-    nextTimer = setTimeout(newChallenge, NEXT_MS);
+    nextTimer = setTimeout(newChallenge, ms);
   }
 
   // Photo (tablette seulement) : rangée dans la Galerie, comme dans js/gallery.js
-  async function savePhoto(f) {
+  async function photoDone(f) {
     await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: f.name, blob: f });
-    KA.speak("Photo gardée !");
+    if (!active) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.className = "defis-photo";
+    img.src = url;
+    const star = document.createElement("span");
+    star.className = "defis-star";
+    star.textContent = "⭐";
+    showIco(img, star); // révoque l'ancienne URL : la nouvelle est gardée après
+    photoUrl = url;
+    finish(PHOTO_MS);
   }
 
-  async function showPhotoButton() {
-    try {
-      els.photo.hidden = !(KA.hasCamera ? await KA.hasCamera() : false);
-    } catch (e) {
-      els.photo.hidden = true;
-    }
+  function onDone() {
+    if (camera) els.file.click();
+    else if (ready) {
+      showIco("⭐");
+      finish(NEXT_MS);
+    } else KA.speak("Fais d'abord le défi !");
   }
 
   const api = (KA.panels.defis = {
@@ -122,28 +153,35 @@
       els.next = root.querySelector("#defis-next");
       els.done = root.querySelector("#defis-done");
       els.count = root.querySelector("#defis-count");
-      els.photo = root.querySelector("#defis-photo");
+      els.bar = root.querySelector("#defis-bar");
+      els.fill = root.querySelector("#defis-fill");
       els.file = root.querySelector("#defis-file");
       els.ico.addEventListener("click", speakChallenge);
       els.next.addEventListener("click", newChallenge);
-      els.done.addEventListener("click", finish);
-      els.photo.addEventListener("click", () => els.file.click());
+      els.done.addEventListener("click", onDone);
       els.file.addEventListener("change", () => {
         const f = els.file.files && els.file.files[0];
         els.file.value = "";
-        if (f) savePhoto(f);
+        if (f) photoDone(f);
       });
     },
-    enter() {
+    async enter() {
+      active = true;
       showCount();
-      showPhotoButton();
-      newChallenge();
+      try {
+        camera = await KA.hasCamera();
+      } catch (e) {
+        camera = false;
+      }
+      if (active) newChallenge();
     },
     leave() {
+      active = false;
       clearTimeout(waitTimer);
       clearTimeout(nextTimer);
       waitTimer = null;
       nextTimer = null;
+      showIco();
     },
   });
 })();

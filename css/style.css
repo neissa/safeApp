@@ -917,7 +917,7 @@ button:active {
   align-items: center;
   justify-content: center;
   line-height: 1;
-  font-size: calc(100cqw / var(--n) * 0.7);
+  font-size: calc(100cqw / var(--n) * 0.85); /* emoji plus gros ; à 11 × 11 le poussin reste lisible */
   border-style: solid;
   border-color: #5d4037;
   border-width: 0;
@@ -1114,12 +1114,12 @@ button:active {
 }
 
 /* Cheval, Snake et Pac-Man : les 6 à 7 boutons de niveau tiennent sur une ligne à 320 px */
-.cheval-levels, .snake-levels, .pm-levels {
+.cheval-levels, .snake-levels, .pm-levels, .lab-levels {
   gap: 3px;
   padding: 4px;
 }
 
-.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn {
+.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn {
   min-height: 36px;
   padding: 0 2px;
   font-family: var(--font-digits);
@@ -1127,7 +1127,7 @@ button:active {
   white-space: nowrap;
 }
 
-.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled {
+.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled {
   opacity: 0.4;
 }
 
@@ -4668,9 +4668,18 @@ html[data-voice="off"] .speak-btn {
 /* Défis : gros emoji à toucher, texte court, puis ➡️ et ✅ */
 .t-defis { background: #ffa726; }
 .defis-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.defis-big { border: none; background: none; padding: 0; line-height: 1; font-size: min(34vw, 26vh); }
+.defis-big { position: relative; border: none; background: none; padding: 0; line-height: 1; font-size: min(34vw, 26vh); }
 .defis-text { margin: 0; text-align: center; font-size: 20px; font-weight: 700; }
-.defis-btn { flex: 1 1 0; min-height: 64px; font-size: 22px; }
+.defis-btn { flex: 1 1 0; min-width: 0; min-height: 64px; padding: 0 8px; font-size: 18px; white-space: nowrap; }
+#defis-done { background: #43a047; }
+.defis-ready { animation: defis-pulse 0.9s ease-in-out infinite; }
+@keyframes defis-pulse { 50% { transform: scale(1.08); } }
+.defis-bar { width: 80%; height: 14px; margin: 6px auto 0; border-radius: 7px; background: #e0e0e0; overflow: hidden; }
+.defis-bar i { display: block; height: 100%; background: #43a047; transform-origin: left; animation: defis-fill var(--wait, 30000ms) linear forwards; }
+@keyframes defis-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.defis-photo { display: block; width: min(56vw, 34vh); height: min(56vw, 34vh); object-fit: cover; border-radius: 16px; }
+.defis-star { position: absolute; right: -8px; bottom: -8px; font-size: 48px; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .defis-ready, .defis-bar i { animation: none; } }
 /* Bestiaire : onglets, grille de photos, fiche plein écran */
 #screen-bestiaire .best-top {
   display: flex;

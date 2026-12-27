@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="4fc87d9efba8">
-  <meta name="app-built" content="2026-12-27 10:48">
+  <meta name="app-version" content="22176f3efda8">
+  <meta name="app-built" content="2026-12-27 10:58">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=92d33b0500">
+  <link rel="stylesheet" href="css/style.css?v=304f6cd341">
 </head>
 <body>
 <div id="app">
@@ -107,14 +107,12 @@
       <button class="defis-big" id="defis-ico" aria-label="Redire le défi">🧱</button>
       <p class="defis-text" id="defis-text"></p>
     </div>
+    <div class="defis-bar" id="defis-bar" hidden><i id="defis-fill"></i></div>
     <div class="row">
       <button class="btn defis-btn" id="defis-next" aria-label="Un autre défi">➡️ Un autre</button>
       <button class="btn defis-btn" id="defis-done" disabled>⏳</button>
     </div>
-    <div class="row">
-      <button class="chip" id="defis-photo" aria-label="Prendre une photo" hidden>📷</button>
-      <p class="hint" id="defis-count">✅ 0</p>
-    </div>
+    <p class="hint" id="defis-count">✅ 0</p>
     <input type="file" id="defis-file" accept="image/*" capture="environment" hidden>
   </section>
 
@@ -568,7 +566,7 @@
       <h2>🗺️ Labyrinthe</h2>
       <button class="chip" id="lab-new" aria-label="Nouveau labyrinthe">🔀</button>
     </header>
-    <div id="lab-levels" class="seg memory-levels"></div>
+    <div id="lab-levels" class="seg lab-levels"></div>
     <p id="lab-msg" class="game-help"></p>
     <!-- Labyrinthe et croix : l'un sous l'autre sur téléphone debout, côte à côte en paysage (CSS) -->
     <div class="lab-play">
@@ -1139,7 +1137,7 @@
 
 <script src="js/core.js?v=06f696b7cd"></script>
 <script src="js/ui.js?v=9ff3da77bf"></script>
-<script src="js/stars.js?v=da0e76e550"></script>
+<script src="js/stars.js?v=efe2c64c10"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
 <script src="js/draw.js?v=0f2fed2cf9"></script>
 <script src="js/coloriage-images.js?v=225d91de1a"></script>
@@ -1169,11 +1167,11 @@
 <script src="js/puissance4.js?v=454bcb0d40"></script>
 <script src="js/alphabet.js?v=9b4ee775f5"></script>
 <script src="js/puzzle.js?v=215b283601"></script>
-<script src="js/labyrinthe.js?v=a0fdfc8090"></script>
+<script src="js/labyrinthe.js?v=2082afdea1"></script>
 <script src="js/ombres.js?v=2475d4625f"></script>
 <script src="js/animaux.js?v=1e8dbdb0df"></script>
 <script src="js/pacman.js?v=ccde6ba7af"></script>
-<script src="js/cheval.js?v=bff3f0a392"></script>
+<script src="js/cheval.js?v=784d4766dc"></script>
 <script src="js/couleurs.js?v=248657001b"></script>
 <script src="js/bruits.js?v=e3d9b0863a"></script>
 <script src="js/noel.js?v=79cabbfe47"></script>
@@ -1186,7 +1184,7 @@
 <script src="js/fusees.js?v=489e05cf58"></script>
 <script src="js/bestiaire.js?v=b265df89f1"></script>
 <script src="js/lecture.js?v=21b81c5554"></script>
-<script src="js/defis.js?v=964f2db114"></script>
+<script src="js/defis.js?v=6900bba344"></script>
 <script src="js/main.js?v=ab73198ef9"></script>
 <script>
   // Hors ligne : le service worker garde l'appli en cache (ignoré si le navigateur ne le gère pas)

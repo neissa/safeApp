@@ -1,11 +1,14 @@
 /* Panneau Labyrinthe : guider le petit poussin 🐣 jusqu'au drapeau 🏁.
+   Six NIVEAUX (labyrinthes de 4 × 4 à 11 × 11) : le niveau suivant se débloque en finissant le précédent.
    On se déplace avec les quatre flèches à l'écran (ou les flèches du clavier).
    Le labyrinthe est créé au hasard, et il y a toujours une sortie. */
 (function () {
   "use strict";
 
   const KA = window.KA;
-  const SIZES = [5, 7, 9];
+  const LEVELS = [4, 5, 6, 7, 9, 11]; // côté du labyrinthe en cases, niveaux 1 à 6
+  const WORDS = ["un", "deux", "trois", "quatre", "cinq", "six"];
+  const STORE = "mcm.labyrinthe";
   const DIRS = {
     N: { dx: 0, dy: -1, opp: "S" },
     S: { dx: 0, dy: 1, opp: "N" },
@@ -16,8 +19,9 @@
   let board = null;
   let msgEl = null;
   let levelBox = null;
-  let sizeIndex = 0;
-  let n = 5;
+  let done = 0; // nombre de niveaux finis (0 à LEVELS.length)
+  let sel = 0; // index du niveau choisi (0 à LEVELS.length - 1)
+  let n = LEVELS[0];
   let cells = []; // cells[y * n + x] = { walls: { N, S, E, W } }
   let pos = { x: 0, y: 0 };
   let winTimer = null;
@@ -84,6 +88,11 @@
     pos = { x: pos.x + DIRS[dir].dx, y: pos.y + DIRS[dir].dy };
     render();
     if (pos.x === n - 1 && pos.y === n - 1) {
+      // Niveau suivant débloqué et choisi ; au dernier niveau on reste dessus
+      done = Math.max(done, sel + 1);
+      if (sel < LEVELS.length - 1) sel += 1;
+      save();
+      renderLevels();
       msgEl.textContent = "🎉 Bravo, tu as trouvé la sortie !";
       KA.speak("Bravo, tu as trouvé la sortie !");
       KA.stars && KA.stars.add(1);
@@ -97,38 +106,65 @@
   function newGame() {
     clearTimeout(winTimer);
     winTimer = null;
-    n = SIZES[sizeIndex];
+    n = LEVELS[sel];
     generate();
     msgEl.textContent = "Aide le poussin à trouver le drapeau";
     render();
   }
 
-  function setSize(index) {
-    sizeIndex = index;
-    levelBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.level) === index));
+  // Stockage lu sans risque : absent ou mal formé = niveau 1
+  function readData() {
+    const d = KA.ls.get(STORE, null);
+    const ok = d && typeof d === "object";
+    done = ok && Number.isInteger(d.done) ? Math.min(Math.max(d.done, 0), LEVELS.length) : 0;
+    sel = ok ? d.sel : 0;
+    const valid = Number.isInteger(sel) && sel >= 0 && sel <= done && sel < LEVELS.length;
+    if (!valid) sel = 0;
+  }
+
+  function save() {
+    KA.ls.set(STORE, { done, sel });
+  }
+
+  // Niveaux : ⭐ fini, 🔒 fermé (désactivé), sinon le numéro ; le niveau choisi est actif
+  function renderLevels() {
+    levelBox.textContent = "";
+    LEVELS.forEach((_, i) => {
+      const b = document.createElement("button");
+      const locked = i > done;
+      const fin = i < done;
+      b.className = "seg-btn" + (i === sel ? " active" : "");
+      b.textContent = i + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
+      b.disabled = locked;
+      b.setAttribute("aria-label", "Niveau " + (i + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
+      b.addEventListener("click", () => choose(i));
+      levelBox.appendChild(b);
+    });
+  }
+
+  // Choisir un niveau arrête le labyrinthe en cours et en prépare un nouveau
+  function choose(i) {
+    sel = i;
+    save();
+    KA.speak("Niveau " + WORDS[i]);
     newGame();
+    renderLevels();
   }
 
   const PAD_DIRS = { up: "N", down: "S", left: "W", right: "E" }; // directions de js/pad.js
 
   KA.panels.labyrinthe = {
+    LEVELS, // exposé pour les tests
     init(root) {
       board = root.querySelector("#lab-board");
       msgEl = root.querySelector("#lab-msg");
       levelBox = root.querySelector("#lab-levels");
-      SIZES.forEach((size, index) => {
-        const b = document.createElement("button");
-        b.className = "seg-btn";
-        b.dataset.level = index;
-        b.textContent = size + " × " + size;
-        b.setAttribute("aria-label", "Labyrinthe " + size + " par " + size);
-        b.addEventListener("click", () => setSize(index));
-        levelBox.appendChild(b);
-      });
       // Croix de direction, flèches du clavier et glissement du doigt sur le plateau (js/pad.js)
       KA.pad(root, (d) => move(PAD_DIRS[d]), { swipe: board });
       root.querySelector("#lab-new").addEventListener("click", newGame);
-      setSize(sizeIndex);
+      readData();
+      renderLevels();
+      newGame();
     },
     enter() {
       active = true;
