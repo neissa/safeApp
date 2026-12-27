@@ -1,5 +1,6 @@
 /* Panneau « Nombre » : calculatrice classique, et jeu avec des objets à l'écran.
-   Le jeu propose de compter les objets, ou de calculer avec des objets. */
+   Le jeu propose de compter les objets, ou de calculer avec des objets.
+   Une série de 5 bonnes réponses donne une étoile ; à deux, on joue à tour de rôle jusqu'à 5 points. */
 (function () {
   "use strict";
 
@@ -12,15 +13,19 @@
   const st = { current: "0", prev: null, op: null, fresh: true };
   // Niveaux du jeu : les nombres vont de 1 jusqu'à max
   const LEVELS = [5, 10, 20];
-  const game = { kind: "count", max: 10, stars: 0, answer: 0, busy: false, locked: false, playing: false };
+  // Une série = SERIES bonnes réponses. score : série (un joueur : score[0]) ou points de chacun (deux joueurs).
+  // turn : la main, 0 = rouge, 1 = bleu. players : 1 ou 2.
+  const SERIES = 5;
+  const game = { kind: "count", max: 10, score: [0, 0], turn: 0, players: 1, answer: 0, busy: false, locked: false, playing: false };
   let displayEl = null;
   let keysEl = null;
   let modeBtn = null;
   let gameBox = null;
   let levelBox = null;
+  let playersBtn = null;
   let lockEl = null;
   let lockTimer = null;
-  // Après une mauvaise réponse, on ne peut plus appuyer pendant un court moment
+  // Après une mauvaise réponse (à un joueur), on ne peut plus appuyer pendant un court moment
   const WRONG_WAIT_MS = 2000;
 
   // Nom vocal de chaque touche
@@ -205,7 +210,7 @@
     scene.appendChild(group(n, icon, { wide: n > 10 }));
     document.getElementById("game-sum").hidden = true;
     showChoices();
-    KA.speak("Combien y a-t-il d'objets ?");
+    say("Combien y a-t-il d'objets ?");
   }
 
   // Pose exactement la question a ? b (plus : + ou −) ; utilisé par addQuestion
@@ -226,7 +231,7 @@
     sum.textContent = a + (plus ? " + " : " − ") + b;
     showChoices();
 
-    KA.speak("Combien font " + KA.frNumber(a) + (plus ? " plus " : " moins ") + KA.frNumber(b) + " ?");
+    say("Combien font " + KA.frNumber(a) + (plus ? " plus " : " moins ") + KA.frNumber(b) + " ?");
   }
 
   // Calculer : deux groupes d'objets, plus ou moins
@@ -263,47 +268,124 @@
     lockEl.hidden = true;
   }
 
+  // Avancement : cinq ronds pour la série, ou les points à deux (le joueur qui a la main est en avant)
+  function showScore() {
+    const el = document.getElementById("game-stars");
+    if (game.players === 2) {
+      el.textContent = "";
+      ["🔴", "🔵"].forEach((c, i) => {
+        const s = document.createElement("span");
+        s.className = "memory-score" + (game.turn === i ? " on" : "");
+        s.textContent = c + " " + game.score[i];
+        el.appendChild(s);
+      });
+    } else {
+      el.textContent = "🟢".repeat(game.score[0]) + "⚪".repeat(SERIES - game.score[0]);
+    }
+    const scene = document.getElementById("game-scene");
+    scene.classList.toggle("turn-red", game.players === 2 && game.turn === 0);
+    scene.classList.toggle("turn-blue", game.players === 2 && game.turn === 1);
+  }
+
+  // À deux, chaque question commence par la main : « Au rouge ! » ou « Au bleu ! »
+  function handWord() {
+    return game.turn === 0 ? "Au rouge !" : "Au bleu !";
+  }
+
+  function say(text) {
+    KA.speak((game.players === 2 ? handWord() + " " : "") + text);
+  }
+
+  // Une seule suite à la fois : un délai en attente est annulé quand la série change
+  let nextTimer = null;
+  function later(fn, ms) {
+    stopLater();
+    nextTimer = setTimeout(fn, ms);
+  }
+
+  function stopLater() {
+    clearTimeout(nextTimer);
+  }
+
   function answer(n, btn) {
     if (game.busy || game.locked) return;
-    if (n === game.answer) {
-      game.busy = true;
-      game.stars += 1;
-      btn.classList.add("right");
-      KA.speak("Bravo !");
-      KA.stars && KA.stars.add(1);
-      updateStars();
-      setTimeout(() => {
-        if (game.playing) newQuestion();
-      }, 1600);
-    } else {
+    const p = game.turn;
+    if (n !== game.answer) {
       btn.classList.remove("shake");
       void btn.offsetWidth; // relance l'animation
       btn.classList.add("shake");
-      KA.speak("Essaie encore");
-      lockFor(WRONG_WAIT_MS);
+      if (game.players === 2) {
+        // À deux : pas de « Essaie encore », la main passe à l'autre, la même question reste
+        game.turn = 1 - p;
+        showScore();
+        KA.speak(handWord());
+      } else {
+        KA.speak("Essaie encore");
+        lockFor(WRONG_WAIT_MS);
+      }
+      return;
+    }
+    game.busy = true;
+    btn.classList.add("right");
+    game.score[p] += 1;
+    if (game.score[p] === SERIES) {
+      // Série finie (à deux : partie gagnée) : une étoile, puis on recommence
+      showScore();
+      if (game.players === 2) KA.speak(p === 0 ? "Le rouge a gagné !" : "Le bleu a gagné !");
+      else KA.speak("Bravo, tu as fini !");
+      KA.stars && KA.stars.add(1);
+      // À deux, c'est le perdant qui commence la partie suivante
+      if (game.players === 2) later(() => restart(1 - p), 3000);
+      else later(() => restart(0), 2000);
+    } else {
+      KA.speak("Bravo !");
+      if (game.players === 2) game.turn = 1 - p;
+      showScore();
+      later(newQuestion, 1600);
     }
   }
 
-  function updateStars() {
-    const shown = Math.min(game.stars, 20);
-    document.getElementById("game-stars").textContent =
-      shown ? "⭐".repeat(shown) + (game.stars > 20 ? " +" + (game.stars - 20) : "") : "Trouve la réponse pour gagner une étoile";
+  // Choisit jusqu'à quel nombre on joue (5, 10 ou 20), gardé sur l'appareil
+  // Nouvelle série (ou nouvelle partie à deux) : scores à zéro, la main à celui indiqué
+  function restart(turn) {
+    stopLater();
+    game.score = [0, 0];
+    game.turn = turn;
+    showScore();
+    newQuestion();
   }
 
-  // Choisit jusqu'à quel nombre on joue (5, 10 ou 20), gardé sur l'appareil
+  // Choisit jusqu'à quel nombre on joue (5, 10 ou 20), gardé sur l'appareil ; recommence la série
   function setLevel(max) {
     if (!LEVELS.includes(max)) max = 10;
     game.max = max;
     KA.ls.set("mcm.calc.level", max);
     levelBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.max) === max));
-    if (game.playing) newQuestion();
+    if (game.playing) restart(0);
   }
 
   function setKind(kind) {
     game.kind = kind;
     document.getElementById("game-count").classList.toggle("on", kind === "count");
     document.getElementById("game-add").classList.toggle("on", kind === "add");
-    if (game.playing) newQuestion();
+    if (game.playing) restart(0);
+  }
+
+  // Un joueur (👤) ou deux (👥), gardé sur l'appareil ; la série recommence après le mot dit
+  function setPlayers(n) {
+    game.players = n;
+    KA.ls.set("mcm.calc.players", n);
+    showPlayersBtn();
+    KA.speak(n === 2 ? "Deux joueurs" : "Un joueur");
+    game.busy = true;
+    later(() => restart(0), 1500);
+  }
+
+  function showPlayersBtn() {
+    const label = game.players === 2 ? "Deux joueurs" : "Un joueur";
+    playersBtn.textContent = game.players === 2 ? "👥" : "👤";
+    playersBtn.setAttribute("aria-label", label);
+    playersBtn.dataset.say = label;
   }
 
   function setGame(on) {
@@ -311,15 +393,14 @@
     keysEl.hidden = on;
     displayEl.hidden = on;
     gameBox.hidden = !on;
+    playersBtn.hidden = !on;
     modeBtn.textContent = on ? "🧮 Calculette" : "🎮 Jouer";
     if (!on) {
+      stopLater();
       clearTimeout(lockTimer);
       unlock();
     }
-    if (on) {
-      updateStars();
-      newQuestion();
-    }
+    if (on) restart(0);
   }
 
   KA.panels.calc = {
@@ -330,12 +411,16 @@
       gameBox = root.querySelector("#calc-game");
       lockEl = root.querySelector("#game-lock");
       levelBox = root.querySelector("#calc-levels");
+      playersBtn = root.querySelector("#calc-players");
+      game.players = KA.ls.get("mcm.calc.players", 1) === 2 ? 2 : 1;
+      showPlayersBtn();
       buildKeys();
       root.querySelector("#calc-read").addEventListener("click", () => KA.speak(valueWords(st.current)));
       modeBtn.addEventListener("click", () => setGame(!game.playing));
       root.querySelector("#game-count").addEventListener("click", () => setKind("count"));
       root.querySelector("#game-add").addEventListener("click", () => setKind("add"));
       levelBox.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => setLevel(Number(b.dataset.max))));
+      playersBtn.addEventListener("click", () => setPlayers(game.players === 2 ? 1 : 2));
       setLevel(KA.ls.get("mcm.calc.level", 10));
       setKind(game.kind);
       show();

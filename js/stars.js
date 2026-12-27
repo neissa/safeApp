@@ -119,10 +119,62 @@
     return e;
   }
 
+  // Vignettes et vue en grand de « Mes fabrications » : libérées à chaque redessin et à la sortie
+  let makeUrls = [];
+  let makeSeq = 0; // change à chaque redessin : une lecture trop lente ne s'affiche pas après coup
+  let big = null;
+
+  function freeMakes() {
+    makeSeq += 1;
+    makeUrls.forEach((u) => URL.revokeObjectURL(u));
+    makeUrls = [];
+    if (big) big.remove();
+    big = null;
+  }
+
+  // Vue en grand d'une fabrication ; un clic la ferme
+  function showBig(url) {
+    if (big) big.remove();
+    big = el("div", "fame-big");
+    const img = new Image();
+    img.src = url;
+    img.alt = "Photo d'un défi";
+    big.appendChild(img);
+    big.addEventListener("click", () => {
+      big.remove();
+      big = null;
+    });
+    document.body.appendChild(big);
+  }
+
+  // « Mes fabrications » : les 6 dernières photos de défi, l'emoji du défi dans un coin ; rien s'il n'y en a pas
+  async function makesRow(main, seq) {
+    const picks = (await KA.db.list("photo")).filter((p) => p.defi).slice(-6).reverse();
+    if (seq !== makeSeq || !picks.length) return;
+    main.appendChild(el("p", "fame-makes-title", "🙌"));
+    const row = el("div", "fame-makes");
+    picks.forEach((p) => {
+      const url = URL.createObjectURL(p.blob);
+      makeUrls.push(url);
+      const b = el("button", "fame-make");
+      b.setAttribute("aria-label", "Photo d'un défi");
+      const img = new Image();
+      img.src = url;
+      img.alt = "Photo d'un défi";
+      b.appendChild(img);
+      b.appendChild(el("span", "fame-make-ico", p.defi));
+      b.addEventListener("click", () => showBig(url));
+      row.appendChild(b);
+    });
+    main.appendChild(row);
+  }
+
   // Reconstruit l'écran à chaque ouverture
   function build() {
     const main = document.getElementById("fame-main");
     if (!main) return;
+    freeMakes();
+    const seq = makeSeq;
     main.textContent = "";
     const n = total();
     main.appendChild(el("p", "fame-total", "⭐ " + n));
@@ -138,24 +190,26 @@
     if (!cards.length) {
       main.appendChild(el("p", "fame-empty", "🌱"));
       KA.speak("Joue pour gagner des trophées !");
-      return;
+    } else {
+      const grid = el("div", "fame-grid");
+      cards.forEach((c) => {
+        const text = c.say(c.n);
+        const b = el("button", "fame-card");
+        b.setAttribute("aria-label", text);
+        b.appendChild(el("span", "fame-ico", c.ico));
+        b.appendChild(el("span", "fame-num", String(c.n)));
+        b.addEventListener("click", () => KA.speak(text));
+        grid.appendChild(b);
+      });
+      main.appendChild(grid);
     }
-    const grid = el("div", "fame-grid");
-    cards.forEach((c) => {
-      const text = c.say(c.n);
-      const b = el("button", "fame-card");
-      b.setAttribute("aria-label", text);
-      b.appendChild(el("span", "fame-ico", c.ico));
-      b.appendChild(el("span", "fame-num", String(c.n)));
-      b.addEventListener("click", () => KA.speak(text));
-      grid.appendChild(b);
-    });
-    main.appendChild(grid);
+    makesRow(main, seq);
   }
 
   KA.panels.fame = {
     init() {},
     enter: build,
+    leave: freeMakes,
   };
 
   KA.stars = { add, total, unlocked, GOLD, refresh: refreshBadge };

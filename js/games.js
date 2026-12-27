@@ -1,6 +1,8 @@
 /* Deux jeux sans lecture, chacun à six niveaux à finir (une série de bonnes réponses par niveau, une étoile par niveau fini) :
    « Formes » et « L'intrus » (trouve l'image qui n'a rien à faire là ; niveaux 4 à 6 : familles proches).
-   Les consignes sont dites à voix haute. */
+   Les consignes sont dites à voix haute.
+   Mode à deux (👥, comme le Memory) : chacun son tour, le rouge commence ; bonne réponse = un point, mauvaise = la main
+   passe ; le premier à SERIES points gagne et finit le niveau. La logique est commune (section « Commun »). */
 (function () {
   "use strict";
 
@@ -33,13 +35,13 @@
     KA.ls.set(key, { done: st.done, sel: st.sel });
   }
 
-  // Niveau fini : une étoile, le niveau suivant s'ouvre (au dernier, on reste dessus)
-  function levelDone(st, key, count) {
-    KA.speak("Bravo, tu as fini le niveau !");
+  // Niveau fini : une étoile, le niveau suivant s'ouvre (au dernier, on reste dessus) ; phrase = ce qui est dit
+  function levelDone(st, phrase) {
+    KA.speak(phrase);
     KA.stars && KA.stars.add(1);
     st.done = Math.max(st.done, st.sel + 1);
-    st.sel = Math.min(st.sel + 1, count - 1);
-    saveLevels(st, key);
+    st.sel = Math.min(st.sel + 1, st.count - 1);
+    saveLevels(st, st.key);
   }
 
   // Rangée de niveaux : ⭐ fini, 🔒 fermé (désactivé), sinon le numéro ; le niveau choisi est actif
@@ -56,6 +58,137 @@
       b.addEventListener("click", () => pick(i));
       box.appendChild(b);
     }
+  }
+
+  // ---------- Commun aux deux jeux (solo, ou à deux : chacun son tour) ----------
+  // Chaque jeu fournit : st.ask() la consigne, st.next() une question, st.pick(i) un niveau choisi, et ses éléments
+  // st.stars (scores), st.choices (grille), st.levelBox (niveaux), st.playersBtn (👤 / 👥), st.count, st.key
+
+  // Ronds verts (solo) ou scores 🔴 🔵 avec le joueur qui a la main entouré ; à deux, la grille prend le cadre rouge ou bleu
+  function showScore(st) {
+    if (st.players === 2) {
+      st.stars.innerHTML = ["🔴", "🔵"]
+        .map((c, p) => '<span class="memory-score' + (p === st.turn ? " on" : "") + '">' + c + " " + st.scores[p] + "</span>")
+        .join("");
+    } else {
+      st.stars.textContent = "🟢".repeat(st.streak) + "⚪".repeat(SERIES - st.streak);
+    }
+    st.choices.classList.toggle("turn-red", st.players === 2 && st.turn === 0);
+    st.choices.classList.toggle("turn-blue", st.players === 2 && st.turn === 1);
+  }
+
+  // La consigne ; à deux, « Au rouge ! » ou « Au bleu ! » est dit avec elle (KA.speak coupe la phrase précédente)
+  function say(st) {
+    KA.speak((st.players === 2 ? (st.turn === 0 ? "Au rouge ! " : "Au bleu ! ") : "") + st.ask());
+  }
+
+  // Une série (ou une partie) recommence à zéro ; first = celui qui commence à deux
+  function startSeries(st, first) {
+    st.streak = 0;
+    st.scores = [0, 0];
+    st.turn = first || 0;
+    showScore(st);
+    st.next();
+  }
+
+  // Une réponse (ok = bonne réponse, btn = le bouton touché)
+  function answerGame(st, ok, btn) {
+    if (st.busy || !st.active) return;
+    if (!ok) {
+      btn.classList.remove("shake");
+      void btn.offsetWidth;
+      btn.classList.add("shake");
+      KA.tone(220, 0.15, "triangle", 0.2);
+      if (st.players === 2) {
+        // À deux, une erreur fait seulement passer la main : la même question reste
+        st.turn = 1 - st.turn;
+        showScore(st);
+        say(st);
+      } else {
+        KA.speak("Essaie encore");
+      }
+      return;
+    }
+    st.busy = true;
+    btn.classList.add("right");
+    KA.tone(880, 0.2, "triangle", 0.3);
+    if (st.players === 2) {
+      st.scores[st.turn] += 1;
+      if (st.scores[st.turn] === SERIES) {
+        const w = st.turn;
+        showScore(st);
+        finishGame(st, (w === 0 ? "Le rouge" : "Le bleu") + " a gagné !", 1 - w, 3000);
+        return;
+      }
+      st.turn = 1 - st.turn;
+    } else {
+      st.streak += 1;
+      if (st.streak === SERIES) {
+        showScore(st);
+        finishGame(st, "Bravo, tu as fini le niveau !", 0, 2000);
+        return;
+      }
+    }
+    showScore(st);
+    KA.speak("Bravo !");
+    st.timer.later(() => {
+      if (st.active) st.next();
+    }, 1400);
+  }
+
+  // Partie finie : le niveau est fini (une étoile) ; après une pause, une nouvelle partie (first commence à deux)
+  function finishGame(st, phrase, first, pause) {
+    levelDone(st, phrase);
+    renderLevelRow(st.levelBox, st, st.count, st.pick);
+    st.timer.later(() => {
+      if (st.active) startSeries(st, first);
+    }, pause);
+  }
+
+  // Niveau ou mode choisi : la partie recommence à zéro après la phrase (la consigne attend qu'elle soit dite)
+  function restart(st, phrase) {
+    st.timer.clear();
+    st.busy = true;
+    st.streak = 0;
+    st.scores = [0, 0];
+    st.turn = 0;
+    showScore(st);
+    KA.speak(phrase);
+    st.timer.later(() => {
+      if (st.active) st.next();
+    }, 1500);
+  }
+
+  function pickLevel(st, i) {
+    st.sel = i;
+    saveLevels(st, st.key);
+    renderLevelRow(st.levelBox, st, st.count, st.pick);
+    restart(st, "Niveau " + LEVEL_WORDS[i]);
+  }
+
+  function showPlayers(st) {
+    const label = st.players === 2 ? "Deux joueurs" : "Un joueur";
+    st.playersBtn.textContent = st.players === 2 ? "👥" : "👤";
+    st.playersBtn.setAttribute("aria-label", label);
+    st.playersBtn.dataset.say = label;
+  }
+
+  // 👤 / 👥 : le choix est gardé, la phrase est dite, puis une partie à zéro
+  function togglePlayers(st) {
+    st.players = st.players === 2 ? 1 : 2;
+    KA.ls.set(st.key + ".players", st.players);
+    showPlayers(st);
+    restart(st, st.playersBtn.dataset.say);
+  }
+
+  // Mise en place dans init : 🔊, niveaux, mode gardé (lecture défensive : absent ou mal formé = 1 joueur)
+  function setupGame(st, root, sayId) {
+    root.querySelector(sayId).addEventListener("click", () => say(st));
+    readLevels(st, st.key, st.count);
+    st.players = KA.ls.get(st.key + ".players", 1) === 2 ? 2 : 1;
+    showPlayers(st);
+    st.playersBtn.addEventListener("click", () => togglePlayers(st));
+    renderLevelRow(st.levelBox, st, st.count, st.pick);
   }
 
   // ---------- Formes ----------
@@ -114,9 +247,24 @@
   ];
   const LEVEL_WORDS = ["un", "deux", "trois", "quatre", "cinq", "six"];
 
-  const shapes = { active: false, busy: false, target: null, done: 0, sel: 0, streak: 0, timer: makeTimer() };
+  const shapes = {
+    key: "mcm.shapes",
+    count: LEVELS.length,
+    active: false,
+    busy: false,
+    target: null,
+    done: 0,
+    sel: 0,
+    streak: 0,
+    players: 1,
+    scores: [0, 0],
+    turn: 0,
+    timer: makeTimer(),
+    ask: () => (shapes.target ? "Touche " + shapeLabel(shapes.target) : ""),
+    next: () => newShapeRound(),
+    pick: (i) => pickLevel(shapes, i),
+  };
   let shapesRoot = null;
-  let shapesLevels = null;
 
   function pickOne(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
@@ -146,15 +294,6 @@
     return ch.c.m ? ch.s.name + " " + (ch.s.f ? ch.c.f : ch.c.m) : ch.s.name;
   }
 
-  function shapesSay() {
-    if (shapes.target) KA.speak("Touche " + shapeLabel(shapes.target), { force: false });
-  }
-
-  // Cinq ronds : verts pour les bonnes réponses de la série
-  function showProgress() {
-    shapesRoot.querySelector("#shapes-stars").textContent = "🟢".repeat(shapes.streak) + "⚪".repeat(SERIES - shapes.streak);
-  }
-
   function newShapeRound() {
     shapes.timer.clear();
     shapes.busy = false;
@@ -163,7 +302,7 @@
     shapes.target = round.target;
     // La consigne s'écrit aussi à l'écran
     shapesRoot.querySelector("#shapes-help").textContent = "Touche " + shapeLabel(round.target);
-    const box = shapesRoot.querySelector("#shapes-choices");
+    const box = shapes.choices;
     box.dataset.n = L.choices;
     box.innerHTML = "";
     round.choices.forEach((ch) => {
@@ -175,64 +314,12 @@
       b.addEventListener("click", () => answerShape(ch, b));
       box.appendChild(b);
     });
-    shapesSay();
-  }
-
-  // Une série recommence à zéro (entrée dans l'écran)
-  function startSeries() {
-    shapes.streak = 0;
-    showProgress();
-    newShapeRound();
+    say(shapes);
   }
 
   function answerShape(ch, btn) {
-    if (shapes.busy || !shapes.active) return;
     const t = shapes.target;
-    if (ch.s === t.s && ch.c.hex === t.c.hex) {
-      shapes.busy = true;
-      shapes.streak += 1;
-      btn.classList.add("right");
-      KA.tone(880, 0.2, "triangle", 0.3);
-      showProgress();
-      if (shapes.streak < SERIES) {
-        KA.speak("Bravo !");
-        shapes.timer.later(() => {
-          if (shapes.active) newShapeRound();
-        }, 1400);
-      } else {
-        finishLevel();
-      }
-    } else {
-      btn.classList.remove("shake");
-      void btn.offsetWidth;
-      btn.classList.add("shake");
-      KA.tone(220, 0.15, "triangle", 0.2);
-      KA.speak("Essaie encore");
-    }
-  }
-
-  // Niveau fini : une étoile, le niveau suivant s'ouvre et se choisit (au dernier, on reste dessus)
-  function finishLevel() {
-    levelDone(shapes, "mcm.shapes", LEVELS.length);
-    renderLevelRow(shapesLevels, shapes, LEVELS.length, chooseLevel);
-    shapes.timer.later(() => {
-      if (shapes.active) startSeries();
-    }, 2000);
-  }
-
-  // Choisir un niveau recommence une série ; la consigne attend que « Niveau … » soit dit
-  function chooseLevel(i) {
-    shapes.sel = i;
-    saveLevels(shapes, "mcm.shapes");
-    renderLevelRow(shapesLevels, shapes, LEVELS.length, chooseLevel);
-    shapes.timer.clear();
-    shapes.busy = true;
-    shapes.streak = 0;
-    showProgress();
-    KA.speak("Niveau " + LEVEL_WORDS[i]);
-    shapes.timer.later(() => {
-      if (shapes.active) newShapeRound();
-    }, 1500);
+    answerGame(shapes, ch.s === t.s && ch.c.hex === t.c.hex, btn);
   }
 
   KA.panels.shapes = {
@@ -240,14 +327,15 @@
     LEVELS, // exposés pour les tests
     init(root) {
       shapesRoot = root;
-      shapesLevels = root.querySelector("#shapes-levels");
-      root.querySelector("#shapes-say").addEventListener("click", shapesSay);
-      readLevels(shapes, "mcm.shapes", LEVELS.length);
-      renderLevelRow(shapesLevels, shapes, LEVELS.length, chooseLevel);
+      shapes.choices = root.querySelector("#shapes-choices");
+      shapes.stars = root.querySelector("#shapes-stars");
+      shapes.levelBox = root.querySelector("#shapes-levels");
+      shapes.playersBtn = root.querySelector("#shapes-players");
+      setupGame(shapes, root, "#shapes-say");
     },
     enter() {
       shapes.active = true;
-      startSeries();
+      startSeries(shapes, 0);
     },
     leave() {
       shapes.active = false;
@@ -307,25 +395,29 @@
     return shuffle(picked.map((e) => ({ emoji: e, odd: false })).concat([{ emoji: oddOne, odd: true }]));
   }
 
-  const intrus = { active: false, busy: false, items: [], done: 0, sel: 0, streak: 0, timer: makeTimer() };
-  let intrusRoot = null;
-  let intrusLevels = null;
-
-  function intrusSay() {
-    KA.speak("Trouve l'intrus");
-  }
-
-  // Cinq ronds : verts pour les bonnes réponses de la série
-  function showIntrusProgress() {
-    intrusRoot.querySelector("#intrus-stars").textContent = "🟢".repeat(intrus.streak) + "⚪".repeat(SERIES - intrus.streak);
-  }
-
+  const intrus = {
+    key: INTRUS_KEY,
+    count: INTRUS_LEVELS.length,
+    active: false,
+    busy: false,
+    items: [],
+    done: 0,
+    sel: 0,
+    streak: 0,
+    players: 1,
+    scores: [0, 0],
+    turn: 0,
+    timer: makeTimer(),
+    ask: () => "Trouve l'intrus",
+    next: () => newIntrusRound(),
+    pick: (i) => pickLevel(intrus, i),
+  };
   function newIntrusRound() {
     intrus.timer.clear();
     intrus.busy = false;
     const L = INTRUS_LEVELS[intrus.sel];
     intrus.items = makeIntrusRound(L);
-    const grid = intrusRoot.querySelector("#intrus-grid");
+    const grid = intrus.choices;
     grid.dataset.n = L.n;
     grid.innerHTML = "";
     intrus.items.forEach((it) => {
@@ -337,63 +429,11 @@
       b.addEventListener("click", () => answerIntrus(it, b));
       grid.appendChild(b);
     });
-    intrusSay();
-  }
-
-  // Une série recommence à zéro (entrée dans l'écran)
-  function startIntrusSeries() {
-    intrus.streak = 0;
-    showIntrusProgress();
-    newIntrusRound();
+    say(intrus);
   }
 
   function answerIntrus(it, btn) {
-    if (intrus.busy || !intrus.active) return;
-    if (it.odd) {
-      intrus.busy = true;
-      intrus.streak += 1;
-      btn.classList.add("right");
-      KA.tone(880, 0.2, "triangle", 0.3);
-      showIntrusProgress();
-      if (intrus.streak < SERIES) {
-        KA.speak("Bravo !");
-        intrus.timer.later(() => {
-          if (intrus.active) newIntrusRound();
-        }, 1400);
-      } else {
-        finishIntrusLevel();
-      }
-    } else {
-      btn.classList.remove("shake");
-      void btn.offsetWidth;
-      btn.classList.add("shake");
-      KA.tone(220, 0.15, "triangle", 0.2);
-      KA.speak("Essaie encore");
-    }
-  }
-
-  // Niveau fini : une étoile, le niveau suivant s'ouvre et se choisit (au dernier, on reste dessus)
-  function finishIntrusLevel() {
-    levelDone(intrus, INTRUS_KEY, INTRUS_LEVELS.length);
-    renderLevelRow(intrusLevels, intrus, INTRUS_LEVELS.length, chooseIntrusLevel);
-    intrus.timer.later(() => {
-      if (intrus.active) startIntrusSeries();
-    }, 2000);
-  }
-
-  // Choisir un niveau recommence une série ; la consigne attend que « Niveau … » soit dit
-  function chooseIntrusLevel(i) {
-    intrus.sel = i;
-    saveLevels(intrus, INTRUS_KEY);
-    renderLevelRow(intrusLevels, intrus, INTRUS_LEVELS.length, chooseIntrusLevel);
-    intrus.timer.clear();
-    intrus.busy = true;
-    intrus.streak = 0;
-    showIntrusProgress();
-    KA.speak("Niveau " + LEVEL_WORDS[i]);
-    intrus.timer.later(() => {
-      if (intrus.active) newIntrusRound();
-    }, 1500);
+    answerGame(intrus, it.odd, btn);
   }
 
   KA.panels.intrus = {
@@ -403,15 +443,15 @@
     makeRound: makeIntrusRound,
     oddIndex: () => intrus.items.findIndex((it) => it.odd),
     init(root) {
-      intrusRoot = root;
-      intrusLevels = root.querySelector("#intrus-levels");
-      root.querySelector("#intrus-say").addEventListener("click", intrusSay);
-      readLevels(intrus, INTRUS_KEY, INTRUS_LEVELS.length);
-      renderLevelRow(intrusLevels, intrus, INTRUS_LEVELS.length, chooseIntrusLevel);
+      intrus.choices = root.querySelector("#intrus-grid");
+      intrus.stars = root.querySelector("#intrus-stars");
+      intrus.levelBox = root.querySelector("#intrus-levels");
+      intrus.playersBtn = root.querySelector("#intrus-players");
+      setupGame(intrus, root, "#intrus-say");
     },
     enter() {
       intrus.active = true;
-      startIntrusSeries();
+      startSeries(intrus, 0);
     },
     leave() {
       intrus.active = false;

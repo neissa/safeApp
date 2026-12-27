@@ -34,6 +34,22 @@
     { ico: "🌤️", say: "Regarde le ciel par la fenêtre et dis le temps qu'il fait." },
     { ico: "🌱", say: "Arrose une plante." },
     { ico: "👂", say: "Ferme les yeux et écoute les bruits autour de toi." },
+    { ico: "👑", say: "Fabrique une couronne en papier pour ta tête." },
+    { ico: "📚", say: "Fais un chemin de livres debout, puis fais-le tomber." },
+    { ico: "💌", say: "Fais une carte pour quelqu'un que tu aimes." },
+    { ico: "🌿", say: "Fais un animal avec des feuilles et des cailloux." },
+    { ico: "🧦", say: "Fais une marionnette avec une chaussette." },
+    { ico: "⛵", say: "Plie une feuille pour faire un bateau qui flotte." },
+    { ico: "🥁", say: "Fais un tambour avec une boîte vide." },
+    { ico: "🏡", say: "Fais une maison en carton pour ton doudou." },
+    { ico: "🔠", say: "Écris ton prénom avec des objets de la maison." },
+    { ico: "🌈", say: "Dessine un arc-en-ciel avec tes crayons." },
+    { ico: "🌸", say: "Fais une fleur avec des bouts de papier déchiré." },
+    { ico: "🚂", say: "Fais un train avec des boîtes qui se suivent." },
+    { ico: "🏰", say: "Construis un château avec des boîtes et des rouleaux." },
+    { ico: "🌉", say: "Fais un pont avec des livres pour une petite voiture." },
+    { ico: "🎈", say: "Dessine un visage sur un ballon." },
+    { ico: "🚗", say: "Fais une voiture avec des boîtes en carton." },
   ];
 
   let els = {};
@@ -122,8 +138,10 @@
   }
 
   // Photo (tablette seulement) : rangée dans la Galerie, comme dans js/gallery.js
+  // defi = emoji du défi : la photo apparaît aussi dans « Mes trophées » (js/stars.js)
   async function photoDone(f) {
-    await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: f.name, blob: f });
+    const defi = DEFIS[index].ico;
+    await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: f.name, blob: f, defi });
     if (!active) return;
     const url = URL.createObjectURL(f);
     const img = new Image();
@@ -147,6 +165,7 @@
 
   const api = (KA.panels.defis = {
     WAIT_MS,
+    LIST: DEFIS, // pour les tests
     init(root) {
       els.ico = root.querySelector("#defis-ico");
       els.text = root.querySelector("#defis-text");

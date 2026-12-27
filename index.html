@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="65251da1ee47">
-  <meta name="app-built" content="2026-12-27 11:44">
+  <meta name="app-version" content="354b537e5289">
+  <meta name="app-built" content="2026-12-27 19:07">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=5bca031f66">
+  <link rel="stylesheet" href="css/style.css?v=694192357d">
 </head>
 <body>
 <div id="app">
@@ -271,6 +271,7 @@
     </header>
     <div class="row">
       <button class="btn" id="calc-mode">🎮 Jouer</button>
+      <button class="chip" id="calc-players" data-say="Un joueur" aria-label="Un joueur" hidden>👤</button>
     </div>
     <div id="calc-display" class="display">0</div>
     <div id="calc-keys" class="keys"></div>
@@ -488,7 +489,10 @@
       <h2>🔶 Formes</h2>
       <button class="chip speak-btn" id="shapes-say" aria-label="Répéter la consigne">🔊</button>
     </header>
-    <div id="shapes-levels" class="seg shapes-levels"></div>
+    <div class="game-row">
+      <div id="shapes-levels" class="seg shapes-levels"></div>
+      <button class="chip" id="shapes-players" aria-label="Un joueur" data-say="Un joueur">👤</button>
+    </div>
     <p id="shapes-help" class="game-help">Touche la forme demandée</p>
     <div class="fit"><div id="shapes-choices" class="shape-choices"></div></div>
     <p id="shapes-stars" class="game-stars"></p>
@@ -871,7 +875,10 @@
       <h2>🔍 L'intrus</h2>
       <button class="chip speak-btn" id="intrus-say" aria-label="Répéter la consigne">🔊</button>
     </header>
-    <div id="intrus-levels" class="seg intrus-levels"></div>
+    <div class="game-row">
+      <div id="intrus-levels" class="seg intrus-levels"></div>
+      <button class="chip" id="intrus-players" aria-label="Un joueur" data-say="Un joueur">👤</button>
+    </div>
     <p class="game-help">Trouve celui qui n'a rien à faire là</p>
     <div class="fit"><div id="intrus-grid" class="intrus-grid"></div></div>
     <p id="intrus-stars" class="game-stars"></p>
@@ -1152,7 +1159,7 @@
 
 <script src="js/core.js?v=06f696b7cd"></script>
 <script src="js/ui.js?v=9ff3da77bf"></script>
-<script src="js/stars.js?v=b9332bea19"></script>
+<script src="js/stars.js?v=109170ac8d"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
 <script src="js/draw.js?v=0f2fed2cf9"></script>
 <script src="js/coloriage-images.js?v=225d91de1a"></script>
@@ -1160,7 +1167,7 @@
 <script src="js/coloriage-photo.js?v=1dcadc0388"></script>
 <script src="js/coloriage.js?v=cc3a8f270c"></script>
 <script src="js/notes.js?v=0b82255267"></script>
-<script src="js/calc.js?v=ab21b0aa31"></script>
+<script src="js/calc.js?v=9edd00eb45"></script>
 <script src="js/gallery.js?v=cc86c7c5a3"></script>
 <script src="js/music.js?v=38de2e3315"></script>
 <script src="js/recorder.js?v=8c59ad9352"></script>
@@ -1174,7 +1181,7 @@
 <script src="js/piano.js?v=d56a98183d"></script>
 <script src="js/memory.js?v=bce101ed29"></script>
 <script src="js/timer.js?v=bf330b1f6e"></script>
-<script src="js/games.js?v=5b77fbd55e"></script>
+<script src="js/games.js?v=7cbd4f3077"></script>
 <script src="js/snake.js?v=a2c6e515b3"></script>
 <script src="js/farts.js?v=59cf93fe89"></script>
 <script src="js/megaphone.js?v=6a8884c20c"></script>
@@ -1198,8 +1205,8 @@
 <script src="js/globe.js?v=8a7043b1bd"></script>
 <script src="js/fusees.js?v=489e05cf58"></script>
 <script src="js/bestiaire.js?v=b265df89f1"></script>
-<script src="js/lecture.js?v=21b81c5554"></script>
-<script src="js/defis.js?v=6900bba344"></script>
+<script src="js/lecture.js?v=3b238ee295"></script>
+<script src="js/defis.js?v=5c91acdd3d"></script>
 <script src="js/main.js?v=ab73198ef9"></script>
 <script>
   // Hors ligne : le service worker garde l'appli en cache (ignoré si le navigateur ne le gère pas)

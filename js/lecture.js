@@ -1,6 +1,8 @@
-/* Panneau Lecture : apprendre à lire pas à pas (voyelles, syllabes, petits mots).
+/* Panneau Lecture : apprendre à lire pas à pas (voyelles, syllabes, petits mots, phrases).
    La voix dit un son ou un mot ; l'enfant touche la bonne écriture, la bonne image, ou remet les
-   syllabes dans l'ordre. Une erreur est expliquée à voix haute et la question revient plus tard. */
+   syllabes dans l'ordre. Niveau « phrase » : l'enfant lit une phrase écrite (la voix ne la lit pas)
+   et touche la bonne image ; la phrase est dite après la bonne réponse.
+   Une erreur est expliquée à voix haute et la question revient plus tard. */
 (function () {
   "use strict";
 
@@ -22,6 +24,19 @@
       ["[ch]a(t)","🐱"],["[ch]e-val","🐴"],["va[ch](e)","🐮"],["é-t[oi]l(e)","⭐"],["r[oi]","👑"],["ba-t[eau]","⛵"],["gâ-t[eau]","🎂"],
       ["[ch]a-p[eau]","🎩"],["s[ou]-ri(s)","🐭"],["bal-l[on]","🎈"],["ci-tr[on]","🍋"],["ca-mi-[on]","🚚"],["a-vi-[on]","✈️"],["sa-v[on]","🧼"],
       ["dra-g[on]","🐉"],["sa-p[in]","🎄"],["m[ain]","✋"],["p[ain]","🍞"],["p[an]-ta-l[on]","👖"] ] },
+    { sample: "f[eu]", tag: "CP", say: "Les mots avec ai, au, eu, gn, qu, ph, è, ê, er, ez", type: "mot", items: [
+      ["f[eu]","🔥"],["l[ai](t)","🥛"],["fr[ai]s(e)","🍓"],["[ch][ai]s(e)","🪑"],["m[ai]-s[on]","🏠"],["ne(z)","👃"],
+      ["co(q)","🐓"],["bri-[qu](e)","🧱"],["[ph]o-to","📷"],["é-lé-[ph]an(t)","🐘"],["fo-rê(t)","🌲"],["ca-d[eau]","🎁"],
+      ["é-cu-r[eu]-il","🐿️"],["cy-[gn](e)","🦢"],["mon-ta-[gn](e)","⛰️"],["pom-pi-[er]","🚒"],["ba-l[ai]","🧹"] ] },
+    { sample: "Papa a un", tag: "CP", say: "Les petites phrases", type: "phrase", items: [
+      { t: "Papa a un vélo.", ico: "🚲", k: "vélo" }, { t: "Le lapin a une carotte.", ico: "🥕", k: "carotte" },
+      { t: "Léa a vu un loup.", ico: "🐺", k: "loup" }, { t: "Le pirate a un bateau.", ico: "⛵", k: "bateau" },
+      { t: "Tom a mis un chapeau.", ico: "🎩", k: "chapeau" }, { t: "Lili a une robe.", ico: "👗", k: "robe" },
+      { t: "Le bébé a un ballon.", ico: "🎈", k: "ballon" }, { t: "Le roi a un mouton.", ico: "🐑", k: "mouton" },
+      { t: "Mamie fait un gâteau.", ico: "🎂", k: "gâteau" }, { t: "Papi a une moto.", ico: "🏍️", k: "moto" },
+      { t: "Le chat a vu une souris.", ico: "🐭", k: "souris" }, { t: "Il y a un hibou.", ico: "🦉", k: "hibou" },
+      { t: "Nina lave une tomate.", ico: "🍅", k: "tomate" }, { t: "Le lama a un bonbon.", ico: "🍬", k: "bonbon" },
+      { t: "Léo a un camion.", ico: "🚚", k: "camion" } ] },
   ];
 
   const QUESTIONS = 6; // questions par partie
@@ -80,10 +95,11 @@
   function starsText(n) { return "⭐".repeat(n) + "☆".repeat(3 - n); }
 
   function itemsOf(level) {
+    if (level.type === "phrase") return level.items.map((x) => ({ word: x.t, ico: x.ico, key: x.k }));
     return level.items.map((x) => (level.type === "son" ? { word: x, ico: "" } : { word: x[0], ico: x[1] }));
   }
   function newQ(it, copy) {
-    return { word: it.word, ico: it.ico, copy: !!copy, misses: 0, placed: 0 };
+    return { word: it.word, ico: it.ico, key: it.key, copy: !!copy, misses: 0, placed: 0 };
   }
 
   // Découpe une syllabe : texte simple, lettres muettes (entre parenthèses), sons (entre crochets)
@@ -189,11 +205,12 @@
       const b = el("button", "lec-level");
       b.setAttribute("aria-label", lv.say);
       if (i === nextIdx) b.classList.add("next");
-      // Numéro, puis escalier de barres (1 à 5 barres allumées) : la difficulté se voit sans lire
+      // Numéro, puis escalier de barres (1 à 7 barres allumées) : la difficulté se voit sans lire
       b.appendChild(el("span", "lec-level-num", String(i + 1)));
       const bars = el("span", "lec-level-bars");
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < LEVELS.length; k++) {
         const bar = el("i");
+        bar.style.height = ((k + 1) * 100) / LEVELS.length + "%";
         if (k <= i) bar.classList.add("on");
         bars.appendChild(bar);
       }
@@ -258,6 +275,7 @@
     choicesEl.className = "lec-choices";
     const type = LEVELS[levelIndex].type;
     if (type === "son") buildSon(q);
+    else if (type === "phrase") buildPhrase(q);
     else if (asked % 2 === 0 || syllables(q.word).length === 1) buildA(q);
     else buildB(q);
     asked++;
@@ -367,6 +385,31 @@
       b.setAttribute("aria-label", sayOf(s));
       btns.push({ b, s });
       b.addEventListener("click", () => pick(b, s));
+      choicesEl.appendChild(b);
+    });
+  }
+
+  // Niveau « phrase » : lire la phrase (écrite, non lue) et toucher la bonne image.
+  // Les images fausses n'ont pas leur mot dans la phrase, et deux images ne se répètent pas.
+  function buildPhrase(q) {
+    const low = q.word.toLowerCase();
+    const ok = itemsOf(LEVELS[levelIndex]).filter((o) => o.word !== q.word && o.ico !== q.ico && !low.includes(o.key));
+    const picks = [];
+    KA.shuffle(ok).forEach((o) => { if (picks.length < 2 && !picks.some((p) => p.ico === o.ico)) picks.push(o); });
+
+    const sentence = el("span", "lec-word lec-sentence", q.word);
+    promptEl.appendChild(sentence);
+    say("Lis la phrase et touche la bonne image.");
+
+    let tgt = null;
+    KA.shuffle([q].concat(picks)).forEach((it) => {
+      const b = el("button", "lec-choice pic", it.ico);
+      b.setAttribute("aria-label", it.key);
+      if (it === q) tgt = b;
+      b.addEventListener("click", () => {
+        if (it === q) right(b, q, "Bravo ! " + q.word, 2600);
+        else miss(b, q, "Non. Écoute la phrase : " + q.word, () => tgt, true);
+      });
       choicesEl.appendChild(b);
     });
   }

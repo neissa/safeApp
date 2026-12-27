@@ -1398,7 +1398,18 @@ button:active {
   outline-offset: -6px;
 }
 
-/* Jeux Formes et L'intrus */
+/* Jeux Formes et L'intrus : la rangée des niveaux et le bouton 👤 / 👥 côte à côte */
+.game-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-row .seg {
+  flex: 1;
+  min-width: 0;
+}
+
 .game-help {
   margin: 0;
   text-align: center;
@@ -2363,11 +2374,15 @@ audio {
   font-size: 18px;
 }
 
-.memory-board.turn-red {
+.memory-board.turn-red,
+.shape-choices.turn-red,
+.intrus-grid.turn-red {
   box-shadow: 0 0 0 5px #e53935;
 }
 
-.memory-board.turn-blue {
+.memory-board.turn-blue,
+.shape-choices.turn-blue,
+.intrus-grid.turn-blue {
   box-shadow: 0 0 0 5px #1e88e5;
 }
 
@@ -3138,6 +3153,25 @@ html[data-voice="off"] .speak-btn {
 #calc-game .game-stars {
   font-size: 16px;
   line-height: 1.3;
+}
+
+/* Nombre : bouton 👤 caché hors mode jeu (la règle .chip afficherait quand même) */
+#calc-players[hidden] {
+  display: none;
+}
+
+/* Nombre à deux : cadre rouge ou bleu autour de la scène, à la main de jouer */
+#calc-game .game-scene.turn-red {
+  box-shadow: 0 0 0 5px #e53935, 0 5px 0 var(--shadow);
+}
+
+#calc-game .game-scene.turn-blue {
+  box-shadow: 0 0 0 5px #1e88e5, 0 5px 0 var(--shadow);
+}
+
+/* Score de celui qui a la main : fond blanc, donc texte sombre même en thème sombre */
+#calc-game .memory-score.on {
+  color: #222;
 }
 
 /* Pochettes des chansons Spotify */
@@ -3920,6 +3954,68 @@ html[data-voice="off"] .speak-btn {
   margin: 20px 0;
   font-size: 120px;
   line-height: 1;
+}
+
+/* « Mes fabrications » : photos de défis (js/stars.js) */
+.fame-makes-title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.fame-makes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.fame-make {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+
+.fame-make img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fame-make-ico {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.fame-big {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.fame-big img {
+  width: min(88vw, 80vh);
+  height: min(88vw, 80vh);
+  object-fit: contain;
+  border-radius: 16px;
+  background: #fff;
 }
 
 /* ---------- Prénom et avatar de l'enfant (accueil et menu parent) ---------- */
@@ -5022,7 +5118,7 @@ html[data-voice="off"] .speak-btn {
 .lec-menu {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   padding: 12px;
   flex: 1;
   min-height: 0;
@@ -5038,14 +5134,14 @@ html[data-voice="off"] .speak-btn {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  min-height: 84px;
+  min-height: 54px;
   flex: 1 1 0;
   max-height: 130px;
 }
 .lec-level-num {
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -5053,7 +5149,7 @@ html[data-voice="off"] .speak-btn {
   background: #43a047;
   color: #fff;
   font-family: var(--font-digits);
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
 }
 .lec-level:nth-child(2) .lec-level-num { background: #7cb342; }
@@ -5064,7 +5160,7 @@ html[data-voice="off"] .speak-btn {
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: 40px;
+  height: 34px;
   flex: none;
 }
 .lec-level-bars i {
@@ -5072,11 +5168,6 @@ html[data-voice="off"] .speak-btn {
   border-radius: 3px;
   background: var(--line);
 }
-.lec-level-bars i:nth-child(1) { height: 20%; }
-.lec-level-bars i:nth-child(2) { height: 40%; }
-.lec-level-bars i:nth-child(3) { height: 60%; }
-.lec-level-bars i:nth-child(4) { height: 80%; }
-.lec-level-bars i:nth-child(5) { height: 100%; }
 .lec-level-bars i.on { background: #ffb300; }
 .lec-level-sample {
   flex: 1;
@@ -5167,6 +5258,17 @@ html[data-voice="off"] .speak-btn {
   font-size: clamp(40px, min(16vw, 22vh), 110px);
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
   cursor: pointer;
+}
+.lec-sentence {
+  white-space: normal;
+  text-align: center;
+  font-size: clamp(24px, 7vw, 34px);
+  line-height: 1.3;
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 12px 16px;
+  max-width: 100%;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
 }
 .lec-help {
   width: 64px;
