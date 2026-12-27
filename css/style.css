@@ -1121,12 +1121,12 @@ button:active {
 }
 
 /* Cheval, Snake, Pac-Man, Memory et les autres : les 6 à 7 boutons de niveau tiennent sur une ligne à 320 px */
-.cheval-levels, .snake-levels, .pm-levels, .lab-levels, .puzzle-levels, #memory-levels {
+.cheval-levels, .snake-levels, .pm-levels, .lab-levels, .puzzle-levels, .shapes-levels, #memory-levels {
   gap: 3px;
   padding: 4px;
 }
 
-.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn, .puzzle-levels .seg-btn, #memory-levels .seg-btn {
+.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn, .puzzle-levels .seg-btn, .shapes-levels .seg-btn, #memory-levels .seg-btn {
   min-height: 36px;
   padding: 0 2px;
   font-family: var(--font-digits);
@@ -1134,7 +1134,7 @@ button:active {
   white-space: nowrap;
 }
 
-.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled, .puzzle-levels .seg-btn:disabled, #memory-levels .seg-btn:disabled {
+.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled, .puzzle-levels .seg-btn:disabled, .shapes-levels .seg-btn:disabled, #memory-levels .seg-btn:disabled {
   opacity: 0.4;
 }
 
@@ -1410,16 +1410,49 @@ button:active {
   font-weight: bold;
 }
 
-/* Formes : trois formes en une rangée, dans la zone « fit ». La rangée prend toute la largeur
-   disponible sans dépasser la hauteur (rapport 3 : trois cases carrées côte à côte). */
+/* Formes : la grille (data-n = nombre de choix, posé par js/games.js) prend la largeur disponible
+   sans dépasser la hauteur ; les cases restent carrées. Portrait : 2 et 3 en une rangée, 4 en 2 × 2, 6 en 3 × 2. */
 .shape-choices {
+  --cols: 2;
+  --rows: 1;
   flex: 0 0 auto;
-  width: min(100cqw, 300cqh);
-  aspect-ratio: 3;
+  width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)));
+  aspect-ratio: var(--cols) / var(--rows);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   align-content: center;
   gap: 12px;
+}
+
+.shape-choices[data-n="3"] {
+  --cols: 3;
+}
+
+.shape-choices[data-n="4"] {
+  --cols: 2;
+  --rows: 2;
+}
+
+.shape-choices[data-n="6"] {
+  --cols: 3;
+  --rows: 2;
+}
+
+/* Paysage bas (530 × 320) : les choix tiennent sur une rangée, la zone « fit » peut être plus basse */
+@media (orientation: landscape) and (max-height: 520px) {
+  .shape-choices[data-n="4"] {
+    --cols: 4;
+    --rows: 1;
+  }
+
+  .shape-choices[data-n="6"] {
+    --cols: 6;
+    --rows: 1;
+  }
+
+  #screen-shapes .fit {
+    min-height: 0;
+  }
 }
 
 .shape-btn {
