@@ -105,6 +105,7 @@
       say: (n) => "Piano Simon : record " + plur(n, "une note", "notes"),
     },
     { ico: "🐴", value: () => readNum((KA.ls.get("mcm.cheval", {}) || {}).done), say: (n) => "Cheval : " + plur(n, "un parcours fini", "parcours finis") },
+    { ico: "🟡", value: () => readNum((KA.ls.get("mcm.pacman", {}) || {}).done), say: (n) => "Pac-Man : " + plur(n, "un niveau fini", "niveaux finis") },
   ];
 
   function el(tag, cls, text) {

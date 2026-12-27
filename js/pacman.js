@@ -1,6 +1,7 @@
 /* Panneau Pac-Man, version douce pour les petits : on mange toutes les étoiles ⭐ du labyrinthe.
-   Le fantôme 👻 bouge lentement. Trois vies ❤️ : un contact avec le fantôme fait perdre une vie,
-   et on repart de la case de départ. Les flèches à l'écran (ou du clavier) dirigent Pac-Man. */
+   Six NIVEAUX (même labyrinthe) : plus de fantômes 👻 et des fantômes plus rapides ; le niveau
+   suivant se débloque en finissant le précédent. Trois vies ❤️ : un contact avec un fantôme fait
+   perdre une vie, et on repart de la case de départ. Les flèches à l'écran (ou du clavier) dirigent Pac-Man. */
 (function () {
   "use strict";
 
@@ -25,9 +26,14 @@
   const GHOST_STARTS = [
     { x: 6, y: 5 },
     { x: 11, y: 9 },
+    { x: 1, y: 9 },
   ];
+  // Niveaux : ghosts = nombre de fantômes, every = un tic sur every (1.5 = deux tics sur trois)
+  const LEVELS = [{ ghosts: 1, every: 3 }, { ghosts: 1, every: 2 }, { ghosts: 2, every: 3 }, { ghosts: 2, every: 2 }, { ghosts: 3, every: 2 }, { ghosts: 3, every: 1.5 }];
+  const WORDS = ["un", "deux", "trois", "quatre", "cinq", "six"];
+  const STORE = "mcm.pacman";
   const LIVES_START = 3;
-  const TICK_MS = 220; // le joueur bouge à chaque tic, le fantôme un tic sur deux
+  const TICK_MS = 220; // le joueur bouge à chaque tic, les fantômes selon le niveau
   const DIRS = {
     N: { dx: 0, dy: -1 },
     S: { dx: 0, dy: 1 },
@@ -54,6 +60,9 @@
   let started = false;
   let active = false;
   let resetTimer = null;
+  let done = 0; // nombre de niveaux finis (0 à LEVELS.length)
+  let sel = 0; // index du niveau choisi (0 à LEVELS.length - 1)
+  let levelBox = null;
 
   const key = (x, y) => x + "," + y;
   const isWall = (x, y) => MAP[y][x] === "#";
@@ -68,7 +77,7 @@
     dir = null;
     want = null;
     facing = "E";
-    ghosts = GHOST_STARTS.map((g) => ({ x: g.x, y: g.y, dir: "W" }));
+    ghosts = GHOST_STARTS.slice(0, LEVELS[sel].ghosts).map((g) => ({ x: g.x, y: g.y, dir: "W" }));
   }
 
   function newGame() {
@@ -134,6 +143,54 @@
     return ghosts.some((g) => g.x === player.x && g.y === player.y);
   }
 
+  // Les fantômes bougent un tic sur « every » ; 1.5 = deux tics sur trois
+  function ghostsMove() {
+    const every = LEVELS[sel].every;
+    return every === 1.5 ? tickN % 3 !== 0 : tickN % every === 0;
+  }
+
+  // Stockage lu sans risque : absent ou mal formé = niveau 1
+  function readData() {
+    const d = KA.ls.get(STORE, null);
+    const ok = d && typeof d === "object";
+    done = ok && Number.isInteger(d.done) ? Math.min(Math.max(d.done, 0), LEVELS.length) : 0;
+    sel = ok ? d.sel : 0;
+    const valid = Number.isInteger(sel) && sel >= 0 && sel <= done && sel < LEVELS.length;
+    if (!valid) sel = 0;
+  }
+
+  function save() {
+    KA.ls.set(STORE, { done, sel });
+  }
+
+  // Niveaux : ⭐ fini, 🔒 fermé (désactivé), sinon le numéro ; le niveau choisi est actif
+  function renderLevels() {
+    levelBox.textContent = "";
+    LEVELS.forEach((_, i) => {
+      const b = document.createElement("button");
+      const locked = i > done;
+      const fin = i < done;
+      b.className = "seg-btn" + (i === sel ? " active" : "");
+      b.textContent = i + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
+      b.disabled = locked;
+      b.setAttribute("aria-label", "Niveau " + (i + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
+      b.addEventListener("click", () => choose(i));
+      levelBox.appendChild(b);
+    });
+  }
+
+  // Choisir un niveau arrête la partie en cours et en prépare une nouvelle
+  function choose(i) {
+    sel = i;
+    save();
+    KA.speak("Niveau " + WORDS[i]);
+    stop();
+    clearTimeout(resetTimer);
+    resetTimer = null;
+    newGame();
+    renderLevels();
+  }
+
   function loseLife() {
     lives -= 1;
     if (lives <= 0) {
@@ -154,7 +211,12 @@
 
   function win() {
     stop();
-    KA.speak("Bravo, tu as tout mangé !");
+    done = Math.max(done, sel + 1);
+    if (sel < LEVELS.length - 1) sel += 1;
+    save();
+    KA.speak("Bravo, tu as fini le niveau !");
+    if (KA.stars) KA.stars.add(1);
+    renderLevels();
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => {
       resetTimer = null;
@@ -176,7 +238,7 @@
       loseLife();
       return;
     }
-    if (tickN % 2 === 0) {
+    if (ghostsMove()) {
       moveGhosts();
       if (touched()) {
         loseLife();
@@ -211,10 +273,12 @@
   }
 
   KA.panels.pacman = {
+    LEVELS, // exposé pour les tests
     init(root) {
       board = root.querySelector("#pm-board");
       livesEl = root.querySelector("#pm-lives");
       starsEl = root.querySelector("#pm-stars");
+      levelBox = root.querySelector("#pm-levels");
       // Croix de direction, flèches du clavier et glissement du doigt sur le plateau (js/pad.js)
       KA.pad(root, (d) => press(PAD_DIRS[d]), { swipe: board });
       root.querySelector("#pm-new").addEventListener("click", () => {
@@ -223,6 +287,8 @@
         resetTimer = null;
         newGame();
       });
+      readData();
+      renderLevels();
       newGame();
     },
     enter() {
