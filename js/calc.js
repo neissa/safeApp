@@ -155,13 +155,14 @@
 
   const shuffle = KA.shuffle;
 
-  // Un groupe d'objets
-  function group(count, icon) {
+  // Un groupe d'objets, en grille de 5 colonnes (on compte par paquets de 5).
+  // wide : plus de 10 objets, grille de 10 colonnes ; gone : les derniers objets sont barrés
+  function group(count, icon, { wide = false, gone = 0, part = "" } = {}) {
     const g = document.createElement("span");
-    g.className = "game-group";
+    g.className = "game-group" + (wide ? " wide" : "") + (part ? " part-" + part : "");
     for (let i = 0; i < count; i++) {
       const o = document.createElement("span");
-      o.className = "game-obj";
+      o.className = "game-obj" + (i >= count - gone ? " gone" : "");
       o.textContent = icon;
       g.appendChild(o);
     }
@@ -201,10 +202,31 @@
     const icon = OBJECTS[rnd(0, OBJECTS.length - 1)];
     const scene = document.getElementById("game-scene");
     scene.innerHTML = "";
-    scene.className = "game-scene" + (n > 10 ? " many" : ""); // beaucoup d'objets : plus petits
-    scene.appendChild(group(n, icon));
+    scene.appendChild(group(n, icon, { wide: n > 10 }));
+    document.getElementById("game-sum").hidden = true;
     showChoices();
     KA.speak("Combien y a-t-il d'objets ?");
+  }
+
+  // Pose exactement la question a ? b (plus : + ou −) ; utilisé par addQuestion
+  function ask(a, b, plus) {
+    game.answer = plus ? a + b : a - b;
+    const icon = OBJECTS[rnd(0, OBJECTS.length - 1)];
+    const scene = document.getElementById("game-scene");
+    scene.innerHTML = "";
+    if (plus) {
+      // Deux cadres sur une ligne, le signe + entre les deux
+      scene.append(group(a, icon, { part: "a" }), sign("+"), group(b, icon, { part: "b" }));
+    } else {
+      // Un seul groupe de a objets : les b derniers sont barrés
+      scene.append(group(a, icon, { wide: a > 10, gone: b }));
+    }
+    const sum = document.getElementById("game-sum");
+    sum.hidden = false;
+    sum.textContent = a + (plus ? " + " : " − ") + b;
+    showChoices();
+
+    KA.speak("Combien font " + KA.frNumber(a) + (plus ? " plus " : " moins ") + KA.frNumber(b) + " ?");
   }
 
   // Calculer : deux groupes d'objets, plus ou moins
@@ -220,16 +242,7 @@
       a = rnd(2, game.max);
       b = rnd(1, a - 1);
     }
-    game.answer = plus ? a + b : a - b;
-    const icon = OBJECTS[rnd(0, OBJECTS.length - 1)];
-
-    const scene = document.getElementById("game-scene");
-    scene.innerHTML = "";
-    scene.className = "game-scene" + (a + b > 10 ? " many" : "") + (a + b > 20 ? " lots" : "");
-    scene.append(group(a, icon), sign(plus ? "+" : "−"), group(b, icon));
-    showChoices();
-
-    KA.speak("Combien font " + KA.frNumber(a) + (plus ? " plus " : " moins ") + KA.frNumber(b) + " ?");
+    ask(a, b, plus);
   }
 
   function newQuestion() {
@@ -298,7 +311,7 @@
     keysEl.hidden = on;
     displayEl.hidden = on;
     gameBox.hidden = !on;
-    modeBtn.textContent = on ? "🧮 Calculer" : "🎮 Jouer";
+    modeBtn.textContent = on ? "🧮 Calculette" : "🎮 Jouer";
     if (!on) {
       clearTimeout(lockTimer);
       unlock();
@@ -330,5 +343,6 @@
     leave() {
       if (game.playing) setGame(false);
     },
+    ask,
   };
 })();

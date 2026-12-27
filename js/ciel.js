@@ -1,6 +1,9 @@
 /* Le ciel étoilé : une carte du ciel à faire tourner du doigt.
    Données : data/constellations.js (d3-celestial, Olaf Frohn, BSD-3-Clause).
-   Projection stéréographique centrée sur un point ; l'est est à gauche, comme sur une carte du ciel. */
+   Projection stéréographique centrée sur un point ; l'est est à gauche, comme sur une carte du ciel.
+   Modes (🌙 ce soir par défaut, puis les saisons à 22 h, puis tout le ciel) : seules les constellations
+   connues et visibles (hauteur ≥ 20°) au moment du mode sont dessinées et touchables.
+   Lieu : la position de l'appareil (demandée à l'entrée dans l'écran, gardée dans mcm.ciel.geo), sinon Paris. */
 (function () {
   "use strict";
 
@@ -13,6 +16,17 @@
   const TAP_RADIUS = 42; // px : distance max entre le doigt et une constellation
   // Constellations célèbres : pour 🎲 et pour 🎯
   const FAMOUS = ["UMa", "Ori", "Cas", "Cyg", "Leo", "Sco", "Tau", "Cru", "Lyr", "Gem", "Cnc", "Sgr", "UMi", "Peg", "Aql"];
+  // Constellations connues : seules celles-ci apparaissent dans les modes 1 à 5
+  const NOTABLE = ["UMa","UMi","Cas","Cep","Dra","Cyg","Lyr","Aql","Her","Boo","CrB","Leo","Vir","Lib","Sco","Sgr","Cap","Aqr","Psc","Ari","Tau","Gem","Cnc","Ori","CMa","CMi","Aur","Per","And","Peg","Del","Oph","Cru","Cen","Car","PsA"];
+  // Modes : date [mois, jour] à 22 h (null = ce soir) ; « all » = tout le ciel
+  const MODES = [
+    { id: "soir", ico: "🌙", name: "Ce soir", say: "Le ciel de ce soir", date: null },
+    { id: "printemps", ico: "🌸", name: "Printemps", say: "Le ciel du printemps", date: [3, 15] },
+    { id: "ete", ico: "☀️", name: "Été", say: "Le ciel de l'été", date: [6, 15] },
+    { id: "automne", ico: "🍂", name: "Automne", say: "Le ciel de l'automne", date: [9, 15] },
+    { id: "hiver", ico: "❄️", name: "Hiver", say: "Le ciel de l'hiver", date: [0, 15] },
+    { id: "tout", ico: "🌌", name: "Tout le ciel", say: "Tout le ciel", all: true },
+  ];
   // Étoile polaire et les deux « étoiles gardes » de la casserole (Merak, Dubhe) qui la montrent
   const POLARIS = [37.95, 89.26];
   const MERAK = [165.4603, 56.3824];
@@ -24,8 +38,11 @@
 
   let root, wrapEl, canvas, ctx, banner, bannerIco, bannerName, loadingEl, findBtn;
   let gameBox, againBtn, quitBtn; // boutons 🔁 et ✖️ dans le bandeau (en partie)
+  let modeBtn, modeMenu, modeOpts = []; // menu des modes (en haut à droite)
   let data = null; // liste des constellations, une fois chargée
   let byId = {};
+  let mode = MODES[0]; // mode affiché (🌙 ce soir par défaut)
+  let shown = null; // ids des constellations du mode ; null = toutes
   let loading = false;
   let W = 0;
   let H = 0;
@@ -45,6 +62,84 @@
   let frameQueued = false;
 
   // ---------- Données ----------
+  // Temps sidéral local en degrés (longitude est positive)
+  function lstDeg(date, lon) {
+    const jd = date.getTime() / 86400000 + 2440587.5;
+    return 280.46061837 + 360.98564736629 * (jd - 2451545) + lon;
+  }
+
+  // Ids des constellations connues (NOTABLE) dont le centre est à 20° ou plus au-dessus de l'horizon,
+  // ou qui ne se couchent jamais à cette latitude
+  function visibleIds(date, lat, lon) {
+    const lst = lstDeg(date, lon) * D2R;
+    const la = lat * D2R;
+    return NOTABLE.filter((id) => {
+      const c = byId[id];
+      if (!c) return false;
+      const dec = c.c[1] * D2R;
+      const s = Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(lst - c.c[0] * D2R);
+      // Toujours au-dessus de l'horizon ici (Grande Ourse, Cassiopée… en France) : on la montre toute l'année
+      const neverSets = c.c[1] * Math.sign(lat) + Math.abs(lat) - 90 >= 5;
+      return neverSets || Math.asin(clamp(s, -1, 1)) >= 20 * D2R;
+    });
+  }
+
+  // Position valide : nombres finis, lat dans [-90, 90], lon dans [-180, 180]
+  function validGeo(g) {
+    return !!g && Number.isFinite(g.lat) && Number.isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180;
+  }
+
+  // Lieu du calcul : la dernière position de l'appareil (mcm.ciel.geo), sinon Paris
+  function site() {
+    const g = KA.ls.get("mcm.ciel.geo", null);
+    return validGeo(g) ? { lat: g.lat, lon: g.lon } : KA.config.fallbackLocation;
+  }
+
+  // Position de l'appareil, demandée à l'entrée dans l'écran (une fois par entrée, repli silencieux).
+  // Si elle diffère de plus d'un degré, on recalcule le mode et on recentre ; si l'écran est fermé, on garde seulement la position.
+  function askPlace() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const g = { lat: p.coords.latitude, lon: p.coords.longitude };
+        if (!validGeo(g)) return;
+        const cur = site();
+        KA.ls.set("mcm.ciel.geo", g);
+        if (!root.classList.contains("active")) return; // écran quitté : pas de redessin
+        if (!mode.all && (Math.abs(g.lat - cur.lat) > 1 || Math.abs(g.lon - cur.lon) > 1)) {
+          stopFind();
+          applyMode(mode, false);
+        }
+      },
+      () => {}, // refus ou échec : on garde le lieu courant, sans message
+      { timeout: 8000, maximumAge: 3600000 }
+    );
+  }
+
+  // Date du mode : 22 h, à la date du mode (ou aujourd'hui pour « ce soir »)
+  function modeTime(m) {
+    const n = new Date();
+    const [mo, d] = m.date || [n.getMonth(), n.getDate()];
+    return new Date(n.getFullYear(), mo, d, 22, 0);
+  }
+
+  // Une constellation fait-elle partie du mode ?
+  function on(c) {
+    return !shown || shown.has(c.id);
+  }
+
+  // Étoile polaire et casserole : montrées si la Grande Ourse ou la Petite Ourse sont dans le mode
+  function polarisOn() {
+    return !shown || shown.has("UMa") || shown.has("UMi");
+  }
+
+  // Candidates pour 🎲 et 🎯 : les célèbres du mode, sinon toutes celles du mode
+  function candidates(exclude) {
+    let p = FAMOUS.filter((id) => id !== exclude && on(byId[id]));
+    if (p.length < 3) p = data.filter((c) => c.id !== exclude && on(c)).map((c) => c.id);
+    return p;
+  }
+
   function prepare(list) {
     byId = {};
     for (const c of list) {
@@ -75,6 +170,7 @@
       .then((list) => {
         prepare(list);
         data = list;
+        applyMode(mode, true); // les constellations du mode ne sont connues qu'à présent
         loading = false;
         loadingEl.hidden = true;
         requestDraw();
@@ -219,6 +315,7 @@
     const sc = scale();
     // Lignes de chaque constellation
     for (const c of data) {
+      if (!on(c)) continue;
       const hot = c.id === sel || flashing(c.id, now);
       ctx.strokeStyle = hot ? "#ffd54a" : "rgba(150, 195, 255, 0.45)";
       ctx.lineWidth = hot ? 3.5 : 1.5;
@@ -241,7 +338,7 @@
 
     // Astérismes (la casserole de la Grande Ourse) : traits dorés, visibles en permanence
     for (const c of data) {
-      if (!c.a) continue;
+      if (!c.a || !on(c)) continue;
       const hot = c.id === sel || flashing(c.id, now);
       ctx.strokeStyle = "#ffd54a";
       ctx.lineWidth = hot ? 5 : 3.5;
@@ -271,7 +368,7 @@
     ctx.lineWidth = 2;
     ctx.beginPath();
     let penG = false;
-    for (const q of [...arcPoints(MERAK, DUBHE, 20), ...arcPoints(DUBHE, POLARIS, 20)]) {
+    for (const q of polarisOn() ? [...arcPoints(MERAK, DUBHE, 20), ...arcPoints(DUBHE, POLARIS, 20)] : []) {
       const s = screenOf(q[0], q[1]);
       if (!s) {
         penG = false;
@@ -286,6 +383,7 @@
 
     // Sommets : point blanc avec un léger halo (plus gros et doré pour les astérismes)
     for (const c of data) {
+      if (!on(c)) continue;
       const hot = c.id === sel || flashing(c.id, now);
       for (const seg of c.l) {
         for (const p of seg) {
@@ -306,7 +404,7 @@
     }
 
     // Étoile polaire : halo fixe (la boucle n'est pas continue), croix de rayons et point
-    const pol = screenOf(POLARIS[0], POLARIS[1]);
+    const pol = polarisOn() ? screenOf(POLARIS[0], POLARIS[1]) : null;
     if (pol) {
       const hg = ctx.createRadialGradient(pol[0], pol[1], 0, pol[0], pol[1], 16);
       hg.addColorStop(0, "rgba(255, 251, 224, 0.95)");
@@ -334,6 +432,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const c of data) {
+      if (!on(c)) continue;
       const hot = c.id === sel || flashing(c.id, now);
       const size = c.rad * sc;
       if (!hot && size < 16) continue;
@@ -424,6 +523,7 @@
     let best = null;
     let bestD = TAP_RADIUS;
     for (const c of data) {
+      if (!on(c)) continue;
       let d = Infinity;
       const cs = screenOf(c.c[0], c.c[1]);
       if (cs) d = Math.hypot(cs[0] - x, cs[1] - y);
@@ -461,7 +561,7 @@
     clearTimeout(nextTimer);
     nextTimer = null;
     flash = null;
-    const pool = FAMOUS.filter((id) => id !== lastAsked);
+    const pool = candidates(lastAsked);
     const id = pool[Math.floor(Math.random() * pool.length)];
     const c = byId[id];
     lastAsked = id;
@@ -624,7 +724,7 @@
       const now = performance.now();
       if (!drag.moved && now - drag.t0 < 600) {
         // Appui court sans glisser : on choisit la constellation touchée
-        const pol = find ? null : screenOf(POLARIS[0], POLARIS[1]);
+        const pol = find || !polarisOn() ? null : screenOf(POLARIS[0], POLARIS[1]);
         if (pol && Math.hypot(pol[0] - drag.x, pol[1] - drag.y) < 30) {
           // L'Étoile polaire n'est pas une constellation : on explique, rien n'est allumé
           sel = null;
@@ -671,7 +771,7 @@
     if (!data) return;
     const prev = sel;
     stopFind();
-    const pool = FAMOUS.filter((id) => id !== prev);
+    const pool = candidates(prev);
     const id = pool[Math.floor(Math.random() * pool.length)];
     const c = byId[id];
     sel = id;
@@ -681,8 +781,61 @@
     requestDraw();
   }
 
+  // ---------- Modes ----------
+  // Ne montre que les constellations du mode et recentre la vue sur son milieu du ciel (saut direct si instant)
+  function applyMode(m, instant) {
+    mode = m;
+    let ra = HOME.ra;
+    let dec = HOME.dec;
+    if (m.all) {
+      shown = null;
+    } else {
+      const t = modeTime(m);
+      const p = site();
+      shown = new Set(visibleIds(t, p.lat, p.lon));
+      ra = wrap180(lstDeg(t, p.lon));
+      dec = p.lat;
+    }
+    if (instant) {
+      anim = null;
+      view.ra = ra;
+      view.dec = dec;
+      view.zoom = 1;
+    } else {
+      goTo(ra, dec, 1);
+    }
+    requestDraw();
+  }
+
+  function refreshModeMenu() {
+    modeBtn.querySelector("span").textContent = mode.ico;
+    modeBtn.setAttribute("aria-label", "Quel ciel : " + mode.name);
+    modeOpts.forEach((b) => {
+      const cur = b.dataset.mode === mode.id;
+      b.classList.toggle("on", cur);
+      b.setAttribute("aria-pressed", cur ? "true" : "false");
+    });
+  }
+
+  function closeModeMenu() {
+    modeMenu.hidden = true;
+    modeBtn.setAttribute("aria-expanded", "false");
+  }
+
+  // Choisir un mode : on arrête la constellation allumée et la partie 🎯, puis on le dit à voix haute
+  function chooseMode(m) {
+    stopFind();
+    closeModeMenu();
+    KA.ls.set("mcm.ciel.mode", m.id);
+    applyMode(m, false);
+    refreshModeMenu();
+    KA.speak(m.say);
+  }
+
   // ---------- Panneau ----------
   KA.panels.ciel = {
+    visibleIds,
+    shownIds: () => (shown ? [...shown] : null), // ids montrés (null = tout) : pour le test
     init(r) {
       root = r;
       wrapEl = root.querySelector("#ciel-wrap");
@@ -693,6 +846,23 @@
       bannerName = root.querySelector("#ciel-banner-name");
       loadingEl = root.querySelector("#ciel-loading");
       findBtn = root.querySelector("#ciel-find");
+      modeBtn = root.querySelector("#ciel-mode-btn");
+      modeMenu = root.querySelector("#ciel-mode-menu");
+      modeOpts = Array.from(modeMenu.querySelectorAll("[data-mode]"));
+      mode = MODES.find((m) => m.id === KA.ls.get("mcm.ciel.mode", "")) || MODES[0];
+      applyMode(mode, true);
+      refreshModeMenu();
+      // Menu des modes : ouvre ou ferme ; un appui ailleurs le referme (comme le menu de vitesse du Snake)
+      modeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = modeMenu.hidden;
+        modeMenu.hidden = !open;
+        modeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      modeOpts.forEach((b) => b.addEventListener("click", () => chooseMode(MODES.find((m) => m.id === b.dataset.mode))));
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest || !e.target.closest(".dropdown")) closeModeMenu();
+      });
       gameBox = document.createElement("span");
       gameBox.style.display = "none";
       againBtn = mkBtn("🔁", "Réentendre la question", replay);
@@ -732,10 +902,12 @@
     enter() {
       resize();
       load();
+      askPlace();
       requestDraw();
     },
     leave() {
       if (find) stopFind();
+      closeModeMenu();
       clearTimeout(nextTimer);
       nextTimer = null;
       flash = null;

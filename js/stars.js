@@ -107,6 +107,7 @@
     { ico: "🐴", value: () => readNum((KA.ls.get("mcm.cheval", {}) || {}).done), say: (n) => "Cheval : " + plur(n, "un parcours fini", "parcours finis") },
     { ico: "🟡", value: () => readNum((KA.ls.get("mcm.pacman", {}) || {}).done), say: (n) => "Pac-Man : " + plur(n, "un niveau fini", "niveaux finis") },
     { ico: "🗺️", value: () => readNum((KA.ls.get("mcm.labyrinthe", {}) || {}).done), say: (n) => "Labyrinthe : " + plur(n, "un niveau fini", "niveaux finis") },
+    { ico: "🃏", value: () => readNum((KA.ls.get("mcm.memory", {}) || {}).done), say: (n) => "Memory : " + plur(n, "un niveau fini", "niveaux finis") },
   ];
 
   function el(tag, cls, text) {

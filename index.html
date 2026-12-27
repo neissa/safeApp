@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="d975bee4dde0">
-  <meta name="app-built" content="2026-12-27 11:04">
+  <meta name="app-version" content="a7759027ff50">
+  <meta name="app-built" content="2026-12-27 11:18">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=edfd97fb25">
+  <link rel="stylesheet" href="css/style.css?v=877c256b94">
 </head>
 <body>
 <div id="app">
@@ -284,6 +284,7 @@
         <button class="seg-btn" data-max="10" aria-label="Jusqu'à dix" data-say="Jusqu'à dix">🐥 10</button>
         <button class="seg-btn" data-max="20" aria-label="Jusqu'à vingt" data-say="Jusqu'à vingt">🐔 20</button>
       </div>
+      <p id="game-sum" class="game-sum" hidden></p>
       <div id="game-scene" class="game-scene"></div>
       <div id="game-choices" class="game-choices"></div>
       <p id="game-stars" class="game-stars"></p>
@@ -525,10 +526,22 @@
 
   <!-- CIEL ÉTOILÉ -->
   <section id="screen-ciel" class="screen">
-    <header class="bar">
+    <header class="bar bar-wide">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🌌 Étoiles</h2>
-      <span></span>
+      <div class="bar-actions">
+        <div class="dropdown">
+          <button class="chip dd-btn" id="ciel-mode-btn" aria-haspopup="true" aria-expanded="false" aria-label="Quel ciel"><span>🌙</span></button>
+          <div class="dd-menu dd-speed" id="ciel-mode-menu" hidden>
+            <button class="ciel-mode-opt" data-mode="soir" aria-pressed="true">🌙 Ce soir</button>
+            <button class="ciel-mode-opt" data-mode="printemps" aria-pressed="false">🌸 Printemps</button>
+            <button class="ciel-mode-opt" data-mode="ete" aria-pressed="false">☀️ Été</button>
+            <button class="ciel-mode-opt" data-mode="automne" aria-pressed="false">🍂 Automne</button>
+            <button class="ciel-mode-opt" data-mode="hiver" aria-pressed="false">❄️ Hiver</button>
+            <button class="ciel-mode-opt" data-mode="tout" aria-pressed="false">🌌 Tout le ciel</button>
+          </div>
+        </div>
+      </div>
     </header>
     <div id="ciel-wrap" class="ciel-wrap">
       <canvas id="ciel-canvas" class="ciel-canvas" aria-label="Carte du ciel étoilé"></canvas>
@@ -1137,7 +1150,7 @@
 
 <script src="js/core.js?v=06f696b7cd"></script>
 <script src="js/ui.js?v=9ff3da77bf"></script>
-<script src="js/stars.js?v=efe2c64c10"></script>
+<script src="js/stars.js?v=0bee5364bb"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
 <script src="js/draw.js?v=0f2fed2cf9"></script>
 <script src="js/coloriage-images.js?v=225d91de1a"></script>
@@ -1145,7 +1158,7 @@
 <script src="js/coloriage-photo.js?v=1dcadc0388"></script>
 <script src="js/coloriage.js?v=cc3a8f270c"></script>
 <script src="js/notes.js?v=0b82255267"></script>
-<script src="js/calc.js?v=63f58f6cca"></script>
+<script src="js/calc.js?v=ab21b0aa31"></script>
 <script src="js/gallery.js?v=cc86c7c5a3"></script>
 <script src="js/music.js?v=38de2e3315"></script>
 <script src="js/recorder.js?v=8c59ad9352"></script>
@@ -1157,7 +1170,7 @@
 <script src="js/home.js?v=c82193d77b"></script>
 <script src="js/raptor.js?v=1ecf6d4917"></script>
 <script src="js/piano.js?v=d56a98183d"></script>
-<script src="js/memory.js?v=cec44c2989"></script>
+<script src="js/memory.js?v=bce101ed29"></script>
 <script src="js/timer.js?v=bf330b1f6e"></script>
 <script src="js/games.js?v=95d94f300d"></script>
 <script src="js/snake.js?v=a2c6e515b3"></script>
@@ -1179,7 +1192,7 @@
 <script src="js/tracer.js?v=5ab2358f6a"></script>
 <script src="js/scene.js?v=a1f1802758"></script>
 <script src="js/rythmes.js?v=80657a914e"></script>
-<script src="js/ciel.js?v=866f765e48"></script>
+<script src="js/ciel.js?v=36b0efe4f7"></script>
 <script src="js/globe.js?v=8a7043b1bd"></script>
 <script src="js/fusees.js?v=489e05cf58"></script>
 <script src="js/bestiaire.js?v=b265df89f1"></script>

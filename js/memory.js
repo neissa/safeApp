@@ -1,16 +1,21 @@
 /* Panneau Memory : retourner deux cartes à la fois et trouver les paires identiques.
-   Quatre niveaux, en colonnes × lignes : 3×2, 4×4, 5×4, 6×6. Toutes les cartes vont par paire. */
+   Six NIVEAUX, en colonnes × lignes, du plus facile au plus dur : le niveau suivant se débloque
+   en finissant le précédent (même système que le Labyrinthe). Toutes les cartes vont par paire. */
 (function () {
   "use strict";
 
   const KA = window.KA;
   const LEVELS = [
+    { cols: 2, rows: 2 },
     { cols: 3, rows: 2 },
+    { cols: 4, rows: 3 },
     { cols: 4, rows: 4 },
     { cols: 5, rows: 4 },
     { cols: 6, rows: 6 },
   ];
-  const DEFAULT_LEVEL = 1; // 4 × 4
+  const WORDS = ["un", "deux", "trois", "quatre", "cinq", "six"];
+  const STORE = "mcm.memory";
+  const NEXT_MS = 3000; // délai avant la partie suivante, au niveau choisi
   const EMOJIS = [
     "🐶", "🐱", "🐸", "🦊", "🐼", "🐵", "🦁", "🐷", "🐮", "🐰",
     "🐻", "🐨", "🐯", "🐙", "🐠", "🦋", "🐝", "🐞", "🦄",
@@ -20,7 +25,8 @@
   let movesEl = null;
   let msgEl = null;
   let levelBox = null;
-  let levelIndex = DEFAULT_LEVEL;
+  let done = 0; // nombre de niveaux finis (0 à LEVELS.length)
+  let sel = 0; // index du niveau choisi (0 à LEVELS.length - 1)
   let cards = [];
   let first = null; // index de la première carte retournée
   let lock = false; // vrai pendant la vérification d'une paire
@@ -31,6 +37,8 @@
   let playersBtn = null;
   let turn = 0; // deux joueurs : 0 = rouge, 1 = bleu
   let scores = [0, 0];
+  let nextTimer = null; // partie suivante, après une victoire
+  let active = false; // vrai quand l'écran Memory est ouvert
 
   const shuffle = KA.shuffle;
 
@@ -68,14 +76,26 @@
         KA.speak("Bravo, tu as gagné !");
       }
       KA.stars && KA.stars.add(1);
+      // Niveau suivant débloqué et choisi ; au dernier niveau on reste dessus
+      done = Math.max(done, sel + 1);
+      if (sel < LEVELS.length - 1) sel += 1;
+      save();
+      renderLevels();
+      clearTimeout(nextTimer);
+      nextTimer = setTimeout(() => {
+        nextTimer = null;
+        if (active) newGame();
+      }, NEXT_MS);
     }
   }
 
   function newGame() {
     gen += 1;
+    clearTimeout(nextTimer);
+    nextTimer = null;
     turn = 0;
     scores = [0, 0];
-    const level = LEVELS[levelIndex];
+    const level = LEVELS[sel];
     const pairs = (level.cols * level.rows) / 2;
     const deck = [];
     shuffle(EMOJIS.slice())
@@ -150,10 +170,43 @@
     playersBtn.dataset.say = label;
   }
 
-  function setLevel(index) {
-    levelIndex = index;
-    levelBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.level) === index));
+  // Stockage lu sans risque : absent ou mal formé = niveau 1
+  function readData() {
+    const d = KA.ls.get(STORE, null);
+    const ok = d && typeof d === "object";
+    done = ok && Number.isInteger(d.done) ? Math.min(Math.max(d.done, 0), LEVELS.length) : 0;
+    sel = ok ? d.sel : 0;
+    const valid = Number.isInteger(sel) && sel >= 0 && sel <= done && sel < LEVELS.length;
+    if (!valid) sel = 0;
+  }
+
+  function save() {
+    KA.ls.set(STORE, { done, sel });
+  }
+
+  // Niveaux : ⭐ fini, 🔒 fermé (désactivé), sinon le numéro ; le niveau choisi est actif
+  function renderLevels() {
+    levelBox.textContent = "";
+    LEVELS.forEach((_, i) => {
+      const b = document.createElement("button");
+      const locked = i > done;
+      const fin = i < done;
+      b.className = "seg-btn" + (i === sel ? " active" : "");
+      b.textContent = i + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
+      b.disabled = locked;
+      b.setAttribute("aria-label", "Niveau " + (i + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
+      b.addEventListener("click", () => choose(i));
+      levelBox.appendChild(b);
+    });
+  }
+
+  // Choisir un niveau lance une nouvelle partie à ce niveau
+  function choose(i) {
+    sel = i;
+    save();
+    KA.speak("Niveau " + WORDS[i]);
     newGame();
+    renderLevels();
   }
 
   KA.panels.memory = {
@@ -162,16 +215,6 @@
       movesEl = root.querySelector("#memory-moves");
       msgEl = root.querySelector("#memory-msg");
       levelBox = root.querySelector("#memory-levels");
-
-      LEVELS.forEach((level, index) => {
-        const b = document.createElement("button");
-        b.className = "seg-btn";
-        b.dataset.level = index;
-        b.textContent = level.cols + " × " + level.rows;
-        b.setAttribute("aria-label", "Niveau " + level.cols + " colonnes par " + level.rows + " lignes");
-        b.addEventListener("click", () => setLevel(index));
-        levelBox.appendChild(b);
-      });
       root.querySelector("#memory-new").addEventListener("click", newGame);
 
       playersBtn = root.querySelector("#memory-players");
@@ -184,7 +227,19 @@
         KA.speak(playersBtn.dataset.say);
         newGame();
       });
-      setLevel(levelIndex);
+      readData();
+      renderLevels();
+      newGame();
     },
+    enter() {
+      active = true;
+      if (matched === cards.length) newGame(); // victoire restée à l'écran : on repart
+    },
+    leave() {
+      active = false;
+      clearTimeout(nextTimer);
+      nextTimer = null;
+    },
+    LEVELS, // exposé pour les tests
   };
 })();
