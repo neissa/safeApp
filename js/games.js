@@ -1,5 +1,5 @@
-/* Deux jeux sans lecture : « Formes » (six niveaux à finir : une série de bonnes réponses par niveau, une étoile par niveau fini)
-   et « L'intrus » (trouve l'image qui n'a rien à faire là, une étoile par bonne réponse).
+/* Deux jeux sans lecture, chacun à six niveaux à finir (une série de bonnes réponses par niveau, une étoile par niveau fini) :
+   « Formes » et « L'intrus » (trouve l'image qui n'a rien à faire là ; niveaux 4 à 6 : familles proches).
    Les consignes sont dites à voix haute. */
 (function () {
   "use strict";
@@ -7,12 +7,6 @@
   const KA = window.KA;
 
   const shuffle = KA.shuffle;
-
-  function starText(n) {
-    if (!n) return "Trouve la bonne réponse pour gagner une étoile";
-    const shown = Math.min(n, 20);
-    return "⭐".repeat(shown) + (n > 20 ? " +" + (n - 20) : "");
-  }
 
   // Évite de garder un timer après avoir quitté le panneau
   function makeTimer() {
@@ -23,6 +17,45 @@
       t.list = [];
     };
     return t;
+  }
+
+  // Jeux à niveaux (Formes, L'intrus) : avancement { done, sel } dans KA.ls, lecture défensive
+  function readLevels(st, key, count) {
+    const d = KA.ls.get(key, null);
+    const ok = d && typeof d === "object";
+    st.done = ok && Number.isInteger(d.done) ? Math.min(Math.max(d.done, 0), count) : 0;
+    st.sel = ok && Number.isInteger(d.sel) ? d.sel : 0;
+    const valid = st.sel >= 0 && st.sel <= st.done && st.sel < count;
+    if (!valid) st.sel = 0;
+  }
+
+  function saveLevels(st, key) {
+    KA.ls.set(key, { done: st.done, sel: st.sel });
+  }
+
+  // Niveau fini : une étoile, le niveau suivant s'ouvre (au dernier, on reste dessus)
+  function levelDone(st, key, count) {
+    KA.speak("Bravo, tu as fini le niveau !");
+    KA.stars && KA.stars.add(1);
+    st.done = Math.max(st.done, st.sel + 1);
+    st.sel = Math.min(st.sel + 1, count - 1);
+    saveLevels(st, key);
+  }
+
+  // Rangée de niveaux : ⭐ fini, 🔒 fermé (désactivé), sinon le numéro ; le niveau choisi est actif
+  function renderLevelRow(box, st, count, pick) {
+    box.textContent = "";
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("button");
+      const locked = i > st.done;
+      const fin = i < st.done;
+      b.className = "seg-btn" + (i === st.sel ? " active" : "");
+      b.textContent = i + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
+      b.disabled = locked;
+      b.setAttribute("aria-label", "Niveau " + (i + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
+      b.addEventListener("click", () => pick(i));
+      box.appendChild(b);
+    }
   }
 
   // ---------- Formes ----------
@@ -180,51 +213,18 @@
 
   // Niveau fini : une étoile, le niveau suivant s'ouvre et se choisit (au dernier, on reste dessus)
   function finishLevel() {
-    KA.speak("Bravo, tu as fini le niveau !");
-    KA.stars && KA.stars.add(1);
-    shapes.done = Math.max(shapes.done, shapes.sel + 1);
-    shapes.sel = Math.min(shapes.sel + 1, LEVELS.length - 1);
-    saveShapes();
-    renderLevels();
+    levelDone(shapes, "mcm.shapes", LEVELS.length);
+    renderLevelRow(shapesLevels, shapes, LEVELS.length, chooseLevel);
     shapes.timer.later(() => {
       if (shapes.active) startSeries();
     }, 2000);
   }
 
-  function readShapes() {
-    const d = KA.ls.get("mcm.shapes", null);
-    const ok = d && typeof d === "object";
-    shapes.done = ok && Number.isInteger(d.done) ? Math.min(Math.max(d.done, 0), LEVELS.length) : 0;
-    shapes.sel = ok && Number.isInteger(d.sel) ? d.sel : 0;
-    const valid = shapes.sel >= 0 && shapes.sel <= shapes.done && shapes.sel < LEVELS.length;
-    if (!valid) shapes.sel = 0;
-  }
-
-  function saveShapes() {
-    KA.ls.set("mcm.shapes", { done: shapes.done, sel: shapes.sel });
-  }
-
-  // Niveaux : ⭐ fini, 🔒 fermé (désactivé), sinon le numéro ; le niveau choisi est actif
-  function renderLevels() {
-    shapesLevels.textContent = "";
-    LEVELS.forEach((_, i) => {
-      const b = document.createElement("button");
-      const locked = i > shapes.done;
-      const fin = i < shapes.done;
-      b.className = "seg-btn" + (i === shapes.sel ? " active" : "");
-      b.textContent = i + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
-      b.disabled = locked;
-      b.setAttribute("aria-label", "Niveau " + (i + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
-      b.addEventListener("click", () => chooseLevel(i));
-      shapesLevels.appendChild(b);
-    });
-  }
-
   // Choisir un niveau recommence une série ; la consigne attend que « Niveau … » soit dit
   function chooseLevel(i) {
     shapes.sel = i;
-    saveShapes();
-    renderLevels();
+    saveLevels(shapes, "mcm.shapes");
+    renderLevelRow(shapesLevels, shapes, LEVELS.length, chooseLevel);
     shapes.timer.clear();
     shapes.busy = true;
     shapes.streak = 0;
@@ -242,8 +242,8 @@
       shapesRoot = root;
       shapesLevels = root.querySelector("#shapes-levels");
       root.querySelector("#shapes-say").addEventListener("click", shapesSay);
-      readShapes();
-      renderLevels();
+      readLevels(shapes, "mcm.shapes", LEVELS.length);
+      renderLevelRow(shapesLevels, shapes, LEVELS.length, chooseLevel);
     },
     enter() {
       shapes.active = true;
@@ -256,28 +256,77 @@
   };
 
   // ---------- L'intrus ----------
+  // Familles faciles (très différentes entre elles)
   const CATEGORIES = [
     ["🐶", "🐱", "🐸", "🦊", "🐼", "🐵", "🦁", "🐷"],
-    ["🍎", "🍌", "🍇", "🍓", "🍉", "🍒"],
+    ["🍎", "🍌", "🍇", "🍓", "🍉", "🍒", "🍑", "🍍"],
     ["🚗", "🚌", "🚲", "🚂", "🚜", "🛵"],
-    ["🥕", "🥦", "🌽", "🍅", "🥔", "🍆"],
+    ["🥕", "🥦", "🌽", "🍅", "🥔", "🍆", "🥒", "🧅"],
+    ["👕", "👖", "👗", "🧦", "🧤", "🧢", "👟", "🧣"],
+  ];
+  // Paires de familles proches : la question prend sa famille principale et son intrus dans la même paire
+  const PAIRS = [
+    [
+      ["🐄", "🐖", "🐑", "🐓", "🐎", "🐐", "🦆", "🐇"],
+      ["🦁", "🐯", "🐘", "🦒", "🦓", "🐒", "🐻", "🦊"],
+    ],
+    [CATEGORIES[1], CATEGORIES[3]],
+    [
+      ["🚗", "🚌", "🚲", "🚂", "🚜", "🛵", "🚚", "🚓"],
+      ["✈️", "🚁", "🚀", "⛵", "🚢", "🎈", "🛶", "🪂"],
+    ],
+    [
+      ["🐟", "🐬", "🐳", "🦈", "🐙", "🦀", "🐠", "🦞"],
+      ["🐦", "🦅", "🦉", "🦆", "🦜", "🦋", "🐝", "🕊️"],
+    ],
+    [
+      ["🍰", "🍩", "🍪", "🍫", "🍭", "🧁", "🍦", "🍬"],
+      ["🍕", "🍔", "🌭", "🍟", "🥪", "🧀", "🥨", "🌮"],
+    ],
+    [
+      ["🎸", "🥁", "🎹", "🎺", "🎻", "🪗", "🎷", "🪘"],
+      ["⚽", "🏀", "🎾", "🏐", "🏓", "🏸", "🥊", "⛸️"],
+    ],
   ];
 
-  const intrus = { active: false, busy: false, items: [], stars: 0, timer: makeTimer() };
+  // Six niveaux : n images, n - 1 de la famille principale et 1 intruse ; pair : familles proches (PAIRS)
+  const INTRUS_LEVELS = [{ n: 3 }, { n: 4 }, { n: 6 }, { n: 4, pair: true }, { n: 6, pair: true }, { n: 9, pair: true }];
+  const INTRUS_KEY = "mcm.intrus";
+
+  // Une question : la famille principale et celle de l'intrus, qui ne se mélangent jamais avec un même emoji
+  function makeIntrusRound(L) {
+    let main, other;
+    if (L.pair) {
+      const p = pickOne(PAIRS);
+      [main, other] = Math.random() < 0.5 ? p : [p[1], p[0]];
+    } else {
+      [main, other] = shuffle(CATEGORIES.slice());
+    }
+    const picked = shuffle(main.slice()).slice(0, L.n - 1);
+    const oddOne = pickOne(other.filter((e) => !picked.includes(e)));
+    return shuffle(picked.map((e) => ({ emoji: e, odd: false })).concat([{ emoji: oddOne, odd: true }]));
+  }
+
+  const intrus = { active: false, busy: false, items: [], done: 0, sel: 0, streak: 0, timer: makeTimer() };
   let intrusRoot = null;
+  let intrusLevels = null;
 
   function intrusSay() {
     KA.speak("Trouve l'intrus");
   }
 
+  // Cinq ronds : verts pour les bonnes réponses de la série
+  function showIntrusProgress() {
+    intrusRoot.querySelector("#intrus-stars").textContent = "🟢".repeat(intrus.streak) + "⚪".repeat(SERIES - intrus.streak);
+  }
+
   function newIntrusRound() {
     intrus.timer.clear();
     intrus.busy = false;
-    const cats = shuffle(CATEGORIES.slice());
-    const main = shuffle(cats[0].slice()).slice(0, 3);
-    const odd = shuffle(cats[1].slice())[0];
-    intrus.items = shuffle(main.map((e) => ({ emoji: e, odd: false })).concat([{ emoji: odd, odd: true }]));
+    const L = INTRUS_LEVELS[intrus.sel];
+    intrus.items = makeIntrusRound(L);
     const grid = intrusRoot.querySelector("#intrus-grid");
+    grid.dataset.n = L.n;
     grid.innerHTML = "";
     intrus.items.forEach((it) => {
       const b = document.createElement("button");
@@ -288,23 +337,32 @@
       b.addEventListener("click", () => answerIntrus(it, b));
       grid.appendChild(b);
     });
-    intrusRoot.querySelector("#intrus-stars").textContent = starText(intrus.stars);
     intrusSay();
+  }
+
+  // Une série recommence à zéro (entrée dans l'écran)
+  function startIntrusSeries() {
+    intrus.streak = 0;
+    showIntrusProgress();
+    newIntrusRound();
   }
 
   function answerIntrus(it, btn) {
     if (intrus.busy || !intrus.active) return;
     if (it.odd) {
       intrus.busy = true;
-      intrus.stars += 1;
+      intrus.streak += 1;
       btn.classList.add("right");
       KA.tone(880, 0.2, "triangle", 0.3);
-      KA.speak("Bravo !");
-      KA.stars && KA.stars.add(1);
-      intrusRoot.querySelector("#intrus-stars").textContent = starText(intrus.stars);
-      intrus.timer.later(() => {
-        if (intrus.active) newIntrusRound();
-      }, 1400);
+      showIntrusProgress();
+      if (intrus.streak < SERIES) {
+        KA.speak("Bravo !");
+        intrus.timer.later(() => {
+          if (intrus.active) newIntrusRound();
+        }, 1400);
+      } else {
+        finishIntrusLevel();
+      }
     } else {
       btn.classList.remove("shake");
       void btn.offsetWidth;
@@ -314,14 +372,46 @@
     }
   }
 
+  // Niveau fini : une étoile, le niveau suivant s'ouvre et se choisit (au dernier, on reste dessus)
+  function finishIntrusLevel() {
+    levelDone(intrus, INTRUS_KEY, INTRUS_LEVELS.length);
+    renderLevelRow(intrusLevels, intrus, INTRUS_LEVELS.length, chooseIntrusLevel);
+    intrus.timer.later(() => {
+      if (intrus.active) startIntrusSeries();
+    }, 2000);
+  }
+
+  // Choisir un niveau recommence une série ; la consigne attend que « Niveau … » soit dit
+  function chooseIntrusLevel(i) {
+    intrus.sel = i;
+    saveLevels(intrus, INTRUS_KEY);
+    renderLevelRow(intrusLevels, intrus, INTRUS_LEVELS.length, chooseIntrusLevel);
+    intrus.timer.clear();
+    intrus.busy = true;
+    intrus.streak = 0;
+    showIntrusProgress();
+    KA.speak("Niveau " + LEVEL_WORDS[i]);
+    intrus.timer.later(() => {
+      if (intrus.active) newIntrusRound();
+    }, 1500);
+  }
+
   KA.panels.intrus = {
+    LEVELS: INTRUS_LEVELS, // exposés pour les tests
+    PAIRS,
+    CATEGORIES,
+    makeRound: makeIntrusRound,
+    oddIndex: () => intrus.items.findIndex((it) => it.odd),
     init(root) {
       intrusRoot = root;
+      intrusLevels = root.querySelector("#intrus-levels");
       root.querySelector("#intrus-say").addEventListener("click", intrusSay);
+      readLevels(intrus, INTRUS_KEY, INTRUS_LEVELS.length);
+      renderLevelRow(intrusLevels, intrus, INTRUS_LEVELS.length, chooseIntrusLevel);
     },
     enter() {
       intrus.active = true;
-      newIntrusRound();
+      startIntrusSeries();
     },
     leave() {
       intrus.active = false;

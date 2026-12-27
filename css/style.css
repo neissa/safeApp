@@ -1121,12 +1121,12 @@ button:active {
 }
 
 /* Cheval, Snake, Pac-Man, Memory et les autres : les 6 à 7 boutons de niveau tiennent sur une ligne à 320 px */
-.cheval-levels, .snake-levels, .pm-levels, .lab-levels, .puzzle-levels, .shapes-levels, #memory-levels {
+.cheval-levels, .snake-levels, .pm-levels, .lab-levels, .puzzle-levels, .shapes-levels, .intrus-levels, #memory-levels {
   gap: 3px;
   padding: 4px;
 }
 
-.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn, .puzzle-levels .seg-btn, .shapes-levels .seg-btn, #memory-levels .seg-btn {
+.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn, .puzzle-levels .seg-btn, .shapes-levels .seg-btn, .intrus-levels .seg-btn, #memory-levels .seg-btn {
   min-height: 36px;
   padding: 0 2px;
   font-family: var(--font-digits);
@@ -1134,7 +1134,7 @@ button:active {
   white-space: nowrap;
 }
 
-.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled, .puzzle-levels .seg-btn:disabled, .shapes-levels .seg-btn:disabled, #memory-levels .seg-btn:disabled {
+.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled, .puzzle-levels .seg-btn:disabled, .shapes-levels .seg-btn:disabled, .intrus-levels .seg-btn:disabled, #memory-levels .seg-btn:disabled {
   opacity: 0.4;
 }
 
@@ -1479,13 +1479,31 @@ button:active {
   animation: shake 0.4s;
 }
 
+/* L'intrus : la grille (data-n = nombre d'images, posé par js/games.js) : 3 en une rangée, 4 en 2 × 2, 6 en 3 × 2, 9 en 3 × 3 */
 .intrus-grid {
-  width: min(100cqw, 100cqh);
-  aspect-ratio: 1;
+  --cols: 2;
+  --rows: 2;
+  width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)));
+  aspect-ratio: var(--cols) / var(--rows);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
   gap: 14px;
+}
+
+.intrus-grid[data-n="3"] {
+  --cols: 3;
+  --rows: 1;
+}
+
+.intrus-grid[data-n="6"] {
+  --cols: 3;
+  --rows: 2;
+}
+
+.intrus-grid[data-n="9"] {
+  --cols: 3;
+  --rows: 3;
 }
 
 .intrus-item {
@@ -1494,12 +1512,34 @@ button:active {
   border-radius: 22px;
   background: var(--paper);
   box-shadow: 0 5px 0 var(--shadow);
-  font-size: calc(min(100cqw, 100cqh) * 0.2);
+  font-size: calc(min(100cqw / var(--cols), 100cqh / var(--rows)) * 0.4);
   line-height: 1;
 }
 
 .intrus-item.right {
   background: #c5e1a5;
+}
+
+/* Paysage bas (530 × 320) : la zone « fit » peut être plus basse, les 9 images et la progression tiennent */
+@media (orientation: landscape) and (max-height: 520px) {
+  #screen-intrus .fit {
+    min-height: 0;
+  }
+
+  .intrus-grid[data-n="4"] {
+    --cols: 4;
+    --rows: 1;
+  }
+
+  .intrus-grid[data-n="6"] {
+    --cols: 6;
+    --rows: 1;
+  }
+
+  .intrus-grid[data-n="9"] {
+    --cols: 9;
+    --rows: 1;
+  }
 }
 
 /* Minuteur : durées rapides, affichage et barre de progression */

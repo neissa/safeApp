@@ -109,6 +109,7 @@
     { ico: "🗺️", value: () => readNum((KA.ls.get("mcm.labyrinthe", {}) || {}).done), say: (n) => "Labyrinthe : " + plur(n, "un niveau fini", "niveaux finis") },
     { ico: "🃏", value: () => readNum((KA.ls.get("mcm.memory", {}) || {}).done), say: (n) => "Memory : " + plur(n, "un niveau fini", "niveaux finis") },
     { ico: "🔶", value: () => readNum((KA.ls.get("mcm.shapes", {}) || {}).done), say: (n) => "Formes : " + plur(n, "un niveau fini", "niveaux finis") },
+    { ico: "🔍", value: () => readNum((KA.ls.get("mcm.intrus", {}) || {}).done), say: (n) => "L'intrus : " + plur(n, "un niveau fini", "niveaux finis") },
   ];
 
   function el(tag, cls, text) {
