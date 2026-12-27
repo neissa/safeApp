@@ -1113,13 +1113,13 @@ button:active {
   font-weight: bold;
 }
 
-/* Cheval : les 7 boutons de parcours tiennent sur une ligne à 320 px */
-.cheval-levels {
+/* Cheval et Snake : les 7 boutons de parcours tiennent sur une ligne à 320 px */
+.cheval-levels, .snake-levels {
   gap: 3px;
   padding: 4px;
 }
 
-.cheval-levels .seg-btn {
+.cheval-levels .seg-btn, .snake-levels .seg-btn {
   min-height: 36px;
   padding: 0 2px;
   font-family: var(--font-digits);
@@ -1127,7 +1127,7 @@ button:active {
   white-space: nowrap;
 }
 
-.cheval-levels .seg-btn:disabled {
+.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled {
   opacity: 0.4;
 }
 
