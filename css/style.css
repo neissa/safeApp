@@ -818,7 +818,12 @@ button:active {
   min-height: 0;
   padding: 0;
   border: none;
-  background: transparent;
+  background-color: transparent;
+  /* Voile sur tout le plateau, découpé comme l'image : chaque morceau est différent, et le fond paraît continu une fois fini.
+     L'angle 120° évite que deux coins opposés aient la même teinte ; la couleur de la scène reste visible. */
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.1));
+  background-size: calc(var(--n) * 100%) calc(var(--n) * 100%);
+  background-position: calc(var(--c) * 100% / (var(--n) - 1)) calc(var(--r) * 100% / (var(--n) - 1));
   outline: 2px solid rgba(255, 255, 255, 0.85);
   outline-offset: -2px;
 }
@@ -1114,12 +1119,12 @@ button:active {
 }
 
 /* Cheval, Snake et Pac-Man : les 6 à 7 boutons de niveau tiennent sur une ligne à 320 px */
-.cheval-levels, .snake-levels, .pm-levels, .lab-levels {
+.cheval-levels, .snake-levels, .pm-levels, .lab-levels, .puzzle-levels {
   gap: 3px;
   padding: 4px;
 }
 
-.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn {
+.cheval-levels .seg-btn, .snake-levels .seg-btn, .pm-levels .seg-btn, .lab-levels .seg-btn, .puzzle-levels .seg-btn {
   min-height: 36px;
   padding: 0 2px;
   font-family: var(--font-digits);
@@ -1127,7 +1132,7 @@ button:active {
   white-space: nowrap;
 }
 
-.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled {
+.cheval-levels .seg-btn:disabled, .snake-levels .seg-btn:disabled, .pm-levels .seg-btn:disabled, .lab-levels .seg-btn:disabled, .puzzle-levels .seg-btn:disabled {
   opacity: 0.4;
 }
 

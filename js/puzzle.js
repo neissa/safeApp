@@ -1,6 +1,7 @@
 /* Panneau Puzzle : une grande image (un emoji sur fond coloré) coupée en morceaux, mélangés.
    On touche une case, puis une autre : les deux morceaux échangent leur place.
-   Niveaux : 2 × 2 ou 3 × 3. Le puzzle est fini quand l'image est reconstituée. */
+   Quatre niveaux (2 × 2 à 5 × 5). Le niveau suivant s'ouvre quand un puzzle du niveau est réussi ;
+   l'ouverture se déduit de « mcm.puzzle.done », sans stockage propre. Le puzzle est fini quand l'image est reconstituée. */
 (function () {
   "use strict";
 
@@ -15,8 +16,10 @@
     { ico: "🌈", bg: "#fff9c4" },
     { ico: "🐸", bg: "#dcedc8" },
   ];
-  const SIZES = [2, 3];
+  const LEVELS = [2, 3, 4, 5]; // côté du puzzle en morceaux, niveaux 1 à 4
+  const WORDS = ["un", "deux", "trois", "quatre"];
   const DONE_KEY = "mcm.puzzle.done"; // liste de « taille:index de scène » réussis
+  const SEL_KEY = "mcm.puzzle.sel"; // niveau choisi (index)
 
   let board = null;
   let msgEl = null;
@@ -46,6 +49,21 @@
       list.push(n + ":" + sceneIndex);
       KA.ls.set(DONE_KEY, list);
     }
+  }
+
+  // Un niveau est fini si un puzzle de sa taille est réussi ; le suivant s'ouvre alors
+  function levelDone(i) {
+    return KA.ls.get(DONE_KEY, []).some((s) => s.split(":")[0] === String(LEVELS[i]));
+  }
+
+  function isOpen(i) {
+    return i === 0 || levelDone(i - 1);
+  }
+
+  // Lecture défensive : absent, mal formé ou niveau fermé = niveau 1
+  function readSel() {
+    const s = KA.ls.get(SEL_KEY, 0);
+    return Number.isInteger(s) && s >= 0 && s < LEVELS.length && isOpen(s) ? s : 0;
   }
 
   // Image au hasard, de préférence parmi celles pas encore réussies pour cette taille
@@ -109,10 +127,12 @@
     render();
     if (isSolved()) {
       won = true;
+      const opens = sizeIndex + 1 < LEVELS.length && !isOpen(sizeIndex + 1); // ce puzzle ouvre le niveau suivant
       markDone();
       KA.stars.add(1);
       msgEl.textContent = "🎉 Bravo, l'image est complète !";
-      KA.speak("Bravo, tu as réussi le puzzle !");
+      KA.speak(opens ? "Bravo, tu as réussi le puzzle ! Le niveau suivant est ouvert !" : "Bravo, tu as réussi le puzzle !");
+      renderLevels();
       renderScenes();
     } else {
       msgEl.textContent = sel === null ? "Touche deux morceaux pour les échanger" : "Touche un autre morceau";
@@ -121,7 +141,7 @@
 
   // index : image choisie dans la rangée ; sans index, une image au hasard
   function newGame(index) {
-    n = SIZES[sizeIndex];
+    n = LEVELS[sizeIndex];
     sceneIndex = typeof index === "number" ? index : randomScene();
     scene = SCENES[sceneIndex];
     won = false;
@@ -137,29 +157,42 @@
     renderScenes();
   }
 
-  function setSize(index) {
-    sizeIndex = index;
-    levelBox.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.level) === index));
+  // Rangée des niveaux : fermé = 🔒 (bouton désactivé), fini = ⭐
+  function renderLevels() {
+    levelBox.textContent = "";
+    LEVELS.forEach((_, i) => {
+      const locked = !isOpen(i);
+      const fin = levelDone(i);
+      const b = document.createElement("button");
+      b.className = "seg-btn" + (i === sizeIndex ? " active" : "");
+      b.textContent = i + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
+      b.disabled = locked;
+      b.setAttribute("aria-label", "Niveau " + (i + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
+      b.addEventListener("click", () => choose(i));
+      levelBox.appendChild(b);
+    });
+  }
+
+  // Choisir un niveau arrête le puzzle en cours et en prépare un nouveau
+  function choose(i) {
+    sizeIndex = i;
+    KA.ls.set(SEL_KEY, i);
+    KA.speak("Niveau " + WORDS[i]);
+    renderLevels();
     newGame();
   }
 
   KA.panels.puzzle = {
+    LEVELS, // exposé pour les tests
     init(root) {
       board = root.querySelector("#puzzle-board");
       msgEl = root.querySelector("#puzzle-msg");
       levelBox = root.querySelector("#puzzle-levels");
       scenesBox = root.querySelector("#puzzle-scenes");
-      SIZES.forEach((size, index) => {
-        const b = document.createElement("button");
-        b.className = "seg-btn";
-        b.dataset.level = index;
-        b.textContent = size + " × " + size;
-        b.setAttribute("aria-label", "Puzzle " + size + " par " + size);
-        b.addEventListener("click", () => setSize(index));
-        levelBox.appendChild(b);
-      });
       root.querySelector("#puzzle-new").addEventListener("click", () => newGame());
-      setSize(sizeIndex);
+      sizeIndex = readSel();
+      renderLevels();
+      newGame();
     },
   };
 })();
