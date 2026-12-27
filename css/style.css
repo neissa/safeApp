@@ -1113,6 +1113,24 @@ button:active {
   font-weight: bold;
 }
 
+/* Cheval : les 7 boutons de parcours tiennent sur une ligne à 320 px */
+.cheval-levels {
+  gap: 3px;
+  padding: 4px;
+}
+
+.cheval-levels .seg-btn {
+  min-height: 36px;
+  padding: 0 2px;
+  font-family: var(--font-digits);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cheval-levels .seg-btn:disabled {
+  opacity: 0.4;
+}
+
 /* Pac-Man : labyrinthe 13 × 11, murs bleus, étoiles, personnages en emoji */
 .pm-status {
   display: flex;

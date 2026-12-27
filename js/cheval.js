@@ -2,11 +2,18 @@
    Un appui (ou la barre espace, ou la flèche du haut) fait sauter le cheval ;
    garder le doigt dessus le fait sauter plus haut et plus loin.
    Il mange les carottes 🥕 et saute par-dessus les obstacles de CSO : barrières et murs.
-   Trois cœurs ❤️ : un obstacle en moins, et le cheval clignote un moment. */
+   Trois cœurs ❤️ : un obstacle en moins, et le cheval clignote un moment.
+   Deux façons de jouer : des NIVEAUX (après un nombre d'obstacles, une ligne d'arrivée 🏁 ; la passer
+   fait gagner le niveau, et le suivant se débloque) et la COURSE SANS FIN ♾️ (vitesse qui augmente, record). */
 (function () {
   "use strict";
 
   const KA = window.KA;
+  // Niveaux : jumps = nombre d'obstacles avant la ligne d'arrivée, speed = vitesse fixe
+  const LEVELS = [{ jumps: 5, speed: 5 }, { jumps: 8, speed: 5.5 }, { jumps: 10, speed: 6 }, { jumps: 12, speed: 6.5 }, { jumps: 15, speed: 7 }, { jumps: 20, speed: 7.5 }];
+  const WORDS = ["un", "deux", "trois", "quatre", "cinq", "six"];
+  const INF = "inf"; // sélection du mode infini
+  const STORE = "mcm.cheval";
   const W = 800; // taille interne du dessin
   const H = 360;
   const GROUND = 300; // ligne du sol (pieds du cheval)
@@ -46,6 +53,32 @@
   let animT = 0; // compteur d'images pour les mouvements d'ambiance (queue au vent)
   let holding = false; // le doigt (ou la touche) est sur le bouton de saut
   let airFrames = 0; // images depuis le début du saut
+  let levelBox = null;
+  let sel = 0; // parcours choisi : index de LEVELS, ou INF
+  let done = 0; // nombre de niveaux finis (0 à LEVELS.length)
+  let best = 0; // record de friandises du mode infini
+  let spawned = 0; // obstacles apparus dans le niveau en cours
+  let passed = 0; // obstacles passés derrière le cheval
+  let finish = null; // ligne d'arrivée : { x } ou null
+
+  function isLevel() {
+    return sel !== INF;
+  }
+
+  function save() {
+    KA.ls.set(STORE, { done, sel, best });
+  }
+
+  // Stockage lu sans risque : absent ou mal formé = { done: 0, sel: 0, best: 0 }
+  function readData() {
+    const d = KA.ls.get(STORE, null);
+    const ok = d && typeof d === "object";
+    done = ok && Number.isInteger(d.done) ? Math.min(Math.max(d.done, 0), LEVELS.length) : 0;
+    best = ok && Number.isInteger(d.best) && d.best > 0 ? d.best : 0;
+    sel = ok ? d.sel : 0;
+    const valid = sel === INF || (Number.isInteger(sel) && sel >= 0 && sel <= done && sel < LEVELS.length);
+    if (!valid) sel = 0;
+  }
 
   function reset() {
     horse = { y: GROUND, vy: 0 };
@@ -58,6 +91,9 @@
     carrotCount = 0;
     hayCount = 0;
     invincible = 0;
+    spawned = 0;
+    passed = 0;
+    finish = null;
     state = "play";
     overlay.hidden = true;
     updateHud();
@@ -65,7 +101,44 @@
 
   function updateHud() {
     livesEl.textContent = "❤️".repeat(lives) || "💔";
-    carrotsEl.textContent = "🥕 " + carrotCount + "  🌾 " + hayCount;
+    carrotsEl.textContent = "🥕 " + carrotCount + "  🌾 " + hayCount + (isLevel() ? "  🚧 " + passed + "/" + LEVELS[sel].jumps : "");
+  }
+
+  // Boutons de niveau : fini = ⭐, pas encore débloqué = 🔒 (désactivé), le mode infini est toujours là
+  function renderLevels() {
+    levelBox.textContent = "";
+    LEVELS.map((_, i) => i).concat([INF]).forEach((v) => {
+      const b = document.createElement("button");
+      b.className = "seg-btn" + (v === sel ? " active" : "");
+      if (v === INF) {
+        b.textContent = "♾️";
+        b.setAttribute("aria-label", "Course sans fin");
+      } else {
+        const locked = v > done;
+        const fin = v < done;
+        b.textContent = v + 1 + (fin ? " ⭐" : locked ? " 🔒" : "");
+        b.disabled = locked;
+        b.setAttribute("aria-label", "Niveau " + (v + 1) + (locked ? ", fermé" : fin ? ", fini" : ""));
+      }
+      b.addEventListener("click", () => choose(v));
+      levelBox.appendChild(b);
+    });
+  }
+
+  // Choisir un parcours pendant une partie arrête la partie
+  function choose(v) {
+    sel = v;
+    save();
+    KA.speak(v === INF ? "Course sans fin" : "Niveau " + WORDS[v]);
+    if (state !== "ready") {
+      state = "ready";
+      overlayText.textContent = "Touche l'écran pour faire sauter le cheval !";
+      overlay.hidden = false;
+    }
+    passed = 0;
+    finish = null;
+    renderLevels();
+    updateHud();
   }
 
   // Appui sur le saut : le cheval saute (ou on commence la partie)
@@ -122,6 +195,7 @@
   function spawn() {
     if (Math.random() < 0.6) {
       const kind = pickKind();
+      spawned += 1;
       obstacles.push({
         x: W + 40,
         kind,
@@ -129,6 +203,7 @@
         h: OBSTACLES[kind].h,
         colors: randomColors(),
         hit: false,
+        passed: false,
       });
     } else {
       // Une seule friandise à la fois : carotte (🥕) ou foin (🌾), au ras du sol ou en l'air (il faut sauter)
@@ -151,7 +226,7 @@
 
   function update() {
     frameN += 1;
-    speed = Math.min(8, 5 + dist / 2500);
+    speed = isLevel() ? LEVELS[sel].speed : Math.min(8, 5 + dist / 2500);
     dist += speed;
 
     // Galop : les pattes avancent tant que le cheval touche le sol. Une foulée = STRIDE pixels de course,
@@ -170,14 +245,27 @@
 
     spawnIn -= speed;
     if (spawnIn <= 0) {
-      spawn();
+      // Niveau : après le dernier obstacle, plus rien ne sort ; la ligne d'arrivée arrive à la place
+      if (isLevel() && spawned >= LEVELS[sel].jumps) {
+        if (!finish) finish = { x: W + 40 };
+      } else {
+        spawn();
+      }
       spawnIn = 280 + Math.random() * 220;
     }
 
     obstacles.forEach((o) => (o.x -= speed));
     carrots.forEach((c) => (c.x -= speed));
+    if (finish) finish.x -= speed;
     obstacles = obstacles.filter((o) => o.x > -80);
     carrots = carrots.filter((c) => c.x > -80 && !c.taken);
+    obstacles.forEach((o) => {
+      if (!o.passed && o.x + o.w < HORSE_X) {
+        o.passed = true;
+        passed += 1;
+        updateHud();
+      }
+    });
 
     if (invincible > 0) invincible -= 1;
 
@@ -207,14 +295,36 @@
     }
 
     if (lives <= 0) gameOver();
+    else if (finish && finish.x < HORSE_X) win();
   }
 
   function gameOver() {
     state = "over";
     overAt = Date.now();
-    overlayText.textContent = "Oups ! Tu as mangé " + carrotCount + " 🥕 et " + hayCount + " 🌾. Touche l'écran pour rejouer";
+    let record = "";
+    if (!isLevel()) {
+      // Mode infini : on garde le record de friandises
+      best = Math.max(best, carrotCount + hayCount);
+      save();
+      record = " Record : " + best + ".";
+    }
+    overlayText.textContent = "Oups ! Tu as mangé " + carrotCount + " 🥕 et " + hayCount + " 🌾." + record + " Touche l'écran pour rejouer";
     overlay.hidden = false;
     KA.speak("Oups ! Tu as mangé " + KA.frNumber(carrotCount) + " carottes. Rejoue !");
+  }
+
+  // Ligne d'arrivée passée : niveau gagné, le suivant est débloqué et sélectionné
+  function win() {
+    state = "over";
+    overAt = Date.now();
+    done = Math.max(done, sel + 1);
+    if (sel < LEVELS.length - 1) sel += 1;
+    save();
+    overlayText.textContent = "🏁 Bravo ! Tu as mangé " + carrotCount + " 🥕 et " + hayCount + " 🌾. Touche l'écran pour continuer";
+    overlay.hidden = false;
+    KA.speak("Bravo, tu as fini le parcours !");
+    if (KA.stars) KA.stars.add(1);
+    renderLevels();
   }
 
   // ---------- Dessin ----------
@@ -785,6 +895,8 @@
     carrots.forEach((c) => {
       if (!c.taken) emoji(c.kind === "hay" ? "🌾" : "🥕", c.x, c.y + 14, 40, false);
     });
+    // Ligne d'arrivée (niveaux seulement) : un drapeau posé au sol
+    if (finish) emoji("🏁", finish.x, GROUND + 4, 60, false);
 
     // Obstacles
     obstacles.forEach((o) => {
@@ -834,6 +946,7 @@
   }
 
   KA.panels.cheval = {
+    LEVELS, // exposé pour les tests (raccourcir un niveau)
     init(root) {
       canvas = root.querySelector("#cheval-canvas");
       ctx = canvas.getContext("2d");
@@ -842,6 +955,9 @@
       overlay = root.querySelector("#cheval-overlay");
       overlayText = root.querySelector("#cheval-overlay-text");
       jumpBtn = root.querySelector("#cheval-jump");
+      levelBox = root.querySelector("#cheval-levels");
+      readData();
+      renderLevels();
       canvas.width = W;
       canvas.height = H;
       canvas.addEventListener("pointerdown", (e) => {

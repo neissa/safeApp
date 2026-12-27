@@ -104,6 +104,7 @@
       value: () => Math.max(...["simonBest", "simonBest2", "simonBest4"].map((k) => readNum(KA.settings.get(k, 0)))),
       say: (n) => "Piano Simon : record " + plur(n, "une note", "notes"),
     },
+    { ico: "🐴", value: () => readNum((KA.ls.get("mcm.cheval", {}) || {}).done), say: (n) => "Cheval : " + plur(n, "un parcours fini", "parcours finis") },
   ];
 
   function el(tag, cls, text) {

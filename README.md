@@ -12,7 +12,7 @@ L'application est une page web statique en français. Elle est prévue pour un b
 - Favoris : un appui long sur une tuile la met en favori. Elle apparaît alors en double en tête de l'accueil, dans « Mes favoris ». Un appui long sur la copie l'enlève.
 - Le prénom et l'avatar de l'enfant s'affichent en haut de l'accueil ; un appui dit bonjour.
 - Compteur ⭐ des étoiles gagnées dans les jeux (Nombre, Formes, L'intrus, Memory, Couleurs, Ombres, Tracer, Lecture, Puzzle, Labyrinthe, Coloriage, Défis…). Un autocollant trophée est débloqué tous les 10 ⭐.
-- 🏆 Mes trophées : un appui sur le compteur ⭐ ouvre l'écran des meilleurs résultats : le total d'étoiles, les autocollants gagnés et le prochain à gagner, puis une carte par activité (puzzles, coloriages et défis finis, lettres tracées, étoiles de lecture, records de Snake et de Simon). Chaque carte est lue à voix haute.
+- 🏆 Mes trophées : un appui sur le compteur ⭐ ouvre l'écran des meilleurs résultats : le total d'étoiles, les autocollants gagnés et le prochain à gagner, puis une carte par activité (puzzles, coloriages et défis finis, lettres tracées, étoiles de lecture, parcours de Cheval finis, records de Snake et de Simon). Chaque carte est lue à voix haute.
 - Neige qui tombe du 1er décembre au 6 janvier.
 - 🎄 Surprise de Noël : à la date choisie par le parent (25 décembre par défaut), un cadeau géant à toucher s'ouvre au lancement, avec « Joyeux Noël <prénom> ! » puis le message vocal enregistré par le parent.
 - Chaque activité utilise toute la place de l'écran (téléphone vertical ou horizontal, tablette, ordinateur).
@@ -51,7 +51,7 @@ L'application est une page web statique en français. Elle est prévue pour un b
 | 🌘 **Ombres** | Retrouver l'ombre noire qui correspond à l'image en couleur. |
 | 🐶 **Animaux** | Écouter le cri de chaque animal, ou deviner l'animal au cri. Sons libres de droits (voir `sounds/animaux/LICENCES.txt`). |
 | 🟡 **Pac-Man** | Manger les étoiles du labyrinthe en évitant le fantôme, avec les flèches à l'écran, au clavier ou en glissant le doigt. Trois vies, version douce pour les petits. |
-| 🐴 **Cheval** | Jeu de plateforme qui défile : le cheval mange carottes et foin, et saute les obstacles de CSO. Garder le doigt sur le bouton fait sauter plus loin. |
+| 🐴 **Cheval** | Jeu de plateforme qui défile : le cheval mange carottes et foin, et saute les obstacles de CSO. Garder le doigt sur le bouton fait sauter plus loin. Six niveaux de plus en plus longs et rapides, chacun avec une ligne d'arrivée 🏁 : finir un niveau donne une étoile et ouvre le suivant (🔒 tant qu'il est fermé). Mode ♾️ : la course sans fin, avec un record gardé. |
 | 🔴 **Couleurs** | La voix demande une couleur : on touche la bonne case parmi quatre. |
 | 🌧️ **Bruits doux** | Bruit blanc, pluie, orage, vagues, vent ou feu de bois, fabriqués par l'appareil. Un seul son à la fois, avec un minuteur de sommeil de 15 min, 30 min ou 1 h. |
 | 🎄 **Décore** | Une scène de Noël, de princesse, de l'espace, de la jungle ou de spectacle : on pose des autocollants, on les déplace, on les agrandit ou on les jette à la poubelle. 📷 Garder en dessin enregistre la scène dans Dessin. |
