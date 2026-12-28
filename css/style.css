@@ -4903,8 +4903,14 @@ html[data-voice="off"] .speak-btn {
 .defis-bar { width: 80%; height: 14px; margin: 6px auto 0; border-radius: 7px; background: #e0e0e0; overflow: hidden; }
 .defis-bar i { display: block; height: 100%; background: #43a047; transform-origin: left; animation: defis-fill var(--wait, 30000ms) linear forwards; }
 @keyframes defis-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.defis-photo { display: block; width: min(56vw, 34vh); height: min(56vw, 34vh); object-fit: cover; border-radius: 16px; }
-.defis-star { position: absolute; right: -8px; bottom: -8px; font-size: 48px; line-height: 1; }
+/* Cadre de tableau doré autour d'une photo de défi (CSS seul) */
+.photo-frame { border: 10px solid #e0a83a; border-radius: 6px; outline: 3px solid #a86e1c; outline-offset: -1px; box-shadow: inset 0 0 0 4px #fff3d6, 0 6px 14px var(--shadow); background: #fff3d6; box-sizing: border-box; }
+.defis-photo { display: block; width: min(56vw, 34vh); height: min(56vw, 34vh); object-fit: cover; border-radius: 6px; transform: rotate(-2deg); }
+.defis-star { position: absolute; z-index: 1; right: -8px; bottom: -8px; font-size: 48px; line-height: 1; }
+/* Galerie : deux dossiers (photos, défis), gros boutons pour les enfants qui ne lisent pas */
+.gallery-folders { margin-bottom: 8px; }
+.gallery-folders .seg-btn { font-size: 32px; min-width: 84px; min-height: 64px; }
+.grid img.photo-frame { border-width: 6px; box-shadow: inset 0 0 0 3px #fff3d6, 0 3px 6px var(--shadow); }
 @media (prefers-reduced-motion: reduce) { .defis-ready, .defis-bar i { animation: none; } }
 /* Bestiaire : onglets, grille de photos, fiche plein écran */
 #screen-bestiaire .best-top {

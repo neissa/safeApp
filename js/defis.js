@@ -1,13 +1,12 @@
 /* Défis hors écran : la voix propose une chose à faire avec ses mains ou avec les autres.
-   L'enfant pose l'appareil, fait le défi, revient et touche ✅ (après une attente) pour gagner une étoile. */
+   L'enfant pose l'appareil, fait le défi, revient et touche ✅ (après une attente) pour gagner une étoile.
+   L'appli ne change pas de défi toute seule : la photo ou la ⭐ reste à l'écran jusqu'à ce que l'enfant touche ➡️. */
 (function () {
   "use strict";
 
   const KA = window.KA;
   const KEY = "mcm.defis"; // { count: nombre de défis finis, done: index déjà faits }
   const WAIT_MS = 30000; // temps avant que ✅ apparaisse (réduit par le test)
-  const NEXT_MS = 2000; // pause après un ✅, puis nouveau défi
-  const PHOTO_MS = 3000; // pause après une photo, le temps de la voir
 
   const DEFIS = [
     { ico: "🧱", say: "Construis une tour plus haute que ta main." },
@@ -55,7 +54,6 @@
   let els = {};
   let index = -1; // défi affiché
   let waitTimer = null;
-  let nextTimer = null;
   let camera = false; // lu une fois à l'entrée : vrai = la photo valide le défi
   let ready = false; // sans caméra : ✅ J'ai fini est affiché
   let active = false; // écran ouvert
@@ -103,10 +101,11 @@
     KA.speak(DEFIS[index].say + (camera ? " Quand tu as fini, prends une photo !" : " Quand tu as fini, touche le bouton vert !"));
   }
 
+  // Nouveau défi, à la demande de ➡️ (ou à l'entrée dans l'écran)
   function newChallenge() {
-    clearTimeout(nextTimer);
     clearTimeout(waitTimer);
     index = pick();
+    els.next.classList.remove("defis-ready");
     showIco();
     els.text.textContent = DEFIS[index].say;
     speakChallenge();
@@ -123,18 +122,17 @@
     }, api.WAIT_MS);
   }
 
-  // Compte le défi fini, puis le suivant après une pause ; ms = durée de la pause
-  function finish(ms) {
+  // Compte le défi fini ; la photo ou la ⭐ reste affichée jusqu'à ➡️ (qui clignote alors)
+  function finish() {
     const s = load();
     if (s.done.indexOf(index) < 0) s.done.push(index);
     s.count += 1;
     KA.ls.set(KEY, s);
     showCount();
     KA.stars.add(1);
-    KA.speak("Bravo, tu as fini !");
+    KA.speak("Bravo, tu as fini ! Touche la flèche pour un autre défi.");
     setButton("off");
-    clearTimeout(nextTimer);
-    nextTimer = setTimeout(newChallenge, ms);
+    els.next.classList.add("defis-ready");
   }
 
   // Photo (tablette seulement) : rangée dans la Galerie, comme dans js/gallery.js
@@ -145,21 +143,22 @@
     if (!active) return;
     const url = URL.createObjectURL(f);
     const img = new Image();
-    img.className = "defis-photo";
+    img.className = "defis-photo photo-frame";
     img.src = url;
     const star = document.createElement("span");
     star.className = "defis-star";
     star.textContent = "⭐";
     showIco(img, star); // révoque l'ancienne URL : la nouvelle est gardée après
     photoUrl = url;
-    finish(PHOTO_MS);
+    finish();
   }
 
+  // ✅ sans caméra, ou 📷 avec caméra
   function onDone() {
     if (camera) els.file.click();
     else if (ready) {
       showIco("⭐");
-      finish(NEXT_MS);
+      finish();
     } else KA.speak("Fais d'abord le défi !");
   }
 
@@ -197,9 +196,7 @@
     leave() {
       active = false;
       clearTimeout(waitTimer);
-      clearTimeout(nextTimer);
       waitTimer = null;
-      nextTimer = null;
       showIco();
     },
   });
