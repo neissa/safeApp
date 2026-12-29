@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="app-version" content="7bdd1c68c45f">
-  <meta name="app-built" content="2026-12-29 14:46">
+  <meta name="app-version" content="48ee75cbace3">
+  <meta name="app-built" content="2026-12-29 16:13">
 
 
 
@@ -36,7 +36,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=e0e3825461">
+  <link rel="stylesheet" href="css/style.css?v=7b08074cc0">
 </head>
 <body>
 <div id="app">
@@ -192,6 +192,7 @@
             </div>
           </div>
         </div>
+        <button class="chip" id="draw-done" aria-label="J'ai fini" data-say="J'ai fini">✅</button>
       </div>
     </div>
     <div class="fit fit-paper"><canvas id="draw-canvas" class="paper"></canvas></div>
@@ -431,8 +432,9 @@
     <p class="hint piano-label">🎹 Piano libre : joue comme tu veux</p>
     <div id="piano-keys" class="piano-keys"></div>
     <div class="simon-bar">
-      <button class="btn" id="simon-btn">🎲 Jouer à Simon</button>
+      <button class="btn" id="simon-btn">🎲 Simon</button>
       <button class="btn" id="simon-speed" data-say="Tortue" aria-label="Vitesse : tortue">🐢</button>
+      <button class="chip" id="simon-players" data-say="Un joueur" aria-label="Un joueur">👤</button>
       <span id="simon-best" class="hint"></span>
     </div>
     <p id="simon-status" class="hint"></p>
@@ -602,7 +604,7 @@
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🌘 Ombres</h2>
-      <span></span>
+      <button class="chip" id="ombres-players" aria-label="Un joueur" data-say="Un joueur">👤</button>
     </header>
     <p id="ombres-msg" class="game-help"></p>
     <div class="fit">
@@ -715,7 +717,7 @@
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🔴 Couleurs</h2>
-      <span></span>
+      <button class="chip" id="color-players" aria-label="Un joueur" data-say="Un joueur">👤</button>
     </header>
     <p id="color-prompt" class="color-prompt" aria-live="polite"></p>
     <div class="fit"><div id="color-choices" class="color-choices"></div></div>
@@ -766,7 +768,7 @@
     <header class="bar">
       <button class="chip" data-back aria-label="Accueil">🏠</button>
       <h2>🎄 Décore</h2>
-      <span></span>
+      <button class="chip" id="scene-done" aria-label="J'ai fini" data-say="J'ai fini">✅</button>
     </header>
     <div class="scene-backs">
       <button class="chip scene-back" data-decor="sapin" aria-label="Sapin de Noël">🎄</button>
@@ -929,6 +931,13 @@
       <h2>⏱️ Minuteur</h2>
       <span></span>
     </header>
+    <div id="timer-missions" class="timer-missions">
+      <button class="timer-mission" data-minutes="10" data-say="Ranger les jouets ! Tu as dix minutes." aria-label="Ranger les jouets">🧸</button>
+      <button class="timer-mission" data-minutes="2" data-say="Brosse tes dents ! Tu as deux minutes." aria-label="Se brosser les dents">🦷</button>
+      <button class="timer-mission" data-minutes="5" data-say="Habille-toi ! Tu as cinq minutes." aria-label="S'habiller">👕</button>
+      <button class="timer-mission" data-minutes="5" data-say="Range tes livres ! Tu as cinq minutes." aria-label="Ranger les livres">📚</button>
+      <button class="timer-mission" data-minutes="5" data-say="Mets la table ! Tu as cinq minutes." aria-label="Mettre la table">🍽️</button>
+    </div>
     <div id="timer-presets" class="timer-presets"></div>
     <div class="fit">
       <div class="timer-ring">
@@ -1169,7 +1178,7 @@
 <script src="js/ui.js?v=9ff3da77bf"></script>
 <script src="js/stars.js?v=109170ac8d"></script>
 <script src="js/pad.js?v=721c09a79d"></script>
-<script src="js/draw.js?v=0f2fed2cf9"></script>
+<script src="js/draw.js?v=f8483bda52"></script>
 <script src="js/coloriage-images.js?v=225d91de1a"></script>
 <script src="js/vendor/photo-to-coloring-page.js?v=61cf667572"></script>
 <script src="js/coloriage-photo.js?v=1dcadc0388"></script>
@@ -1186,9 +1195,9 @@
 <script src="js/pin.js?v=3879420e83"></script>
 <script src="js/home.js?v=c82193d77b"></script>
 <script src="js/raptor.js?v=1ecf6d4917"></script>
-<script src="js/piano.js?v=d56a98183d"></script>
+<script src="js/piano.js?v=ac5862bd1f"></script>
 <script src="js/memory.js?v=bce101ed29"></script>
-<script src="js/timer.js?v=bf330b1f6e"></script>
+<script src="js/timer.js?v=8f43e1d0c3"></script>
 <script src="js/games.js?v=7cbd4f3077"></script>
 <script src="js/snake.js?v=a2c6e515b3"></script>
 <script src="js/farts.js?v=59cf93fe89"></script>
@@ -1198,23 +1207,23 @@
 <script src="js/alphabet.js?v=9b4ee775f5"></script>
 <script src="js/puzzle.js?v=a502752258"></script>
 <script src="js/labyrinthe.js?v=2082afdea1"></script>
-<script src="js/ombres.js?v=9a5b3466bd"></script>
+<script src="js/ombres.js?v=f80658ab2c"></script>
 <script src="js/animaux.js?v=1e8dbdb0df"></script>
 <script src="js/pacman.js?v=ccde6ba7af"></script>
 <script src="js/cheval.js?v=784d4766dc"></script>
-<script src="js/couleurs.js?v=8348b46901"></script>
+<script src="js/couleurs.js?v=9333de0114"></script>
 <script src="js/bruits.js?v=e3d9b0863a"></script>
 <script src="js/noel.js?v=79cabbfe47"></script>
 <script src="js/tracer-data.js?v=836e461a83"></script>
 <script src="js/tracer.js?v=5ab2358f6a"></script>
-<script src="js/scene.js?v=a1f1802758"></script>
+<script src="js/scene.js?v=6384bc65f4"></script>
 <script src="js/rythmes.js?v=80657a914e"></script>
 <script src="js/ciel.js?v=36b0efe4f7"></script>
 <script src="js/globe.js?v=16f1aba0e8"></script>
 <script src="js/fusees.js?v=489e05cf58"></script>
 <script src="js/bestiaire.js?v=bafef08261"></script>
 <script src="js/lecture.js?v=382fcc8285"></script>
-<script src="js/defis.js?v=cbe4ea05d4"></script>
+<script src="js/defis.js?v=95fd3fbeb1"></script>
 <script src="js/main.js?v=ab73198ef9"></script>
 <script>
   // Hors ligne : le service worker garde l'appli en cache (ignoré si le navigateur ne le gère pas)

@@ -299,8 +299,56 @@
 
   // ---------- Sauvegarde ----------
   function scheduleSave() {
+    if (currentId) changed.add(currentId); // l'œuvre a changé depuis son dernier « J'ai fini »
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 500);
+  }
+
+  // ---------- ✅ J'ai fini : le dessin va dans la Galerie, une étoile seulement la première fois ----------
+  const DONE_KEY = "mcm.draw.done"; // identifiants des dessins déjà finis
+  const changed = new Set(); // dessins modifiés depuis leur dernier « J'ai fini » (en mémoire)
+  let finishing = false;
+
+  // Vrai si la feuille est restée toute blanche
+  function isBlank() {
+    const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] < 250 || d[i + 1] < 250 || d[i + 2] < 250) return false;
+    }
+    return true;
+  }
+
+  async function finish() {
+    if (!currentId || finishing) return;
+    const id = currentId;
+    const done = KA.ls.get(DONE_KEY, []);
+    const already = done.includes(id);
+    if (already && !changed.has(id)) {
+      KA.speak("C'est déjà dans la galerie.");
+      return;
+    }
+    if (isBlank()) {
+      KA.speak("Dessine d'abord !");
+      return;
+    }
+    finishing = true;
+    try {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("image vide");
+      // Même forme que les photos de la Galerie (kind « photo », blob)
+      await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: "dessin.png", blob });
+      changed.delete(id);
+      if (!already) {
+        done.push(id);
+        KA.ls.set(DONE_KEY, done);
+        KA.stars.add(1);
+      }
+      KA.speak("Bravo ! C'est dans la galerie.");
+    } catch (e) {
+      KA.speak("Oups, ça n'a pas marché");
+    } finally {
+      finishing = false;
+    }
   }
 
   // Écrit le dessin courant (identifiant et contenu figés au moment de l'appel), puis met la liste à jour
@@ -676,6 +724,7 @@
       drawStampPreview();
     });
 
+    root.querySelector("#draw-done").addEventListener("click", finish);
     root.querySelector("#draw-new").addEventListener("click", newDrawing);
     root.querySelector("#draw-delete").addEventListener("click", (e) => deleteCurrent(e.currentTarget));
     setTool("pen");

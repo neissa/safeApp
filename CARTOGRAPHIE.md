@@ -75,12 +75,12 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 
 | Panneau | Tuile | Fichier(s) JS | Écran | Clés de stockage | Objectifs | Caméra / micro |
 | --- | --- | --- | --- | --- | --- | --- |
-| `draw` | 🎨 Dessin | `js/draw.js` | `screen-draw` | IndexedDB `drawing` | — | — (photos de la Galerie) |
+| `draw` | 🎨 Dessin | `js/draw.js` | `screen-draw` | IndexedDB `drawing`, `photo` (✅) ; `mcm.draw.done` | FINIR (✅ « J'ai fini » : image dans la Galerie, une étoile une seule fois par dessin) | — (photos de la Galerie) |
 | `coloriage` | 🖍️ Coloriage | `js/coloriage.js`, `coloriage-images.js`, `coloriage-photo.js`, `vendor/` | `screen-coloriage` | `mcm.colo.done` ; `colo-tool`, `colo-brush` (sans préfixe) ; IDB `coloriage-work`, `coloriage-photo` | FINIR (« J'ai fini » : une étoile, une seule fois) | caméra bonus (`js/coloriage.js` l. 655) |
 | `notes` | 📝 Bloc notes | `js/notes.js` | `screen-notes` | `mcm.note` ; réglage `noteCaps` | LIRE (écrire, lire à voix haute) | — |
 | `gallery` | 🖼️ Galerie | `js/gallery.js` | `screen-gallery` | IDB `photo` | — | caméra bonus (bouton masqué l. 188) |
 | `recorder` | 🎙️ Enregistrement | `js/recorder.js` | `screen-recorder` | IDB `recording` ; `rec-speed` (sans préfixe) | — | **micro** |
-| `scene` | 🎄 Décore | `js/scene.js` | `screen-scene` | `mcm.scene.<clé>`, `mcm.scene.last` ; IDB `drawing` | — (aucune étoile) | — |
+| `scene` | 🎄 Décore | `js/scene.js` | `screen-scene` | `mcm.scene.<clé>`, `mcm.scene.last`, `mcm.scene.done` ; IDB `drawing`, `photo` (✅) | FINIR (✅ « J'ai fini » : image dans la Galerie, une étoile une seule fois par décor) | — |
 | `defis` | 🙌 Défis | `js/defis.js` | `screen-defis` | `mcm.defis` (`{count, done}`) ; IDB `photo` | MAINS, ENSEMBLE, FINIR (une étoile par défi fini) | caméra bonus (l. 191) |
 
 ### Jouer (8 panneaux)
@@ -104,9 +104,9 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `shapes` | 🔶 Formes | `js/games.js` (partagé avec `intrus`) | `screen-shapes` | `mcm.shapes`, `mcm.shapes.players` | FINIR (6 niveaux, série de 5), ENSEMBLE (🔴 🔵) | — |
 | `intrus` | 🔍 L'intrus | `js/games.js` (partagé avec `shapes`) | `screen-intrus` | `mcm.intrus`, `mcm.intrus.players` | FINIR (6 niveaux, série de 5), ENSEMBLE (🔴 🔵) | — |
 | `alphabet` | 🔤 Alphabet | `js/alphabet.js` | `screen-alphabet` | aucune | LIRE (lettres, mots) | — |
-| `couleurs` | 🔴 Couleurs | `js/couleurs.js` | `screen-couleurs` | aucune | LIRE, FINIR (série de 5) | — |
-| `ombres` | 🌘 Ombres | `js/ombres.js` | `screen-ombres` | aucune | FINIR (série de 5) | — |
-| `timer` | ⏱️ Minuteur | `js/timer.js` | `screen-timer` | aucune | — | — |
+| `couleurs` | 🔴 Couleurs | `js/couleurs.js` | `screen-couleurs` | `mcm.couleurs.players` | LIRE, FINIR (série de 5), ENSEMBLE (🔴 🔵) | — |
+| `ombres` | 🌘 Ombres | `js/ombres.js` | `screen-ombres` | `mcm.ombres.players` | FINIR (série de 5), ENSEMBLE (🔴 🔵) | — |
+| `timer` | ⏱️ Minuteur | `js/timer.js` | `screen-timer` | aucune | MAINS, FINIR (missions en images : ranger, s'habiller… ; sans étoile) | — |
 | `lecture` | 📖 Lecture | `js/lecture.js` | `screen-lecture` | `mcm.lecture` (`{niveau: étoiles 0-3}`), `mcm.lecture.case`, `mcm.lecture.miss` | LIRE, FINIR (7 niveaux, 1 à 3 étoiles) | — |
 | `tracer` | ✍️ Tracer | `js/tracer.js`, `js/tracer-data.js` | `screen-tracer` | `mcm.tracer` (`{mode, pos, caps}`), `mcm.tracer.done` | LIRE, FINIR (une étoile par lettre réussie) | — |
 
@@ -126,7 +126,7 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | Panneau | Tuile | Fichier(s) JS | Écran | Clés de stockage | Objectifs | Caméra / micro |
 | --- | --- | --- | --- | --- | --- | --- |
 | `music` | 🎵 Musique | `js/music.js` (+ `spotify.js`) | `screen-music` | `mcm.spotifyPlaylist`, `mcm.spotifyPlaylistName` ; IDB `song` | — | — |
-| `piano` | 🎹 Piano | `js/piano.js` | `screen-piano` | réglages `simonSpeed`, `simonBest` (+ vitesse) | — (Simon : record seulement) | — |
+| `piano` | 🎹 Piano | `js/piano.js` | `screen-piano` | réglages `simonSpeed`, `simonBest` (+ vitesse) ; `mcm.piano.players` | ENSEMBLE (Simon à deux 🔴 🔵, sans étoile ; record en solo seulement) | — |
 | `bruits` | 🌧️ Bruits doux | `js/bruits.js` | `screen-bruits` | réglage `bruitsVol` | — | — |
 | `farts` | 💨 Bruits de pet | `js/farts.js`, `sounds/farts/` | `screen-farts` | aucune | — | — |
 | `megaphone` | 📢 Mégaphone | `js/megaphone.js`, `js/voice-worklet.js` | `screen-megaphone` | réglage `megaVoice` | — | **micro** |
@@ -161,10 +161,11 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `mcm.spotifyPlaylist`, `mcm.spotifyPlaylistName` | `js/parent.js`, `js/music.js` | identifiant et nom de la playlist |
 | `mcm.note` | `js/notes.js` | texte du bloc-notes |
 | `mcm.colo.done` | `js/coloriage.js` | liste d'identifiants de dessins finis |
-| `mcm.scene.<clé>`, `mcm.scene.last` | `js/scene.js` | scènes décorées, dernière scène |
+| `mcm.scene.<clé>`, `mcm.scene.last`, `mcm.scene.done` | `js/scene.js` | scènes décorées, dernière scène, décors déjà finis (✅) |
+| `mcm.draw.done` | `js/draw.js` | identifiants des dessins déjà finis (✅) |
 | `mcm.defis` | `js/defis.js` | `{ count, done: [index] }` |
 | `mcm.memory`, `mcm.snake`, `mcm.pacman`, `mcm.labyrinthe`, `mcm.cheval` | leurs panneaux | `{ done, sel }` (+ `best` pour Cheval) |
-| `mcm.memory.players`, `mcm.calc.players`, `mcm.shapes.players`, `mcm.intrus.players` | leurs panneaux | 1 ou 2 joueurs |
+| `mcm.memory.players`, `mcm.calc.players`, `mcm.shapes.players`, `mcm.intrus.players`, `mcm.couleurs.players`, `mcm.ombres.players`, `mcm.piano.players` | leurs panneaux | 1 ou 2 joueurs |
 | `mcm.calc.level` | `js/calc.js` | niveau de Nombre (5, 10 ou 20) |
 | `mcm.shapes`, `mcm.intrus` | `js/games.js` | progression des niveaux |
 | `mcm.puzzle.done`, `mcm.puzzle.sel` | `js/puzzle.js` | liste « taille:index » réussie ; niveau choisi |
@@ -184,7 +185,7 @@ Base `mon-coin-magique`, store `items`, index `kind` (`js/core.js`). Types d'obj
 | `kind` | Écrit par | Contenu |
 | --- | --- | --- |
 | `drawing` | `js/draw.js`, `js/scene.js` | dessin (blob) |
-| `photo` | `js/gallery.js`, `js/defis.js`, `js/draw.js` (lu), `js/stars.js` (lu) | photo (blob) ; `defi` si photo de défi |
+| `photo` | `js/gallery.js`, `js/defis.js`, `js/draw.js` (lu, et écrit par ✅), `js/scene.js` (✅), `js/stars.js` (lu) | photo (blob) ; `defi` si photo de défi |
 | `coloriage-work` | `js/coloriage.js` | dessin colorié (blob, vignette) |
 | `coloriage-photo` | `js/coloriage.js` | photo transformée en coloriage |
 | `recording` | `js/recorder.js`, lu par `js/noel.js` | enregistrement de voix |
@@ -198,7 +199,7 @@ Note : `js/fusees.js` contient des chaînes `kind` (`child`, `rocket`…) qui so
 | --- | --- | --- |
 | Niveaux à débloquer (rangée `.seg`, `{done, sel}`) | `js/games.js` (`readLevels`, `saveLevels`, `renderLevelRow`, communs à Formes et L'intrus) ; même schéma dans `js/memory.js`, `js/snake.js`, `js/pacman.js`, `js/labyrinthe.js`, `js/cheval.js` | `done` borné à `LEVELS.length`. `.seg` : `css/style.css`. |
 | Série de cinq bonnes réponses, ronds 🟢⚪ | `js/games.js` (`SERIES`, `startSeries`, `answerGame`, `finishGame`) ; aussi `js/calc.js`, `js/couleurs.js`, `js/ombres.js`, `js/globe.js`, `js/bestiaire.js` | Une série finie = une étoile, jamais une étoile par réponse. |
-| Deux joueurs 🔴 / 🔵, chacun son tour | `js/calc.js` (`game.turn`, `game.players`) ; `js/memory.js` ; `js/games.js` | Quiz (Nombre, Formes, L'intrus) : une bonne réponse donne un point et passe la main, une erreur passe la main sans point, le premier à 5 points gagne, le perdant recommence. Memory : une paire trouvée fait rejouer. Classes CSS `turn-red` / `turn-blue`, `.memory-score`. |
+| Deux joueurs 🔴 / 🔵, chacun son tour | `js/calc.js` (`game.turn`, `game.players`) ; `js/memory.js` ; `js/games.js` ; `js/couleurs.js`, `js/ombres.js` ; `js/piano.js` (Simon : celui qui se trompe perd) | Quiz (Nombre, Formes, L'intrus, Couleurs, Ombres) : une bonne réponse donne un point et passe la main, une erreur passe la main sans point, le premier à 5 points gagne, le perdant recommence. Memory : une paire trouvée fait rejouer. Classes CSS `turn-red` / `turn-blue`, `.memory-score`. |
 | Croix de direction | `js/pad.js` (`KA.pad`) ; utilisé par `snake.js`, `pacman.js`, `labyrinthe.js` | Le composant gère clavier et glissement. Le jeu n'ajoute que `onDir`. |
 | Plateau qui tient à l'écran | `css/style.css` (`.fit`, l. 557) ; exemple dans `js/bestiaire.js` | `min(100cqw, 100cqh)`. |
 | Bouton photo si caméra présente | `js/gallery.js` (l. 188), `js/defis.js` (l. 191), `js/coloriage.js` (l. 655) | `await KA.hasCamera()`. Sans caméra, le bouton reste caché. |

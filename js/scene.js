@@ -204,6 +204,7 @@
   }
 
   function save() {
+    changed.add(decor); // la scène a changé depuis son dernier « J'ai fini »
     KA.ls.set(
       "mcm.scene." + decor,
       items.map((i) => ({ e: i.e, x: Math.round(i.x * 10) / 10, y: Math.round(i.y * 10) / 10, s: i.s }))
@@ -440,38 +441,82 @@
     renderTray();
   }
 
+  // Image PNG (800 × 600) de la scène telle qu'elle est affichée. Le décor et les autocollants
+  // sont lus avant la première attente, donc l'image correspond bien à la scène du moment.
+  async function sceneBlob() {
+    const dec = decor;
+    const pieces = items.slice();
+    const W = 800;
+    const H = 600;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const svgText = artSvg(dec, W, H);
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+    });
+    ctx.drawImage(img, 0, 0, W, H);
+
+    // Autocollants : même taille et même position qu'à l'écran
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    pieces.forEach((it) => {
+      ctx.font = BASE * W * it.s + "px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+      ctx.fillText(it.e, (it.x / 100) * W, (it.y / 100) * H);
+    });
+
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
   // ---------- 📷 Garder en dessin : la scène devient une image PNG dans « Mes dessins » ----------
   async function keepDrawing() {
     if (keeping) return;
     keeping = true;
     try {
-      const W = 800;
-      const H = 600;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      const svgText = artSvg(decor, W, H);
-      const img = new Image();
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
-      });
-      ctx.drawImage(img, 0, 0, W, H);
-
-      // Autocollants : même taille et même position qu'à l'écran
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      items.forEach((it) => {
-        ctx.font = BASE * W * it.s + "px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
-        ctx.fillText(it.e, (it.x / 100) * W, (it.y / 100) * H);
-      });
-
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      const blob = await sceneBlob();
       await KA.db.put({ id: KA.db.newId("drawing"), kind: "drawing", createdAt: Date.now(), blob });
       KA.speak("C'est rangé dans tes dessins !");
+    } catch (e) {
+      KA.speak("Oups, ça n'a pas marché");
+    } finally {
+      keeping = false;
+    }
+  }
+
+  // ---------- ✅ J'ai fini : la scène va dans la Galerie, une étoile seulement la première fois par décor ----------
+  const DONE_KEY = "mcm.scene.done"; // décors déjà finis
+  const changed = new Set(); // décors modifiés depuis leur dernier « J'ai fini » (en mémoire)
+
+  async function finishScene() {
+    if (keeping) return;
+    if (!items.length) {
+      KA.speak("Mets d'abord un autocollant !");
+      return;
+    }
+    const key = decor;
+    const done = KA.ls.get(DONE_KEY, []);
+    const already = done.includes(key);
+    if (already && !changed.has(key)) {
+      KA.speak("C'est déjà dans la galerie.");
+      return;
+    }
+    keeping = true;
+    try {
+      const blob = await sceneBlob();
+      // Même forme que les photos de la Galerie (kind « photo », blob)
+      await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: "scene.png", blob });
+      changed.delete(key);
+      if (!already) {
+        done.push(key);
+        KA.ls.set(DONE_KEY, done);
+        KA.stars.add(1);
+      }
+      KA.speak("Bravo ! C'est dans la galerie.");
     } catch (e) {
       KA.speak("Oups, ça n'a pas marché");
     } finally {
@@ -510,6 +555,7 @@
       );
 
       els.keep.addEventListener("click", keepDrawing);
+      root.querySelector("#scene-done").addEventListener("click", finishScene);
 
       const last = KA.ls.get("mcm.scene.last", "sapin");
       setDecor(DECORS[last] ? last : "sapin");

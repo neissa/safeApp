@@ -36,18 +36,29 @@
     { ico: "🐎", name: "Cheval", x: 4 },
   ];
 
+  // À deux, on joue à tour de rôle : 0 = rouge, 1 = bleu
+  const HANDS = [
+    { ico: "🔴", name: "rouge" },
+    { ico: "🔵", name: "bleu" },
+  ];
+
   const sim = {
     on: false,
     seq: [], // indices des touches à retenir
     pos: 0, // position dans la suite pendant que l'enfant joue
     phase: "idle", // idle | show | input | wait
     timers: [],
+    players: 1, // 1 ou 2 (mcm.piano.players)
+    turn: 0, // à deux : qui répète la suite en cours
+    first: 0, // à deux : qui commence la partie (le perdant de la précédente)
   };
   let simonEls = []; // touches du piano de couleur, utilisées par Simon
+  let simonWrap = null;
   let statusEl = null;
   let bestEl = null;
   let simonBtn = null;
   let speedBtn = null;
+  let playersBtn = null;
 
   function speed() {
     return SPEEDS[KA.settings.get("simonSpeed", 0)] || SPEEDS[0];
@@ -95,11 +106,28 @@
   }
 
   function showBest() {
-    bestEl.textContent = "Record : " + KA.settings.get(bestKey(), 0);
+    // À deux, le record solo n'est ni lu ni modifié
+    bestEl.textContent = sim.players === 2 ? "" : "Record : " + KA.settings.get(bestKey(), 0);
   }
 
   function recordBest(n) {
     if (n > KA.settings.get(bestKey(), 0)) KA.settings.set(bestKey(), n);
+    showBest();
+  }
+
+  // Un joueur (👤) ou deux (👥), comme dans le panneau Nombre
+  function showPlayers() {
+    const label = sim.players === 2 ? "Deux joueurs" : "Un joueur";
+    playersBtn.textContent = sim.players === 2 ? "👥" : "👤";
+    playersBtn.setAttribute("aria-label", label);
+    playersBtn.dataset.say = label;
+  }
+
+  function setPlayers(n) {
+    sim.players = n;
+    sim.first = 0;
+    KA.ls.set("mcm.piano.players", n);
+    showPlayers();
     showBest();
   }
 
@@ -113,21 +141,39 @@
     later(() => {
       sim.phase = "input";
       sim.pos = 0;
-      statusEl.textContent = "À toi de jouer !";
+      if (sim.players === 2) {
+        // À deux : on dit et on montre à qui c'est de répéter
+        const hand = HANDS[sim.turn];
+        statusEl.textContent = hand.ico + " À toi de jouer !";
+        KA.speak("Au " + hand.name + " !");
+      } else {
+        statusEl.textContent = "À toi de jouer !";
+      }
     }, 400 + sim.seq.length * gap);
   }
 
   function newRound() {
     sim.seq.push(Math.floor(Math.random() * WHITE.length));
+    // Cadre rouge ou bleu autour du piano de couleur (à deux seulement)
+    simonWrap.classList.toggle("turn-red", sim.players === 2 && sim.turn === 0);
+    simonWrap.classList.toggle("turn-blue", sim.players === 2 && sim.turn === 1);
     showSequence();
+  }
+
+  // Manche suivante : à deux, c'est l'autre joueur qui répète
+  function nextRound() {
+    if (sim.players === 2) sim.turn = 1 - sim.turn;
+    newRound();
   }
 
   function startGame() {
     clearTimers();
     sim.on = true;
     sim.seq = [];
-    simonBtn.textContent = "⏹️ Arrêter Simon";
+    sim.turn = sim.first; // à deux, le perdant de la partie précédente commence
+    simonBtn.textContent = "⏹️ Simon";
     speedBtn.disabled = true; // la vitesse ne change pas en cours de partie : le record est compté par vitesse
+    playersBtn.disabled = true;
     newRound();
   }
 
@@ -135,8 +181,10 @@
     clearTimers();
     sim.on = false;
     sim.phase = "idle";
-    simonBtn.textContent = "🎲 Jouer à Simon";
+    simonBtn.textContent = "🎲 Simon";
     speedBtn.disabled = false;
+    playersBtn.disabled = false;
+    simonWrap.classList.remove("turn-red", "turn-blue");
     statusEl.textContent = msg || "";
   }
 
@@ -147,12 +195,20 @@
       sim.pos += 1;
       if (sim.pos === sim.seq.length) {
         const done = sim.seq.length;
-        recordBest(done);
+        if (sim.players === 1) recordBest(done);
         sim.phase = "wait";
         statusEl.textContent = "Bravo ! " + done + " note" + (done > 1 ? "s" : "") + " !";
         say("Bravo !");
-        later(newRound, 1100);
+        later(nextRound, 1100);
       }
+    } else if (sim.players === 2) {
+      // À deux : celui qui se trompe perd, l'autre gagne ; le perdant commence la partie suivante
+      const loser = sim.turn;
+      const winner = HANDS[1 - loser];
+      sim.first = loser;
+      say("Oups !");
+      stopGame(winner.ico + " a gagné !");
+      KA.speak("Le " + winner.name + " a gagné !");
     } else {
       const score = sim.seq.length - 1;
       say("Oups !");
@@ -165,12 +221,15 @@
   KA.panels.piano = {
     init(root) {
       const freeWrap = root.querySelector("#piano-keys");
-      const simonWrap = root.querySelector("#piano-simon");
+      simonWrap = root.querySelector("#piano-simon");
       statusEl = root.querySelector("#simon-status");
       bestEl = root.querySelector("#simon-best");
       simonBtn = root.querySelector("#simon-btn");
       speedBtn = root.querySelector("#simon-speed");
+      playersBtn = root.querySelector("#simon-players");
+      sim.players = KA.ls.get("mcm.piano.players", 1) === 2 ? 2 : 1;
       showSpeed();
+      showPlayers();
       showBest();
 
       // Piano libre (en haut) : toujours joué, même pendant Simon
@@ -239,6 +298,8 @@
         showSpeed();
         showBest();
       });
+      // Un joueur ou deux : bouton bloqué pendant une partie, comme la vitesse
+      playersBtn.addEventListener("click", () => setPlayers(sim.players === 2 ? 1 : 2));
     },
     leave() {
       if (sim.on) stopGame("");

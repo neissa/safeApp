@@ -49,6 +49,16 @@
     { ico: "🌉", say: "Fais un pont avec des livres pour une petite voiture." },
     { ico: "🎈", say: "Dessine un visage sur un ballon." },
     { ico: "🚗", say: "Fais une voiture avec des boîtes en carton." },
+    { ico: "🌰", say: "Plante une graine dans un petit pot de terre avec un adulte." },
+    { ico: "🍪", say: "Pétris une pâte à biscuits avec un adulte." },
+    { ico: "✂️", say: "Découpe un rond, un carré et un triangle dans une feuille." },
+    { ico: "👚", say: "Range tes vêtements propres dans ton armoire." },
+    { ico: "📦", say: "Fais une boîte-cadeau avec du papier et du scotch." },
+    { ico: "🪁", say: "Fabrique un cerf-volant avec du papier et une ficelle." },
+    { ico: "🖊️", say: "Dessine avec quelqu'un : chacun fait un trait à son tour." },
+    { ico: "🤝", say: "Aide quelqu'un à mettre ses chaussures." },
+    { ico: "👏", say: "Tape un rythme avec quelqu'un, et il le répète." },
+    { ico: "🧺", say: "Range le linge propre avec quelqu'un, chacun son tour." },
   ];
 
   let els = {};

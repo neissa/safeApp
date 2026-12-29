@@ -1577,6 +1577,23 @@ button:active {
   outline-offset: 2px;
 }
 
+/* Missions du minuteur : une rangée de gros pictogrammes, sans texte */
+.timer-missions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.timer-mission {
+  min-height: 52px;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: clamp(24px, 4vh, 32px);
+  box-shadow: 0 3px 0 var(--shadow);
+}
+
 /* Anneau circulaire : il se vide au fil du temps, le temps restant est au centre */
 .timer-ring {
   position: relative;
@@ -2249,6 +2266,17 @@ audio {
   background: #37474f;
 }
 
+/* Simon à deux : cadre rouge ou bleu autour du piano de couleur, à la main de jouer */
+#piano-simon.turn-red {
+  outline: 5px solid #e53935;
+  outline-offset: 2px;
+}
+
+#piano-simon.turn-blue {
+  outline: 5px solid #1e88e5;
+  outline-offset: 2px;
+}
+
 .color-area {
   flex: 1;
   display: flex;
@@ -2376,7 +2404,9 @@ audio {
 
 .memory-board.turn-red,
 .shape-choices.turn-red,
-.intrus-grid.turn-red {
+.intrus-grid.turn-red,
+.color-choices.turn-red,
+.ombre-choices.turn-red {
   box-shadow: 0 0 0 5px #e53935;
 }
 

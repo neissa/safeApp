@@ -26,6 +26,7 @@
   let toggleBtn = null;
   let msgEl = null;
   let presetBox = null;
+  let mission = false; // vrai quand le temps vient d'une mission (pictogramme), pour la phrase de fin
 
   const pad = KA.pad2;
 
@@ -61,7 +62,7 @@
     msgEl.textContent = "⏰ C'est fini !";
     display.classList.add("ring");
     setTimeout(() => display.classList.remove("ring"), 2400);
-    KA.speak("Le temps est écoulé !");
+    KA.speak(mission ? "C'est fini ! Tu as réussi ?" : "Le temps est écoulé !");
     // Alarme : une série de bips
     for (let i = 0; i < ALARM_BEEPS; i++) {
       setTimeout(() => KA.tone(880, 0.35, "square", 0.25), i * 450);
@@ -97,14 +98,26 @@
 
   function reset() {
     stopTicking();
+    mission = false;
     st.running = false;
     st.remaining = st.total;
     msgEl.textContent = "";
     render();
   }
 
+  // Mission : un pictogramme lance le minuteur avec la durée adaptée, et la phrase est dite à voix haute
+  function startMission(btn) {
+    stopTicking();
+    mission = true;
+    st.total = Number(btn.dataset.minutes) * 60000;
+    st.remaining = st.total;
+    KA.speak(btn.dataset.say);
+    start();
+  }
+
   function setPreset(minutes) {
     stopTicking();
+    mission = false;
     st.total = minutes * 60000;
     st.remaining = st.total;
     st.running = false;
@@ -120,6 +133,8 @@
       toggleBtn = root.querySelector("#timer-toggle");
       msgEl = root.querySelector("#timer-msg");
       presetBox = root.querySelector("#timer-presets");
+
+      root.querySelectorAll(".timer-mission").forEach((b) => b.addEventListener("click", () => startMission(b)));
 
       PRESETS.forEach((p) => {
         const b = document.createElement("button");
