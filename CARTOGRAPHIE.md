@@ -104,8 +104,8 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `shapes` | 🔶 Formes | `js/games.js` (partagé avec `intrus`) | `screen-shapes` | `mcm.shapes`, `mcm.shapes.players` | FINIR (6 niveaux, série de 5), ENSEMBLE (🔴 🔵) | — |
 | `intrus` | 🔍 L'intrus | `js/games.js` (partagé avec `shapes`) | `screen-intrus` | `mcm.intrus`, `mcm.intrus.players` | FINIR (6 niveaux, série de 5), ENSEMBLE (🔴 🔵) | — |
 | `alphabet` | 🔤 Alphabet | `js/alphabet.js` | `screen-alphabet` | aucune | LIRE (lettres, mots) | — |
-| `couleurs` | 🔴 Couleurs | `js/couleurs.js` | `screen-couleurs` | aucune | — (une étoile par bonne réponse, pas de fin) | — |
-| `ombres` | 🌘 Ombres | `js/ombres.js` | `screen-ombres` | aucune | — (une étoile par bonne réponse, pas de fin) | — |
+| `couleurs` | 🔴 Couleurs | `js/couleurs.js` | `screen-couleurs` | aucune | LIRE, FINIR (série de 5) | — |
+| `ombres` | 🌘 Ombres | `js/ombres.js` | `screen-ombres` | aucune | FINIR (série de 5) | — |
 | `timer` | ⏱️ Minuteur | `js/timer.js` | `screen-timer` | aucune | — | — |
 | `lecture` | 📖 Lecture | `js/lecture.js` | `screen-lecture` | `mcm.lecture` (`{niveau: étoiles 0-3}`), `mcm.lecture.case`, `mcm.lecture.miss` | LIRE, FINIR (7 niveaux, 1 à 3 étoiles) | — |
 | `tracer` | ✍️ Tracer | `js/tracer.js`, `js/tracer-data.js` | `screen-tracer` | `mcm.tracer` (`{mode, pos, caps}`), `mcm.tracer.done` | LIRE, FINIR (une étoile par lettre réussie) | — |
@@ -117,9 +117,9 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `animaux` | 🐶 Animaux | `js/animaux.js`, `sounds/animaux/` | `screen-animaux` | aucune | — (écoute, devinette sans étoile) | — |
 | `clock` | 🕐 Date et heure | `js/clock.js` | `screen-clock` | `mcm.weather` (cache météo) | LIRE (lire l'heure et la date) | — |
 | `ciel` | 🌌 Étoiles | `js/ciel.js`, `data/constellations.js` | `screen-ciel` | `mcm.ciel.geo`, `mcm.ciel.mode` | LIRE (curiosité ; étoile à « Où est … ? ») | — |
-| `globe` | 🌍 Globe | `js/globe.js`, `data/pays.js` | `screen-globe` | réglage `lieux` | LIRE (pays, une étoile par bonne réponse) | — |
+| `globe` | 🌍 Globe | `js/globe.js`, `data/pays.js` | `screen-globe` | réglage `lieux` | LIRE (pays), FINIR (série de 5 au quiz 🎯) | — |
 | `fusees` | 🚀 Fusées | `js/fusees.js`, `images/fusees/`, `images/spacex.svg` | `screen-fusees` | réglage `sounds` | LIRE (curiosité, sans étoile) | — |
-| `bestiaire` | 🦁 Bestiaire | `js/bestiaire.js`, `images/bestiaire/`, `sounds/animaux/` | `screen-bestiaire` | aucune | LIRE (curiosité ; étoile au « Devine ») | — |
+| `bestiaire` | 🦁 Bestiaire | `js/bestiaire.js`, `images/bestiaire/`, `sounds/animaux/` | `screen-bestiaire` | aucune | LIRE (curiosité), FINIR (série de 5 au « Devine ») | — |
 
 ### Musique (6 panneaux)
 
@@ -197,7 +197,7 @@ Note : `js/fusees.js` contient des chaînes `kind` (`child`, `rocket`…) qui so
 | Modèle | Fichier de référence | À savoir |
 | --- | --- | --- |
 | Niveaux à débloquer (rangée `.seg`, `{done, sel}`) | `js/games.js` (`readLevels`, `saveLevels`, `renderLevelRow`, communs à Formes et L'intrus) ; même schéma dans `js/memory.js`, `js/snake.js`, `js/pacman.js`, `js/labyrinthe.js`, `js/cheval.js` | `done` borné à `LEVELS.length`. `.seg` : `css/style.css`. |
-| Série de cinq bonnes réponses, ronds 🟢⚪ | `js/games.js` (`SERIES`, `startSeries`, `answerGame`, `finishGame`) ; aussi `js/calc.js` | Une série finie = une étoile, jamais une étoile par réponse. |
+| Série de cinq bonnes réponses, ronds 🟢⚪ | `js/games.js` (`SERIES`, `startSeries`, `answerGame`, `finishGame`) ; aussi `js/calc.js`, `js/couleurs.js`, `js/ombres.js`, `js/globe.js`, `js/bestiaire.js` | Une série finie = une étoile, jamais une étoile par réponse. |
 | Deux joueurs 🔴 / 🔵, chacun son tour | `js/calc.js` (`game.turn`, `game.players`) ; `js/memory.js` ; `js/games.js` | Quiz (Nombre, Formes, L'intrus) : une bonne réponse donne un point et passe la main, une erreur passe la main sans point, le premier à 5 points gagne, le perdant recommence. Memory : une paire trouvée fait rejouer. Classes CSS `turn-red` / `turn-blue`, `.memory-score`. |
 | Croix de direction | `js/pad.js` (`KA.pad`) ; utilisé par `snake.js`, `pacman.js`, `labyrinthe.js` | Le composant gère clavier et glissement. Le jeu n'ajoute que `onDir`. |
 | Plateau qui tient à l'écran | `css/style.css` (`.fit`, l. 557) ; exemple dans `js/bestiaire.js` | `min(100cqw, 100cqh)`. |
@@ -230,4 +230,4 @@ Fichiers à ne **jamais** modifier à la main : `version.json`, les `?v=` et les
 - **Ajouter un type de fichier au cache** : `EXT` dans `tools/update-cache.js`, puis relancer le script.
 - **Ajouter une étoile à une activité** : `KA.stars.add(1)` au bon moment (une seule fois par réussite).
 
-Carte vérifiée le 2026-12-29 sur le commit 48a2725 ; à mettre à jour quand un écran est ajouté ou retiré.
+Carte vérifiée le 2026-12-29 ; à mettre à jour quand un écran est ajouté ou retiré.

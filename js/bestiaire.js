@@ -1,7 +1,8 @@
 /* Panneau Bestiaire : des photos d'animaux, rangées par catégorie (gros onglets à icône).
    Toucher une carte ouvre la fiche : la voix dit le nom puis une phrase simple ; 🔉 joue le cri s'il existe.
    Glisser le doigt, ou ◀ ▶, passe à l'animal suivant de la catégorie.
-   « 🎯 Devine » : quatre photos, la voix demande « Où est … ? » ; bonne réponse = une étoile.
+   « 🎯 Devine » : quatre photos, la voix demande « Où est … ? ». Une série = SERIE bonnes réponses (ronds 🟢⚪,
+   une seule étoile à la fin de la série) ; une erreur ne fait rien perdre.
    Photos dans images/bestiaire/ (licences dans LICENCES.txt). Sans photo libre, on montre l'emoji. */
 (function () {
   "use strict";
@@ -120,6 +121,8 @@
   const CHOIX = 4; // nombre de photos au jeu « Devine »
   const PAUSE_BRAVO = 2500;
   const PAUSE_RATE = 3500;
+  const PAUSE_FIN = 2000; // après une série finie : les ronds repartent à zéro
+  const SERIE = 5; // bonnes réponses pour finir une série au « Devine »
 
   let grille = null;
   let onglets = null;
@@ -129,12 +132,14 @@
   let ficheNom = null;
   let ficheCri = null;
   let devineBtn = null;
+  let starsEl = null;
 
   let cat = "ferme";
   let liste = [];
   let index = 0;
   let devine = false;
   let question = null; // { cible, choix, fini }
+  let serie = 0; // bonnes réponses de suite au « Devine » (remise à zéro à chaque entrée dans le jeu)
   let timer = null;
   let audio = null;
   let debutX = null;
@@ -218,6 +223,12 @@
     rendre();
   }
 
+  // Ronds de la série : visibles seulement pendant le jeu « Devine » (pas en liste)
+  function afficheSerie() {
+    starsEl.hidden = !devine;
+    starsEl.textContent = "🟢".repeat(serie) + "⚪".repeat(SERIE - serie);
+  }
+
   function rendre() {
     rendreOnglets();
     clearTimeout(timer);
@@ -225,6 +236,9 @@
     grille.classList.toggle("quiz", devine);
     // En jeu, la zone prend la place libre de l'écran (sans défilement) ; en liste, elle défile
     grille.parentElement.classList.toggle("fit", devine);
+    // Entrer dans le jeu (ou changer de catégorie) recommence la série à zéro
+    serie = 0;
+    afficheSerie();
     if (devine) {
       nouvelleQuestion();
       return;
@@ -251,9 +265,22 @@
     const cible = question.cible;
     if (a === cible) {
       bouton.classList.add("ok");
-      KA.speak("Bravo !");
-      if (KA.stars && KA.stars.add) KA.stars.add(1);
-      timer = setTimeout(() => devine && nouvelleQuestion(), PAUSE_BRAVO);
+      serie += 1;
+      afficheSerie();
+      if (serie === SERIE) {
+        // Série finie : une étoile, puis une nouvelle série à zéro (pas d'étoile à chaque bonne réponse)
+        KA.speak("Bravo, tu as fini !");
+        if (KA.stars && KA.stars.add) KA.stars.add(1);
+        timer = setTimeout(() => {
+          if (!devine) return;
+          serie = 0;
+          afficheSerie();
+          nouvelleQuestion();
+        }, PAUSE_FIN);
+      } else {
+        KA.speak("Bravo !");
+        timer = setTimeout(() => devine && nouvelleQuestion(), PAUSE_BRAVO);
+      }
     } else {
       // pas de mauvaise note : on montre la bonne réponse
       grille.querySelectorAll(".best-quiz-card").forEach((b) => {
@@ -301,6 +328,7 @@
       grille = root.querySelector("#best-grid");
       onglets = root.querySelector("#best-tabs");
       devineBtn = root.querySelector("#best-devine");
+      starsEl = root.querySelector("#bestiaire-stars");
       fiche = root.querySelector("#best-fiche");
       ficheCarte = fiche.querySelector(".best-fiche-carte");
       ficheImage = fiche.querySelector(".best-fiche-photo");

@@ -4801,6 +4801,25 @@ html[data-voice="off"] .speak-btn {
 .globe-flag { font-size: clamp(48px, 9vh, 84px); line-height: 1; }
 .globe-name { font-size: clamp(28px, 6vh, 56px); font-weight: 700; }
 .globe-cont { font-size: clamp(16px, 3vh, 24px); opacity: 0.75; }
+/* Jeu : les ronds de la série, en pastille en haut à gauche (les boutons sont à droite) */
+.globe-stars {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+}
+.globe-stars[hidden] { display: none; }
+/* Paysage (530 × 320) : le globe prend la place libre sous la barre, sans déborder */
+@media (max-height: 420px) {
+  .globe-wrap { min-height: 0; }
+  /* Le bandeau du pays laisse la colonne de boutons (📍 🔁 ✖️) à droite */
+  .globe-info { right: 66px; }
+}
 
 /* ---------- Le jardin des fusées ---------- */
 .t-fusees { background: #1565c0; }
@@ -4951,6 +4970,16 @@ html[data-voice="off"] .speak-btn {
 #screen-bestiaire .best-tab.active,
 #screen-bestiaire .best-devine.active {
   background: #b2dfdb;
+}
+
+/* Paysage (530 × 320) : onglets et 🎯 sur une seule ligne, pour laisser la place aux cartes du jeu */
+@media (max-height: 420px) {
+  #screen-bestiaire .best-tab,
+  #screen-bestiaire .best-devine {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 26px;
+  }
 }
 
 #screen-bestiaire .best-grid {

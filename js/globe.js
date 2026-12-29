@@ -2,7 +2,8 @@
 // Projection orthographique écrite à la main (sans bibliothèque). Les pays viennent de data/pays.js
 // (Natural Earth, 1:110m, généré par tools/build-pays.js).
 // Toucher un pays : son nom est dit, il s'illumine, et le bandeau montre son drapeau.
-// Jeu 🎯 « trouve le pays » : la voix demande un pays, on le touche.
+// Jeu 🎯 « trouve le pays » : la voix demande un pays, on le touche. Une série = SERIE bonnes réponses
+// (une seule étoile à la fin, comme Formes et L'intrus) ; une erreur ne fait rien perdre.
 (function () {
   "use strict";
   const KA = window.KA;
@@ -32,6 +33,8 @@
   const CONFETTI_COLORS = ["#ff5252", "#ffd740", "#69f0ae", "#40c4ff", "#e040fb", "#ff9100"];
   // Couleurs des pays en mode voyages (deja = vert, avoir = orange, autres = gris)
   const VOYAGE_COLORS = { deja: "#43a047", avoir: "#ffa726" };
+  // Bonnes réponses pour finir une série du jeu (ronds 🟢⚪ affichés pendant le quiz)
+  const SERIE = 5;
   // Pays connus et grands, pour le jeu (codes ISO alpha-2)
   const QUIZ_ISO = [
     "FR", "ES", "IT", "DE", "GB", "US", "CA", "MX", "BR", "AR", "CL", "PE", "CN", "JP", "IN", "RU",
@@ -50,7 +53,7 @@
   };
   const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  let root, wrap, canvas, ctx, info, btnFrance, btnQuiz, btnReplay, btnQuit, btnVoyage;
+  let root, wrap, canvas, ctx, info, btnFrance, btnQuiz, btnReplay, btnQuit, btnVoyage, starsEl;
   let W = 1, H = 1, dpr = 1;
   let countries = null;
   let loading = false;
@@ -808,11 +811,26 @@
 
   // ---------- Jeu : trouve le pays ----------
 
+  // Ronds de la série : visibles seulement pendant le quiz (pas en exploration libre)
+  function afficheSerie() {
+    const n = quiz ? quiz.serie : 0;
+    starsEl.hidden = !quiz;
+    starsEl.textContent = "🟢".repeat(n) + "⚪".repeat(SERIE - n);
+  }
+
   function updateButtons() {
     btnQuiz.hidden = !!quiz;
     btnVoyage.hidden = !!quiz;
     btnReplay.hidden = !quiz;
     btnQuit.hidden = !quiz;
+    afficheSerie();
+  }
+
+  // Après la série finie (et sa pause) : les ronds repartent à zéro, puis une nouvelle question
+  function serieSuivante() {
+    quiz.serie = 0;
+    afficheSerie();
+    quizNext();
   }
 
   function later(fn, ms) {
@@ -831,7 +849,7 @@
   function quizStart() {
     if (!countries) return;
     const list = QUIZ_ISO.map((code) => countries.findIndex((c) => c.iso === code)).filter((i) => i >= 0);
-    quiz = { list, bag: [], target: -1, errors: 0, busy: false, timers: [] };
+    quiz = { list, bag: [], target: -1, errors: 0, busy: false, timers: [], serie: 0 };
     voyage = false;
     btnVoyage.classList.remove("on");
     selCoin = null;
@@ -861,10 +879,18 @@
       quiz.busy = true;
       sel = i;
       dirty = true;
-      KA.speak("Bravo !");
+      quiz.serie += 1;
+      afficheSerie();
       spawnConfetti(90);
-      if (KA.stars && KA.stars.add) KA.stars.add(1);
-      later(quizNext, 2600);
+      if (quiz.serie === SERIE) {
+        // Série finie : une étoile, puis une nouvelle série à zéro (pas d'étoile à chaque bonne réponse)
+        KA.speak("Bravo, tu as fini !");
+        if (KA.stars && KA.stars.add) KA.stars.add(1);
+        later(serieSuivante, 2000);
+      } else {
+        KA.speak("Bravo !");
+        later(quizNext, 2600);
+      }
       return;
     }
     quiz.errors++;
@@ -1011,6 +1037,7 @@
       btnReplay = root.querySelector("#globe-replay");
       btnQuit = root.querySelector("#globe-quit");
       btnVoyage = root.querySelector("#globe-voyage");
+      starsEl = root.querySelector("#globe-stars");
       ctx = canvas.getContext("2d");
       canvas.style.touchAction = "none";
       makeStars();

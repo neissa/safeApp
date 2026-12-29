@@ -1,5 +1,6 @@
 /* Panneau Couleurs : la voix demande une couleur (« Touche le rouge ! »), l'enfant touche la bonne
-   parmi quatre cases. Une bonne réponse fait « Bravo » et une nouvelle question part. */
+   parmi quatre cases. Une bonne réponse fait « Bravo » et une nouvelle question part.
+   Une série = SERIES bonnes réponses (ronds 🟢⚪, comme Formes) ; une seule étoile à la fin de la série. */
 (function () {
   "use strict";
 
@@ -14,15 +15,30 @@
     { name: "rose", art: "le ", bg: "#ec407a" },
   ];
   const CHOICES = 4;
+  const SERIES = 5;
 
   let promptEl = null;
   let msgEl = null;
   let choicesEl = null;
+  let starsEl = null;
   let target = null;
   let busy = false;
   let nextTimer = null;
+  let streak = 0;
 
   const shuffle = KA.shuffle;
+
+  // Ronds de la série : 🟢 bonnes réponses, ⚪ restantes
+  function showStreak() {
+    starsEl.textContent = "🟢".repeat(streak) + "⚪".repeat(SERIES - streak);
+  }
+
+  // Nouvelle série : les ronds repartent à zéro, puis une nouvelle question
+  function startSeries() {
+    streak = 0;
+    showStreak();
+    newRound();
+  }
 
   // Affiche la consigne ; la dit à voix haute sauf au démarrage de l'appli (écran pas encore ouvert)
   function ask(silent) {
@@ -53,10 +69,19 @@
     if (ok) {
       busy = true;
       btn.classList.add("ok");
-      msgEl.textContent = "🎉 Bravo !";
-      KA.speak("Bravo !");
-      KA.stars && KA.stars.add(1);
-      nextTimer = setTimeout(newRound, 1500);
+      streak += 1;
+      showStreak();
+      if (streak === SERIES) {
+        // Fin de série : une seule étoile, puis une nouvelle série
+        msgEl.textContent = "🎉 Bravo, tu as fini !";
+        KA.speak("Bravo, tu as fini !");
+        KA.stars && KA.stars.add(1);
+        nextTimer = setTimeout(startSeries, 2000);
+      } else {
+        msgEl.textContent = "🎉 Bravo !";
+        KA.speak("Bravo !");
+        nextTimer = setTimeout(newRound, 1400);
+      }
     } else {
       btn.classList.add("bad");
       msgEl.textContent = "Essaie encore 🙂";
@@ -70,6 +95,8 @@
       promptEl = root.querySelector("#color-prompt");
       msgEl = root.querySelector("#color-msg");
       choicesEl = root.querySelector("#color-choices");
+      starsEl = root.querySelector("#color-stars");
+      showStreak();
       root.querySelector("#color-again").addEventListener("click", () => {
         if (target) KA.speak("Touche " + target.art + target.name + " !");
       });
@@ -77,10 +104,8 @@
       newRound(true); // première question préparée sans la dire : l'écran n'est pas encore ouvert
     },
     enter() {
-      // À chaque ouverture, la consigne est dite : nouvelle question si la précédente est terminée,
-      // sinon la même question est répétée
-      if (busy) newRound();
-      else ask();
+      // À chaque ouverture, la série recommence à zéro et la consigne est dite
+      startSeries();
     },
     leave() {
       clearTimeout(nextTimer);
