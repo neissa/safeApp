@@ -1,6 +1,8 @@
 /* Panneau galerie : photos du téléphone, prise de photo avec la caméra si l'appareil le permet.
    Les photos les plus récentes sont affichées en premier. Vue en grand : flèches, glisser du doigt,
-   diaporama, et bouton ✏️ pour décorer la photo dans le dessin. */
+   diaporama, et bouton ✏️ pour décorer la photo dans le dessin.
+   Deux dossiers : « photos » (les photos normales) et « defis » (les photos des défis, dans un cadre doré).
+   Le choix des dossiers n'apparaît que s'il existe au moins une photo de défi. */
 (function () {
   "use strict";
 
@@ -8,17 +10,24 @@
   const SLIDE_MS = 4000; // durée d'une photo dans le diaporama
   const SWIPE_PX = 50; // distance minimale du doigt pour changer de photo
   let root, grid, empty, fileInput, cameraInput, camBox, video, shotBtn;
-  let viewer, viewerImg, viewerPrev, viewerNext, viewerDel, slideBtn;
+  let viewer, viewerImg, viewerPrev, viewerNext, viewerDel, slideBtn, folders;
   let stream = null;
   let urls = []; // URLs des vignettes, à libérer au prochain affichage
-  let photos = []; // photos de la galerie, la plus récente en premier
+  let folder = "photos"; // dossier affiché : "photos" ou "defis"
+  let photos = []; // photos du dossier affiché, la plus récente en premier
   let index = -1; // position de la photo ouverte en grand (-1 : aucune)
   let viewerUrl = null; // URL de la photo ouverte en grand
   let slideTimer = null;
   let swipe = null; // geste du doigt en cours : { id, x }
 
+  // Affiche le dossier choisi ; une photo de défi (champ defi) n'est que dans le dossier « defis »
   async function render() {
-    photos = (await KA.db.list("photo")).slice().reverse(); // les plus récentes d'abord
+    const all = (await KA.db.list("photo")).slice().reverse(); // les plus récentes d'abord
+    const defis = all.filter((p) => p.defi);
+    folders.hidden = defis.length === 0;
+    if (!defis.length) folder = "photos"; // plus de photo de défi : le dossier « defis » n'existe plus
+    photos = folder === "defis" ? defis : all.filter((p) => !p.defi);
+    folders.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.folder === folder));
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
     grid.innerHTML = "";
@@ -31,6 +40,7 @@
       img.src = url;
       img.alt = "";
       img.loading = "lazy";
+      img.classList.toggle("photo-frame", folder === "defis");
       img.addEventListener("click", () => openViewer(i));
       grid.appendChild(img);
     });
@@ -47,6 +57,7 @@
     index = i;
     if (viewerUrl) URL.revokeObjectURL(viewerUrl);
     viewerUrl = URL.createObjectURL(photos[i].blob);
+    viewerImg.classList.toggle("photo-frame", folder === "defis");
     viewerImg.classList.remove("fade");
     void viewerImg.offsetWidth; // relance le fondu
     viewerImg.classList.add("fade");
@@ -124,6 +135,7 @@
     }
     fileInput.value = "";
     cameraInput.value = "";
+    folder = "photos"; // les photos ajoutées vont dans « photos »
     render();
   }
 
@@ -163,6 +175,7 @@
     camBox.classList.add("flash");
     await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: "photo.jpg", blob });
     KA.speak("Clic !");
+    folder = "photos"; // la photo prise va dans « photos »
     render();
   }
 
@@ -182,7 +195,15 @@
       viewerNext = root.querySelector("#viewer-next");
       viewerDel = root.querySelector("#viewer-del");
       slideBtn = root.querySelector("#gallery-slideshow");
+      folders = root.querySelector("#gallery-folders");
 
+      folders.querySelectorAll(".seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          KA.speak(b.dataset.say); // pas de lecture automatique de data-say sur ces boutons
+          folder = b.dataset.folder;
+          render();
+        });
+      });
       const camOpen = root.querySelector("#cam-open");
       camOpen.addEventListener("click", openCamera);
       KA.hasCamera().then((ok) => (camOpen.hidden = !ok)); // pas de caméra : on cache le bouton
@@ -208,6 +229,7 @@
       });
     },
     enter() {
+      folder = "photos"; // à l'entrée, toujours le dossier « photos »
       render();
     },
     leave() {

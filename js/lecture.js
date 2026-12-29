@@ -46,9 +46,12 @@
   const CASE_SAY = { script: "Minuscules", caps: "Majuscules", cursive: "Écriture attachée" };
   // Lettres ou syllabes que la synthèse lit mal seules
   const SAY = {
-    e: "eu", che: "cheu", teau: "to",
+    e: "eu", che: "cheu", teau: "tôt",
     // Syllabes en « on » qui ne sont pas des mots : on écrit le vrai mot de même son
     gon: "gond", von: "vont", lon: "long", tron: "tronc", chon: "chons",
+    // Syllabes en « o » lues à l'anglaise (to → « tou ») : on écrit un vrai mot de même son
+    to: "tôt", do: "dos", mo: "mot", lo: "lot", ro: "rot", so: "sot", po: "pot",
+    no: "nos", fo: "faux", vo: "vos", bo: "beau",
   };
   const STORE = "mcm.lecture";
   const CASE_KEY = "mcm.lecture.case";
