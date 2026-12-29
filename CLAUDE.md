@@ -21,14 +21,26 @@ Donc :
 - Chaque écran doit tenir sur 4 pouces (environ 320 × 530 px CSS en vertical) sans que les boutons utiles sortent de l'écran.
 - Un message d'erreur est toujours dit à voix haute (`KA.speak`), jamais seulement écrit.
 
-## Objectifs éducatifs
+## Objectifs éducatifs (prérequis à chaque action)
 
-Chaque ajout doit servir au moins un de ces objectifs :
+Les quatre objectifs :
 
-- lire, compter, rester curieuse ;
-- finir ce qu'elle commence (récompenser la fin d'une activité plutôt que chaque clic) ;
-- bien vivre avec les autres (jeux à deux, chacun son tour) ;
-- fabriquer des choses de ses mains (défis hors écran).
+- **LIRE** : lire, compter, rester curieuse ;
+- **FINIR** : finir ce qu'elle commence (récompenser la fin d'une activité plutôt que chaque clic) ;
+- **ENSEMBLE** : bien vivre avec les autres (jeux à deux, chacun son tour) ;
+- **MAINS** : fabriquer des choses de ses mains (défis hors écran).
+
+Avant chaque action sur l'appli (ajout, modification, retrait, réglage), et pas seulement avant un ajout :
+
+1. Dire quel objectif l'action sert. Si elle n'en sert aucun (simple correction, entretien), le dire aussi.
+2. Vérifier qu'elle n'en abîme aucun : pas d'étoile à chaque clic, pas de fonction qui pousse à rester seule devant l'écran, pas de texte à lire pour comprendre.
+3. Si l'action va contre un objectif, s'arrêter et le signaler à l'utilisateur avant de coder.
+4. Dans la consigne donnée à un sous-agent, rappeler l'objectif servi.
+5. Dans la réponse à l'utilisateur, nommer l'objectif servi par ce qui a été livré.
+
+## Carte du dépôt
+
+`CARTOGRAPHIE.md` décrit où est le code : arborescence, socle commun, un tableau des écrans (fichiers, stockage, objectifs servis), les modèles à réutiliser. La lire avant de chercher dans le code, et la mettre à jour dans le même commit quand un écran est ajouté ou retiré, quand une clé de stockage change ou quand un écran sert un nouvel objectif.
 
 ## Travail avec des agents
 
@@ -47,7 +59,7 @@ Le téléphone (APK) et les navigateurs gardent une copie en cache. Pour que les
    - écrit `version.json` ;
    - met à jour dans `index.html` les balises `app-version` et `app-built` (date et heure locales, « AAAA-MM-JJ HH:MM ») ;
    - ajoute un `?v=<hash>` à chaque `<script src>` et `<link href>` de `js/` et `css/` ;
-   - met à jour `CACHE` et la liste `SHELL` dans `sw.js` (tous les fichiers de type `.html .js .css .json .ttf .woff2 .png .mp3 .ogg`).
+   - met à jour `CACHE` et la liste `SHELL` dans `sw.js` (tous les fichiers de type `.html .js .css .json .ttf .woff2 .png .jpg .webp .mp3 .ogg .svg`).
 4. Ne jamais modifier à la main `version.json`, les `?v=`, `CACHE` ou le bloc `SHELL` : le script s'en charge.
 5. Commiter ensemble le code et les fichiers générés : `index.html`, `sw.js`, `version.json`.
 6. Ne pas committer ni pousser sans demande explicite de l'utilisateur.
