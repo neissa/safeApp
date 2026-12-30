@@ -27,7 +27,7 @@
     { sample: "f[eu]", tag: "CP", say: "Les mots avec ai, au, eu, gn, qu, ph, è, ê, er, ez", type: "mot", items: [
       ["f[eu]","🔥"],["l[ai](t)","🥛"],["fr[ai]s(e)","🍓"],["[ch][ai]s(e)","🪑"],["m[ai]-s[on]","🏠"],["ne(z)","👃"],
       ["co(q)","🐓"],["bri-[qu](e)","🧱"],["[ph]o-to","📷"],["é-lé-[ph]an(t)","🐘"],["fo-rê(t)","🌲"],["ca-d[eau]","🎁"],
-      ["é-cu-r[eu]-il","🐿️"],["cy-[gn](e)","🦢"],["mon-ta-[gn](e)","⛰️"],["pom-pi-[er]","🚒"],["ba-l[ai]","🧹"] ] },
+      ["é-cu-r[eu]il","🐿️"],["cy-[gn](e)","🦢"],["mon-ta-[gn](e)","⛰️"],["pom-pi-[er]","🚒"],["ba-l[ai]","🧹"] ] },
     { sample: "Papa a un", tag: "CP", say: "Les petites phrases", type: "phrase", items: [
       { t: "Papa a un vélo.", ico: "🚲", k: "vélo" }, { t: "Le lapin a une carotte.", ico: "🥕", k: "carotte" },
       { t: "Léa a vu un loup.", ico: "🐺", k: "loup" }, { t: "Le pirate a un bateau.", ico: "⛵", k: "bateau" },
@@ -52,6 +52,8 @@
     // Syllabes en « o » lues à l'anglaise (to → « tou ») : on écrit un vrai mot de même son
     to: "tôt", do: "dos", mo: "mot", lo: "lot", ro: "rot", so: "sot", po: "pot",
     no: "nos", fo: "faux", vo: "vos", bo: "beau",
+    // Syllabes épelées ou lues comme un autre mot : on écrit un mot de même son
+    "é": "hé", er: "hé", pom: "pont", cy: "si", nas: "na",
   };
   const STORE = "mcm.lecture";
   const CASE_KEY = "mcm.lecture.case";
