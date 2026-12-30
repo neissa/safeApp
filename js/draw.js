@@ -60,6 +60,7 @@
   const history = []; // images précédentes, pour annuler
   const HISTORY_MAX = 10;
   let photoThumbUrls = []; // vignettes du menu « Mettre une photo », à libérer à la fermeture
+  let master = null; // image du dessin d'avant la rotation, gardée tant que l'enfant ne l'a pas modifié : { id, img }
 
   // ---------- Annuler ----------
   function updateUndo() {
@@ -128,15 +129,19 @@
       applyBrush();
       return;
     }
+    if (saveTimer) saveNow(); // un enregistrement en attente lit encore le dessin d'avant la rotation
     const snapshot = document.createElement("canvas");
     snapshot.width = canvas.width;
     snapshot.height = canvas.height;
     if (canvas.width) snapshot.getContext("2d").drawImage(canvas, 0, 0);
+    // Après une simple rotation, on redessine l'image d'origine, pas la version déjà réduite
+    const source = master && master.id === currentId ? master.img : snapshot;
     canvas.width = w;
     canvas.height = h;
     clearHistory(); // les anciennes images n'ont plus la bonne taille
     fillWhite();
-    if (snapshot.width) drawContain(snapshot, snapshot.width, snapshot.height);
+    if (source.width) drawContain(source, source.width, source.height);
+    if (currentId) master = { id: currentId, img: source };
     applyBrush();
   }
 
@@ -300,6 +305,7 @@
   // ---------- Sauvegarde ----------
   function scheduleSave() {
     if (currentId) changed.add(currentId); // l'œuvre a changé depuis son dernier « J'ai fini »
+    master = null; // le dessin affiché est maintenant la vraie version
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 500);
   }
@@ -333,7 +339,9 @@
     }
     finishing = true;
     try {
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      // Après une simple rotation, c'est l'image d'origine (pas la version réduite) qui va dans la Galerie
+      const src = master && master.id === id ? master.img : canvas;
+      const blob = await new Promise((resolve) => src.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("image vide");
       // Même forme que les photos de la Galerie (kind « photo », blob)
       await KA.db.put({ id: KA.db.newId("photo"), kind: "photo", createdAt: Date.now(), name: "dessin.png", blob });
@@ -356,6 +364,8 @@
     clearTimeout(saveTimer);
     saveTimer = null;
     if (!currentId) return Promise.resolve();
+    // Après une simple rotation, la base contient déjà le dessin à sa vraie taille : rien à réécrire
+    if (master && master.id === currentId) return Promise.resolve();
     const id = currentId;
     const created = currentCreated;
     return new Promise((resolve) => {

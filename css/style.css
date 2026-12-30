@@ -906,6 +906,7 @@ button:active {
 /* Labyrinthe : grille carrée, murs dessinés par les bords des cases */
 .lab-board {
   --n: 5;
+  overflow: hidden; /* les gros emoji ne font pas défiler l'écran */
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
   align-self: center;
