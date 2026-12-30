@@ -50,9 +50,12 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     // Petit écran (baladeur 4 pouces) : on reste en portrait ; la tablette tourne librement.
+    // Seuil à 480 px : un téléphone fait au plus 430 px de large, une petite tablette 8 pouces au moins 530.
+    // « any » demandé aussi sur la tablette : il libère la rotation même si l'APK installé impose encore le portrait.
     // shortcut: le verrou ne marche que dans l'appli installée (PWA ou APK), pas dans un onglet ; à revoir si on vise le navigateur.
-    if (Math.min(screen.width, screen.height) < 600 && screen.orientation && screen.orientation.lock) {
-      screen.orientation.lock("portrait").catch(() => {});
+    if (screen.orientation && screen.orientation.lock) {
+      const small = Math.min(screen.width, screen.height) < 480;
+      screen.orientation.lock(small ? "portrait" : "any").catch(() => {});
     }
 
     Object.entries(KA.panels).forEach(([name, panel]) => {
