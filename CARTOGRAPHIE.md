@@ -65,11 +65,11 @@ Autres exports `KA.*` trouvés dans les panneaux : `KA.draw` (`js/draw.js`), `KA
 
 ## Écrans
 
-Les 37 panneaux `KA.panels.*` correspondent aux 37 sections `#screen-*` (hors `#screen-home`) et aux 36 tuiles `data-open`. Seul `fame` n'a pas de tuile : il s'ouvre par le compteur ⭐ (`#home-stars`, `KA.showPanel("fame")` dans `js/stars.js`).
+Les 38 panneaux `KA.panels.*` correspondent aux 38 sections `#screen-*` (hors `#screen-home`) et aux 37 tuiles `data-open`. Seul `fame` n'a pas de tuile : il s'ouvre par le compteur ⭐ (`#home-stars`, `KA.showPanel("fame")` dans `js/stars.js`).
 
 Légende des objectifs : **LIRE** (lire, compter, rester curieuse), **FINIR** (niveaux, série, étoile à la fin), **ENSEMBLE** (jeu à deux, chacun son tour), **MAINS** (hors écran), **—** (aucun objectif clair). « Caméra / micro » : **caméra bonus** = la caméra est optionnelle et masquée sans caméra (`KA.hasCamera`).
 
-Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de `index.html` ne vaut que pour les tuiles qui le portent (Lecture, Tracer, Décore, Rythmes, Étoiles, Globe, Fusées, Bestiaire, Défis). Sans attribut, la tuile est rangée par son nom dans `FAMILIES`, sinon dans « Jouer ».
+Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de `index.html` ne vaut que pour les tuiles qui le portent (Lecture, Tracer, Décore, Rythmes, Étoiles, Globe, Fusées, Bestiaire, Défis, Voiture). Sans attribut, la tuile est rangée par son nom dans `FAMILIES`, sinon dans « Jouer ».
 
 ### Créer (7 panneaux)
 
@@ -83,7 +83,7 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `scene` | 🎄 Décore | `js/scene.js` | `screen-scene` | `mcm.scene.<clé>`, `mcm.scene.last`, `mcm.scene.done` ; IDB `drawing`, `photo` (✅) | FINIR (✅ « J'ai fini » : image dans la Galerie, une étoile une seule fois par décor) | — |
 | `defis` | 🙌 Défis | `js/defis.js` | `screen-defis` | `mcm.defis` (`{count, done}`) ; IDB `photo` | MAINS, ENSEMBLE, FINIR (une étoile par défi fini) | caméra bonus (l. 191) |
 
-### Jouer (8 panneaux)
+### Jouer (9 panneaux)
 
 | Panneau | Tuile | Fichier(s) JS | Écran | Clés de stockage | Objectifs | Caméra / micro |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -95,6 +95,7 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `cheval` | 🐴 Cheval | `js/cheval.js` | `screen-cheval` | `mcm.cheval` (`{done, sel, best}`) | FINIR (6 niveaux, puis ♾️) | — |
 | `puzzle` | 🧩 Puzzle | `js/puzzle.js` | `screen-puzzle` | `mcm.puzzle.done`, `mcm.puzzle.sel` | FINIR (4 niveaux, étoile par puzzle) | — |
 | `labyrinthe` | 🗺️ Labyrinthe | `js/labyrinthe.js` (+ `pad.js`) | `screen-labyrinthe` | `mcm.labyrinthe` (`{done, sel}`) | FINIR (6 niveaux) | — |
+| `voiture` | 🚗 Voiture | `js/voiture.js` (Web Bluetooth) | `screen-voiture` | aucune | MAINS (piloter une vraie voiture, hors écran ; sans étoile) | — |
 
 ### Apprendre (9 panneaux)
 
