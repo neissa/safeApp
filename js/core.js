@@ -35,8 +35,24 @@
     fallbackLocation: { lat: 48.8566, lon: 2.3522 },
   };
 
+  // ---------- Mode invité : les données de l'enfant sont mises de côté ----------
+  // Les fichiers vont dans une autre base et les petites valeurs prennent le préfixe « invite. ».
+  // Les réglages du parent (code, thème, voix, tuiles cachées…) restent communs.
+  const GUEST_FLAG = "mcm.guest";
+  const GUEST_DB = "mon-coin-magique-invite";
+  const GUEST_PREFIX = "invite.";
+  const SHARED = /^mcm\.(parentPin|homeTitle|homeIcon|weather|ciel\.geo|spotify\w*|set\.(theme|font|voice|voiceName|sounds|hiddenTiles|homeFamilies|snow|lieux))$/;
+  KA.guest = false;
+  try {
+    KA.guest = localStorage.getItem(GUEST_FLAG) === "1";
+  } catch (e) {
+    /* stockage bloqué : pas de mode invité */
+  }
+  if (KA.guest) document.documentElement.dataset.guest = "1";
+  const lsKey = (key) => (KA.guest && !SHARED.test(key) ? GUEST_PREFIX + key : key);
+
   // ---------- Stockage des fichiers (photos, sons, dessin) : IndexedDB ----------
-  const DB_NAME = "mon-coin-magique";
+  const DB_NAME = KA.guest ? GUEST_DB : "mon-coin-magique";
   const DB_VERSION = 1;
   const STORE = "items";
   let dbPromise = null;
@@ -102,7 +118,7 @@
   KA.ls = {
     get(key, fallback) {
       try {
-        const v = localStorage.getItem(key);
+        const v = localStorage.getItem(lsKey(key));
         return v === null ? fallback : JSON.parse(v);
       } catch (e) {
         return fallback;
@@ -110,11 +126,38 @@
     },
     set(key, value) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(lsKey(key), JSON.stringify(value));
       } catch (e) {
         /* stockage plein ou bloqué : on ignore */
       }
     },
+  };
+
+  // Entre ou sort du mode invité. On recharge pour que tous les écrans relisent leurs données.
+  KA.setGuest = function (on) {
+    try {
+      if (on) {
+        localStorage.setItem(GUEST_FLAG, "1");
+        location.reload();
+        return;
+      }
+      Object.keys(localStorage)
+        .filter((k) => k.indexOf(GUEST_PREFIX) === 0)
+        .forEach((k) => localStorage.removeItem(k));
+      localStorage.removeItem(GUEST_FLAG);
+      const reload = () => location.reload();
+      const closing = dbPromise ? dbPromise.then((db) => db.close(), () => {}) : Promise.resolve();
+      closing
+        .then(() => {
+          const req = indexedDB.deleteDatabase(GUEST_DB);
+          req.onsuccess = reload;
+          req.onerror = reload;
+          req.onblocked = reload;
+        })
+        .catch(reload);
+    } catch (e) {
+      location.reload();
+    }
   };
 
   // ---------- Voix : lit un texte à voix haute (pour les enfants qui ne lisent pas) ----------

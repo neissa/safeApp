@@ -66,6 +66,7 @@ L'application est une page web statique en français. Elle est prévue pour un b
 
 Ouvert avec le bouton 🔧, protégé par un **code à 4 chiffres** (créé au premier usage, jamais gardé en clair). En cas d'oubli, une question de calcul permet de le recréer.
 
+- **Mode invité** : pour qu'un autre enfant joue. Il cache les dessins, photos, enregistrements, étoiles et niveaux de l'enfant, et la sauvegarde. Quand on quitte le mode invité, ce que l'invité a fait est effacé.
 - **Accueil** : changer le titre de l'accueil, le prénom et l'avatar de l'enfant, la neige de décembre.
 - **Tuiles** : cacher ou afficher chaque tuile, et ranger les tuiles par familles (🗂️ Ranger par familles).
 - **Surprise de Noël** : la date de la surprise (25 décembre par défaut), le message vocal choisi parmi les enregistrements, le bouton voir maintenant pour la tester, et remettre la surprise.

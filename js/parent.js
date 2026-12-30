@@ -14,6 +14,12 @@
   let box, titleInput, soundBtn, voiceBtn, storageInfo, fileInput, msg;
   let spStatus, spLogin, spLogout, spPick, spList;
   let lieuInput, lieuMsg, lieuxList, lieuxNoms;
+  let guestBtn;
+
+  // Mode invité : le bouton dit si le mode est allumé
+  function refreshGuest() {
+    guestBtn.textContent = "👋 Mode invité : " + (KA.guest ? "oui" : "non");
+  }
 
   function refreshToggles() {
     const sounds = KA.settings.get("sounds", true);
@@ -440,6 +446,7 @@
     refreshStorage();
     refreshChild();
     refreshSnow();
+    refreshGuest();
     refreshLieux();
     remplirNoms();
     lieuMsg.textContent = "";
@@ -608,6 +615,15 @@
       b.addEventListener("click", () => pickAvatar(b.dataset.avatar))
     );
     document.getElementById("parent-snow").addEventListener("click", toggleSnow);
+    guestBtn = document.getElementById("parent-guest");
+    guestBtn.addEventListener("click", () => {
+      if (!KA.guest) return KA.setGuest(true);
+      // Éteindre efface ce que l'invité a fait : double appui
+      KA.armed(guestBtn, () => KA.setGuest(false));
+    });
+    // En mode invité, la sauvegarde mélangerait les données de l'invité et celles de l'enfant
+    document.getElementById("parent-export").closest("section").hidden = KA.guest;
+    refreshGuest();
     document.getElementById("parent-families").addEventListener("click", toggleFamilies);
     soundBtn.addEventListener("click", () => {
       KA.settings.set("sounds", !KA.settings.get("sounds", true));

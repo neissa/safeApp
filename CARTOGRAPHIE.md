@@ -43,7 +43,7 @@ Fichiers JS qui ne sont pas des écrans.
 
 | Fichier | Rôle | Exposé sur `KA` (ou effet) |
 | --- | --- | --- |
-| `js/core.js` | Espace de noms, données, stockage, voix, thème, confirmation. | `KA.panels`, `KA.data`, `KA.loadData`, `KA.config`, `KA.db` (IndexedDB), `KA.ls`, `KA.settings`, `KA.voices`, `KA.speak`, `KA.frNumber`, `KA.shuffle`, `KA.hasCamera`, `KA.pad2`, `KA.armed`, `KA.tick`, `KA.quiet`, `KA.applyTheme`, `KA.applyFont`, `KA.applyVoiceUI` |
+| `js/core.js` | Espace de noms, données, stockage, mode invité, voix, thème, confirmation. | `KA.panels`, `KA.data`, `KA.loadData`, `KA.config`, `KA.db` (IndexedDB), `KA.ls`, `KA.settings`, `KA.guest`, `KA.setGuest`, `KA.voices`, `KA.speak`, `KA.frNumber`, `KA.shuffle`, `KA.hasCamera`, `KA.pad2`, `KA.armed`, `KA.tick`, `KA.quiet`, `KA.applyTheme`, `KA.applyFont`, `KA.applyVoiceUI` |
 | `js/ui.js` | Outils d'interface communs. | `KA.tap` (appuis rapides), `KA.challenge`, `KA.chip`, `KA.cover`, `KA.listItem`, `KA.tone` (bip), `KA.blobToDataUrl` |
 | `js/main.js` | Navigation entre accueil et panneaux, historique, retour. | `KA.showPanel`, `KA.handleBack` |
 | `js/home.js` | Accueil : tuiles, familles, favoris, prénom, icône, neige. | `KA.applyTiles`, `KA.applyHomeLayout`, `KA.homeFamilies`, `KA.renderFavorites`, `KA.child`, `KA.applyChild`, `KA.inSnowSeason`, `KA.applySnow` |
@@ -149,6 +149,7 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 
 | Clé | Fichier | Forme de la valeur |
 | --- | --- | --- |
+| `mcm.guest` | `js/core.js` | « 1 » si le mode invité est actif (absent sinon) |
 | `mcm.stars` | `js/stars.js` | nombre (total des ⭐) |
 | `mcm.stats` | `js/stats.js` | `{ total: {panneau: n}, days: {jour: {panneau: n}} }` |
 | `mcm.homeTitle`, `mcm.homeIcon` | `js/home.js`, `js/parent.js` | texte (titre, icône) |
@@ -173,6 +174,8 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `mcm.lecture.case`, `mcm.lecture.miss` | `js/lecture.js` | casse choisie ; mots ratés par niveau |
 | `mcm.tracer`, `mcm.tracer.done` | `js/tracer.js` | `{ mode, pos, caps }` ; lettres réussies |
 | `mcm.set.<nom>` | `js/core.js` (`KA.settings`) | réglages parent (voir ci-dessous) |
+
+En mode invité, les clés non communes prennent le préfixe `invite.` et les fichiers vont dans la base `mon-coin-magique-invite`. Tout est effacé en quittant le mode invité.
 
 Réglages `KA.settings` (stockés sous `mcm.set.<nom>`) : `theme`, `font`, `voice`, `voiceName`, `sounds`, `hiddenTiles`, `favorites` (`js/home.js`), `homeFamilies`, `snow`, `lieux` (`js/globe.js`, `js/parent.js`), `noteCaps`, `megaVoice`, `bruitsVol`, `simonSpeed`, `simonBest` (+ suffixe de vitesse, `js/piano.js`), `snakeSpeed`, `snakeBest`.
 

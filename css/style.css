@@ -294,6 +294,11 @@ button:active {
   display: inline-block;
 }
 
+/* Mode invité : un 👋 après le titre se voit sans lire */
+html[data-guest] .home-title::after {
+  content: " 👋";
+}
+
 /* Au moins 2 colonnes (même à 320px), plus de colonnes quand l'écran est plus large */
 .tiles {
   display: grid;
