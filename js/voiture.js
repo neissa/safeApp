@@ -10,6 +10,7 @@
   const ORDRE = "7b1e0002-5c2a-4f6e-9d3b-2a8c4e6f1a90";
   const PERIODE = 100; // ms entre deux envois
   const ZONE_MORTE = 0.15;
+  const ZONE_MORTE_ROTATION = 0.35; // un seul joystick : le pouce dévie facilement, on va droit
   const COURSE = 0.3; // course du pommeau, en part du diamètre du joystick
 
   let appareil = null;
@@ -236,9 +237,11 @@
         dx /= longueur;
         dy /= longueur;
       }
-      x = dx;
+      // Repart de 0 au bord de la zone morte et atteint toujours 1 au bout
+      x = Math.sign(dx) * Math.max(0, Math.abs(dx) - ZONE_MORTE_ROTATION) / (1 - ZONE_MORTE_ROTATION);
       y = dy;
       placer();
+      pommeauUn.style.left = 50 + dx * COURSE * 100 + "%"; // sous le doigt, même dans la zone morte
       envoyer();
     }
     zone.addEventListener("pointerdown", (e) => {
