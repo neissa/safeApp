@@ -95,6 +95,20 @@
     const clean = s.replace(/[()\[\]]/g, "");
     return SAY[clean] || clean;
   }
+  const VOWELS = "aeiouyéèêàâîôûùëï";
+  // Liaison : « s » seul suivi d'une voyelle, après une syllabe qui finit par une voyelle, se dit « z » (mai-son → mai-zon)
+  function sayAt(syls, i) {
+    const bare = (x) => x.replace(/\([^)]*\)/g, "").replace(/[\[\]]/g, ""); // sans lettres muettes ni crochets
+    const cur = bare(syls[i]);
+    const prev = i > 0 ? bare(syls[i - 1]) : "";
+    const isVowel = (c) => !!c && VOWELS.includes(c);
+    // « ss » exclu : le second caractère n'est alors pas une voyelle
+    if (cur[0] === "s" && isVowel(cur[1]) && isVowel(prev.slice(-1))) {
+      const z = "z" + sayOf(syls[i]).slice(1);
+      return SAY[z] || z;
+    }
+    return sayOf(syls[i]);
+  }
   function starsText(n) { return "⭐".repeat(n) + "☆".repeat(3 - n); }
 
   function itemsOf(level) {
@@ -126,7 +140,7 @@
     const wrap = el("span", "lec-word");
     syllables(word).forEach((syl, i) => {
       const s = el("span", "lec-syl " + ((i + (start || 0)) % 2 ? "s1" : "s0"));
-      s.dataset.say = sayOf(syl);
+      s.dataset.say = sayAt(syllables(word), i);
       parts(syl).forEach((p) => {
         if (p.kind === "mute") s.appendChild(el("span", "lec-mute", p.text));
         else if (p.kind === "di") s.appendChild(el("span", "lec-di", p.text));
@@ -319,7 +333,7 @@
     });
     const help = el("button", "lec-help", "🔊");
     help.setAttribute("aria-label", "Écouter les syllabes");
-    help.addEventListener("click", () => say(syllables(q.word).map(sayOf).join(", ")));
+    help.addEventListener("click", () => say(syllables(q.word).map((_, i, a) => sayAt(a, i)).join(", ")));
     const row = el("div", "row");
     row.append(read, help);
     promptEl.appendChild(row);
@@ -334,8 +348,8 @@
       b.setAttribute("aria-label", plain(it.word));
       if (it === q) tgt = b;
       b.addEventListener("click", () => {
-        if (it === q) right(b, q, "Bravo ! " + syllables(q.word).map(sayOf).join(", ") + ". " + plain(q.word) + ".", 2600);
-        else miss(b, q, "Non, ça c'est " + plain(it.word) + ". Écoute : " + syllables(q.word).map(sayOf).join(", "), () => tgt, true);
+        if (it === q) right(b, q, "Bravo ! " + syllables(q.word).map((_, i, a) => sayAt(a, i)).join(", ") + ". " + plain(q.word) + ".", 2600);
+        else miss(b, q, "Non, ça c'est " + plain(it.word) + ". Écoute : " + syllables(q.word).map((_, i, a) => sayAt(a, i)).join(", "), () => tgt, true);
       });
       choicesEl.appendChild(b);
     });
@@ -344,6 +358,8 @@
   // Petits mots, exercice B : remettre les syllabes dans l'ordre
   function buildB(q) {
     const syls = syllables(q.word);
+    // Un morceau de la bonne liste se dit selon sa place dans le mot (mai-zon), une intruse seule
+    const sayPiece = (s) => (syls.includes(s) ? sayAt(syls, syls.indexOf(s)) : sayOf(s));
     choicesEl.className = "lec-choices syls";
     const pic = el("button", "lec-listen pic", q.ico);
     pic.setAttribute("aria-label", "Réécouter");
@@ -370,7 +386,7 @@
     const pick = (b, s) => {
       if (busy || b.disabled || b.classList.contains("bad")) return;
       if (s !== syls[q.placed]) {
-        miss(b, q, sayOf(s) + ". Écoute : " + plain(q.word), getHint, false);
+        miss(b, q, sayPiece(s) + ". Écoute : " + plain(q.word), getHint, false);
         return;
       }
       const slot = slots.children[q.placed];
@@ -379,13 +395,13 @@
       q.placed++;
       b.classList.add("out");
       b.disabled = true;
-      if (q.placed < syls.length) say(sayOf(s));
-      else right(b, q, sayOf(s) + ". Bravo ! " + plain(q.word), 3000);
+      if (q.placed < syls.length) say(sayAt(syls, q.placed - 1));
+      else right(b, q, sayAt(syls, syls.length - 1) + ". Bravo ! " + plain(q.word), 3000);
     };
     choices.forEach((s) => {
       const b = el("button", "lec-choice syl");
       b.appendChild(renderWord(s));
-      b.setAttribute("aria-label", sayOf(s));
+      b.setAttribute("aria-label", sayPiece(s));
       btns.push({ b, s });
       b.addEventListener("click", () => pick(b, s));
       choicesEl.appendChild(b);
