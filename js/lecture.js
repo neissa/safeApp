@@ -46,7 +46,7 @@
   const CASE_SAY = { script: "Minuscules", caps: "Majuscules", cursive: "Écriture attachée" };
   // Lettres ou syllabes que la synthèse lit mal seules
   const SAY = {
-    e: "eu", che: "cheu", teau: "tôt",
+    e: "eu", che: "cheu", gne: "gneu", teau: "tôt",
     // Syllabes en « on » qui ne sont pas des mots : on écrit le vrai mot de même son
     gon: "gond", von: "vont", lon: "long", tron: "tronc", chon: "chons",
     // Syllabes en « o » lues à l'anglaise (to → « tou ») : on écrit un vrai mot de même son
