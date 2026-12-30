@@ -35,7 +35,7 @@ Racine :
 | `manifest.json` | Manifest PWA (nom, icônes, orientation libre : la tablette tourne, le petit écran est remis en portrait par `js/main.js`). |
 | `README.md`, `CLAUDE.md`, `LICENSE` (GPL-3.0), `.gitattributes` | Documentation, consignes, licence. |
 
-Dossiers de `tools/` : `apk-launcher/` (2 fichiers Java : `HomeActivity.java`, `ChoixAccueilActivity.java`), `fusees-brut/` (21 JPG sources), `tracer-src/` (8 fichiers JSON sources des lettres).
+Dossiers de `tools/` : `apk-launcher/` (2 fichiers Java : `HomeActivity.java`, `ChoixAccueilActivity.java`), `fusees-brut/` (21 JPG sources), `tracer-src/` (8 fichiers JSON sources des lettres), `voiture-nrf52/` (programme et câblage de la carte de la voiture).
 
 ## Socle commun
 
@@ -222,6 +222,7 @@ Note : `js/fusees.js` contient des chaînes `kind` (`child`, `rocket`…) qui so
 | `tools/build-tracer.py` (523 l.) | Fabrique les chemins des lettres (Python). | `js/tracer-data.js`, à partir de `tools/tracer-src/*.json`. |
 | `tools/fusees-webp.py` (67 l.) | Détoure les fusées et convertit en WebP (Python + Pillow). | `images/fusees/*.webp`, à partir de `tools/fusees-brut/*.jpg`. |
 | `tools/apk-launcher.sh` (180 l.) | Transforme l'APK PWABuilder en écran d'accueil Android (Git Bash). | `apk/Mon coin launcher.apk`, avec `tools/apk-launcher/*.java`. |
+| `tools/voiture-nrf52/voiture-nrf52.ino` (+ `cablage.svg`) | Programme Arduino de la carte nice!nano v2 branchée sur la télécommande. Mêmes identifiants Bluetooth que `js/voiture.js` : les changer des deux côtés. | Téléversé sur la carte par l'IDE Arduino (réglages en tête du fichier). |
 
 Fichiers à ne **jamais** modifier à la main : `version.json`, les `?v=` et les balises `app-*` de `index.html`, `CACHE` et `SHELL` de `sw.js` (tous via `tools/update-cache.js`), `js/tracer-data.js` (via `tools/build-tracer.py`), `data/pays.js` et `data/constellations.js` (via leurs scripts), `images/fusees/*.webp`, `images/bestiaire/LICENCES.txt`. Chaque commit doit contenir `index.html`, `sw.js` et `version.json` à jour (CLAUDE.md).
 

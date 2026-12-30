@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 480" width="1360" height="960" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Câblage direct nice!nano vers télécommande Exost</title>
+  <desc>Cinq fils : GND vers le moins des piles, 017 vers le bouton gauche avant, 020 vers gauche arrière, 022 vers droite avant, 024 vers droite arrière. La carte a sa batterie LiPo sur B+ et B−, la télécommande garde ses 2 piles. Ne pas utiliser la pastille RST comme masse.</desc>
+  <rect width="680" height="480" fill="#ffffff"/>
+
+  <rect x="60" y="40" width="210" height="310" rx="10" fill="#f2f2f7" stroke="#8e8e93"/>
+  <text x="80" y="70" font-size="15" font-weight="600" fill="#1c1c1e">nice!nano v2</text>
+  <text x="80" y="90" font-size="12" fill="#636366">Batterie 3,7 V sur B+ et B−</text>
+
+  <rect x="410" y="40" width="220" height="310" rx="10" fill="#f2f2f7" stroke="#8e8e93"/>
+  <text x="430" y="70" font-size="15" font-weight="600" fill="#1c1c1e">Télécommande</text>
+  <text x="430" y="90" font-size="12" fill="#636366">Garde ses 2 piles</text>
+
+  <g fill="#ffffff" stroke="#8e8e93">
+    <rect x="170" y="114" width="80" height="32" rx="5"/>
+    <rect x="170" y="162" width="80" height="32" rx="5"/>
+    <rect x="170" y="210" width="80" height="32" rx="5"/>
+    <rect x="170" y="258" width="80" height="32" rx="5"/>
+    <rect x="170" y="306" width="80" height="32" rx="5"/>
+    <rect x="430" y="114" width="180" height="32" rx="5"/>
+    <rect x="430" y="162" width="180" height="32" rx="5"/>
+    <rect x="430" y="210" width="180" height="32" rx="5"/>
+    <rect x="430" y="258" width="180" height="32" rx="5"/>
+    <rect x="430" y="306" width="180" height="32" rx="5"/>
+  </g>
+  <g font-size="14" fill="#1c1c1e" text-anchor="middle">
+    <text x="210" y="135">GND</text>
+    <text x="210" y="183">017</text>
+    <text x="210" y="231">020</text>
+    <text x="210" y="279">022</text>
+    <text x="210" y="327">024</text>
+    <text x="520" y="135">Moins des piles</text>
+    <text x="520" y="183">Bouton gauche avant</text>
+    <text x="520" y="231">Bouton gauche arrière</text>
+    <text x="520" y="279">Bouton droite avant</text>
+    <text x="520" y="327">Bouton droite arrière</text>
+  </g>
+
+  <g stroke-width="3" stroke-linecap="round">
+    <line x1="250" y1="130" x2="430" y2="130" stroke="#1c1c1e"/>
+    <line x1="250" y1="178" x2="430" y2="178" stroke="#007aff"/>
+    <line x1="250" y1="226" x2="430" y2="226" stroke="#ff9500" stroke-dasharray="8 5"/>
+    <line x1="250" y1="274" x2="430" y2="274" stroke="#34c759"/>
+    <line x1="250" y1="322" x2="430" y2="322" stroke="#ffcc00" stroke-dasharray="8 5"/>
+  </g>
+
+  <g font-size="13" text-anchor="middle">
+    <text x="340" y="382" font-weight="600" fill="#c4001a">Fil noir sur le GND juste à côté de 017, jamais sur RST.</text>
+    <text x="340" y="406" fill="#636366">Les 5 pastilles se suivent sur le même bord : GND, 017, 020, 022, 024.</text>
+    <text x="340" y="430" fill="#636366">Sur chaque bouton : la patte qui fait réagir la voiture quand elle touche le moins des piles.</text>
+    <text x="340" y="454" fill="#c4001a">Ne jamais relier les piles de la télécommande à B+, RAW ou VCC.</text>
+  </g>
+</svg>
