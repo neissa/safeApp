@@ -9,6 +9,7 @@
   const ORDRE = "7b1e0002-5c2a-4f6e-9d3b-2a8c4e6f1a90";
   const PERIODE = 100; // ms entre deux envois
   const ZONE_MORTE = 0.15;
+  const COURSE = 0.3; // course du pommeau, en part du diamètre du joystick
 
   let appareil = null;
   let ordre = null; // caractéristique d'écriture
@@ -153,8 +154,8 @@
   // Place les pommeaux selon y (haut = avancer) et x (droite = tourner à droite)
   function placer() {
     if (!pommeauGaz) return;
-    pommeauGaz.style.top = ((1 - y) / 2) * 100 + "%";
-    pommeauDir.style.left = ((x + 1) / 2) * 100 + "%";
+    pommeauGaz.style.top = (50 - y * COURSE * 100) + "%";
+    pommeauDir.style.left = (50 + x * COURSE * 100) + "%";
   }
 
   // Un joystick : le pommeau suit le doigt et revient au centre au relâchement
@@ -163,8 +164,8 @@
     function mesurer(e) {
       const r = zone.getBoundingClientRect();
       let v = vertical
-        ? (r.top + r.height / 2 - e.clientY) / (r.height / 2)
-        : (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        ? (r.top + r.height / 2 - e.clientY) / (r.height * COURSE)
+        : (e.clientX - (r.left + r.width / 2)) / (r.width * COURSE);
       v = Math.max(-1, Math.min(1, v));
       regler(v);
       placer();
