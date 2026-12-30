@@ -2,7 +2,7 @@
    Réseau d'abord (les mises à jour arrivent tout de suite), cache en secours.
    Spotify, la météo, version.json et les fichiers du téléphone ne sont jamais mis en cache.
    La version et la liste des fichiers sont mises à jour par tools/update-cache.js. */
-const CACHE = "mon-coin-magique-86e192964406";
+const CACHE = "mon-coin-magique-02efdb89f8b0";
 
 // BEGIN SHELL (généré par tools/update-cache.js)
 const SHELL = [

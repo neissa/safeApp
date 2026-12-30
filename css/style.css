@@ -5034,6 +5034,10 @@ html[data-voice="off"] .speak-btn {
   box-shadow: inset 0 0 0 4px var(--line);
 }
 
+.voi-piste[hidden] { display: none; }
+.voi-seul { width: min(90cqw, 100cqh); }
+#voi-mode[hidden] { display: none; } /* .chip force inline-flex : sans cette règle, hidden ne cache rien */
+
 .voi-pommeau {
   position: absolute;
   left: 50%;

@@ -95,7 +95,7 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `cheval` | 🐴 Cheval | `js/cheval.js` | `screen-cheval` | `mcm.cheval` (`{done, sel, best}`) | FINIR (6 niveaux, puis ♾️) | — |
 | `puzzle` | 🧩 Puzzle | `js/puzzle.js` | `screen-puzzle` | `mcm.puzzle.done`, `mcm.puzzle.sel` | FINIR (4 niveaux, étoile par puzzle) | — |
 | `labyrinthe` | 🗺️ Labyrinthe | `js/labyrinthe.js` (+ `pad.js`) | `screen-labyrinthe` | `mcm.labyrinthe` (`{done, sel}`) | FINIR (6 niveaux) | — |
-| `voiture` | 🚗 Voiture | `js/voiture.js` (Web Bluetooth) | `screen-voiture` | aucune | MAINS (piloter une vraie voiture, hors écran ; sans étoile) | — |
+| `voiture` | 🚗 Voiture | `js/voiture.js` (Web Bluetooth) | `screen-voiture` | `mcm.voiture.sticks` | MAINS (piloter une vraie voiture, hors écran ; sans étoile) | — |
 
 ### Apprendre (9 panneaux)
 
@@ -174,6 +174,7 @@ Les familles viennent de `js/home.js` (`FAMILIES`) ; l'attribut `data-family` de
 | `mcm.lecture` | `js/lecture.js` | `{ niveau: étoiles 0-3 }` |
 | `mcm.lecture.case`, `mcm.lecture.miss` | `js/lecture.js` | casse choisie ; mots ratés par niveau |
 | `mcm.tracer`, `mcm.tracer.done` | `js/tracer.js` | `{ mode, pos, caps }` ; lettres réussies |
+| `mcm.voiture.sticks` | `js/voiture.js` | 1 ou 2 joysticks |
 | `mcm.set.<nom>` | `js/core.js` (`KA.settings`) | réglages parent (voir ci-dessous) |
 
 En mode invité, les clés non communes prennent le préfixe `invite.` et les fichiers vont dans la base `mon-coin-magique-invite`. Tout est effacé en quittant le mode invité.
