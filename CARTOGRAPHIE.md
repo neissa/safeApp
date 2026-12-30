@@ -32,7 +32,7 @@ Racine :
 | `tools/` | Scripts de génération (voir « Outils et fichiers générés »). |
 | `sw.js` (≈12 Ko) | Service worker. `CACHE` et `SHELL` sont générés. |
 | `version.json` | `{ version, built }`, lu par l'appli pour proposer une mise à jour. Généré. |
-| `manifest.json` | Manifest PWA (nom, icônes, orientation portrait). |
+| `manifest.json` | Manifest PWA (nom, icônes, orientation libre : la tablette tourne, le petit écran est remis en portrait par `js/main.js`). |
 | `README.md`, `CLAUDE.md`, `LICENSE` (GPL-3.0), `.gitattributes` | Documentation, consignes, licence. |
 
 Dossiers de `tools/` : `apk-launcher/` (2 fichiers Java : `HomeActivity.java`, `ChoixAccueilActivity.java`), `fusees-brut/` (21 JPG sources), `tracer-src/` (8 fichiers JSON sources des lettres).

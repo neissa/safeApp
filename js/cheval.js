@@ -319,7 +319,8 @@
     }
     overlayText.textContent = "Oups ! Tu as mangé " + carrotCount + " 🥕 et " + hayCount + " 🌾." + record + " Touche l'écran pour rejouer";
     overlay.hidden = false;
-    KA.speak("Oups ! Tu as mangé " + KA.frNumber(carrotCount) + " carottes. Rejoue !");
+    // Le nombre s'accorde au féminin (une carotte, vingt et une carottes)
+    KA.speak("Oups ! Tu as mangé " + KA.frNumber(carrotCount).replace(/un$/, "une") + " carottes. Rejoue !");
   }
 
   // Ligne d'arrivée passée : niveau gagné, le suivant est débloqué et sélectionné

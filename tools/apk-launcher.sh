@@ -12,6 +12,8 @@
 #      sans la relancer, et une activité ChoixAccueilActivity
 #      (tools/apk-launcher/ChoixAccueilActivity.java) ouverte depuis le menu parent
 #      par le lien moncoin://accueil : elle demande à Android de faire de l'appli l'écran d'accueil ;
+#      et met l'orientation de l'activité à « any » (paysage et portrait ; le petit écran est
+#      remis en portrait par js/main.js) ;
 #   4. augmente le numéro de version (versionCode) ;
 #   5. reconstruit, aligne et signe avec la MÊME clé (l'appli se met à jour sans être désinstallée) ;
 #   6. vérifie le certificat et le manifeste, puis écrit une COPIE : apk/Mon coin launcher.apk
@@ -82,6 +84,10 @@ export KS_PASS KEY_PASS
 echo "Ouverture de l'APK…"
 java -jar "$APKTOOL_JAR" d -f -q -o "$WORK/dec" "$SRC_APK"
 MANIFEST="$WORK/dec/AndroidManifest.xml"
+
+# L'appli tourne en paysage et en portrait (le petit écran est remis en portrait par js/main.js)
+sed -i -E 's|(<string name="orientation">)[^<]*(</string>)|\1any\2|' "$WORK/dec/res/values/strings.xml"
+grep -q '<string name="orientation">any</string>' "$WORK/dec/res/values/strings.xml" || fail "ressource orientation introuvable"
 
 # ---------- 2. Activité « écran d'accueil » (idempotent) ----------
 # L'activité de lancement de la TWA lance Chrome puis se ferme : elle ne peut pas être l'écran d'accueil.

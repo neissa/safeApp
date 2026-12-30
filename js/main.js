@@ -49,6 +49,12 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
+    // Petit écran (baladeur 4 pouces) : on reste en portrait ; la tablette tourne librement.
+    // shortcut: le verrou ne marche que dans l'appli installée (PWA ou APK), pas dans un onglet ; à revoir si on vise le navigateur.
+    if (Math.min(screen.width, screen.height) < 600 && screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("portrait").catch(() => {});
+    }
+
     Object.entries(KA.panels).forEach(([name, panel]) => {
       const root = document.getElementById("screen-" + name);
       if (root && panel.init) panel.init(root);
